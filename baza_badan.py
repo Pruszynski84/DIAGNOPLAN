@@ -1,0 +1,344 @@
+EXAMS = {
+    "TK": {
+        "name": "Tomografia komputerowa (TK)",
+        "short": "TK",
+        "icon": "🩻",
+        "accent": "#0A84FF",
+        "variants": {
+            "Z kontrastem": {
+                "earlier": [
+                    "Wykonaj badanie poziomu kreatyniny i eGFR (zwykle ważne 7–30 dni – sprawdź wymóg pracowni).",
+                    "Jeśli przyjmujesz leki przeciwcukrzycowe (np. metforminę), zapytaj lekarza, czy trzeba je czasowo odstawić.",
+                    "Zgłoś pracowni wcześniejsze reakcje alergiczne na kontrast jodowy lub choroby tarczycy.",
+                ],
+                "day_before": [
+                    "Pij dużo wody niegazowanej (ok. 1,5–2 litry), żeby dobrze nawodnić nerki.",
+                    "Sprawdź dokładną godzinę ostatniego posiłku zaleconą przez pracownię.",
+                ],
+                "exam_day": [
+                    "Pozostań na czczo (zwykle 4–6 godzin bez jedzenia), ale pij czystą wodę niegazowaną.",
+                    "Załóż wygodne ubranie bez metalowych elementów w badanej okolicy.",
+                    "Po badaniu pij dużo wody przez kolejne 24 godziny, żeby szybciej wypłukać kontrast.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie (lub kod e-skierowania).",
+                    "Aktualny wynik kreatyniny / eGFR.",
+                    "Poprzednie wyniki, opisy i płyty CD z badań obrazowych.",
+                    "Listę przyjmowanych na stałe leków.",
+                ],
+                "milestones": {
+                    7: "Zrób badanie kreatyniny i sprawdź ważność skierowania.",
+                    2: "Upewnij się u lekarza co do przyjmowania leków w dniu badania (np. metforminy).",
+                    1: "Zadbaj o dobre nawodnienie – pij wodę niegazowaną przez cały dzień.",
+                    0: "Dzień badania TK! Zabierz wynik kreatyniny, dokumenty i poprzednie opisy.",
+                },
+            },
+            "Bez kontrastu": {
+                "earlier": [
+                    "Nie musisz robić badania kreatyniny ani zmieniać przyjmowanych leków.",
+                    "Przygotuj wcześniejszą dokumentację medyczną z badanej okolicy.",
+                ],
+                "day_before": [
+                    "Możesz jeść i pić normalnie, chyba że pracownia przekazała inne zalecenia (np. przy TK jamy brzusznej).",
+                ],
+                "exam_day": [
+                    "Załóż wygodny strój bez metalowych zamków, guzików czy fiszbin w badanej okolicy.",
+                    "Przyjdź 15 minut wcześniej na rejestrację.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Poprzednie wyniki i płyty z badań obrazowych.",
+                ],
+                "milestones": {
+                    7: "Sprawdź skierowanie i przygotuj poprzednie wyniki badań.",
+                    1: "Przygotuj wygodne ubranie bez metalowych elementów.",
+                    0: "Dzień badania TK! Zabierz dokumenty i wcześniejsze opisy.",
+                },
+            },
+        },
+    },
+    "MR": {
+        "name": "Rezonans magnetyczny (MR)",
+        "short": "MR",
+        "icon": "🧲",
+        "accent": "#2DD4BF",
+        "variants": {
+            "Bez kontrastu": {
+                "earlier": [
+                    "Jeśli masz rozrusznik serca, implant ślimakowy, klipsy naczyniowe, endoprotezę lub opiłki metalu – zdobądź zaświadczenie o dopuszczeniu implantu do pola MR.",
+                    "Zgłoś klaustrofobię przy rejestracji, jeśli źle znosisz ciasne pomieszczenia.",
+                ],
+                "day_before": [
+                    "Przygotuj bawełniane ubranie bez zamków, guzików, haftek i metalicznych nici (dres + T-shirt).",
+                ],
+                "exam_day": [
+                    "Zdejmij biżuterię, zegarek, okulary, spinki i wyjmij karty płatnicze z kieszeni.",
+                    "Przy badaniu głowy nie nakładaj makijażu ani lakieru do włosów (mogą zawierać drobinki metali).",
+                    "Przyjmij stałe leki normalnie, o ile lekarz nie zalecił inaczej.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Paszport lub dokumentację wszelkich implantów medycznych.",
+                    "Poprzednie opisy i płyty CD z badań.",
+                ],
+                "milestones": {
+                    7: "Masz implanty lub stenty? Sprawdź, czy masz ich dokumentację dopuszczającą do MR.",
+                    1: "Przygotuj strój bez metalu (np. dres bez zamków i guzików).",
+                    0: "Dzień MR! Zdejmij biżuterię i zegarek, przy badaniu głowy zrezygnuj z makijażu.",
+                },
+            },
+            "Z kontrastem": {
+                "earlier": [
+                    "Wykonaj badanie kreatyniny / eGFR przed badaniem (zgodnie z wytycznymi pracowni).",
+                    "Przygotuj dokumentację wszelkich implantów, rozruszników, stentów lub endoprotez.",
+                ],
+                "day_before": [
+                    "Dobrze się nawadniaj (woda niegazowana).",
+                    "Przygotuj wygodne ubranie bez żadnych metalowych dodatków.",
+                ],
+                "exam_day": [
+                    "Pozostań na czczo ok. 2–4 godziny przed badaniem (lub zgodnie z zaleceniem pracowni), pij wodę.",
+                    "Zdejmij wszelki metal (biżuteria, zegarek, pasek, klucze) i zrezygnuj z makijażu przy badaniu głowy.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Aktualny wynik kreatyniny / eGFR.",
+                    "Dokumentację implantów i wcześniejsze wyniki badań.",
+                ],
+                "milestones": {
+                    7: "Zrób badanie kreatyniny i znajdź paszport implantów (jeśli dotyczy).",
+                    1: "Pij więcej wody i naszykuj ubranie bez metalowych elementów.",
+                    0: "Dzień MR z kontrastem! Zabierz wynik kreatyniny, zdejmij biżuterię.",
+                },
+            },
+        },
+    },
+    "PET": {
+        "name": "PET-CT",
+        "short": "PET-CT",
+        "icon": "⚛️",
+        "accent": "#FF9F0A",
+        "variants": {
+            "Standardowe 18F-FDG": {
+                "earlier": [
+                    "Jeśli chorujesz na cukrzycę, skontaktuj się z pracownią PET w sprawie dokładnych godzin podania insuliny lub leków.",
+                    "Zbierz całą dokumentację onkologiczną: wypisy, wyniki histopatologii, poprzednie TK/MR/PET.",
+                ],
+                "day_before": [
+                    "Zero intensywnego wysiłku fizycznego przez minimum 24 godziny przed badaniem.",
+                    "Unikaj węglowodanów prostych, słodyczy, alkoholu i kofeiny (postaw na lekką dietę białkowo-tłuszczową, jeśli zaleciła ją pracownia).",
+                    "Pij dużo czystej wody.",
+                ],
+                "exam_day": [
+                    "Bądź na czczo co najmniej 4–6 godzin (bez jedzenia, gumy do żucia, cukierków i słodzonych napojów).",
+                    "Pij wyłącznie czystą, niegazowaną wodę (ok. 0,5–1 litra przed przyjściem).",
+                    "Ubierz się ciepło i wygodnie (bez metalu) – wychłodzenie organizmu zaburza obraz badania.",
+                    "Zarezerwuj ok. 2–3 godziny pobytu w zakładzie medycyny nuklearnej.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Pełną dokumentację medyczną i płyty z wcześniejszych badań.",
+                    "Butelkę czystej wody niegazowanej.",
+                    "Wynik kreatyniny (jeśli planowany jest również kontrast dożylny w części TK).",
+                ],
+                "milestones": {
+                    7: "Skompletuj dokumentację medyczną i sprawdź, czy pracownia wymaga kreatyniny.",
+                    2: "Jeśli masz cukrzycę, potwierdź w pracowni schemat leków na dzień badania.",
+                    1: "Bez wysiłku fizycznego i bez alkoholu! Pij dużo czystej wody.",
+                    0: "Dzień PET-CT! Bądź na czczo, pij tylko czystą wodę i ubierz się ciepło.",
+                },
+            },
+            "Inny radioznacznik (PSMA / Cholina / FET)": {
+                "earlier": [
+                    "Przygotowanie zależy od konkretnego radioznacznika – ściśle trzymaj się instrukcji otrzymanej z pracowni.",
+                    "Przygotuj pełną dokumentację medyczną i aktualne wyniki badań (np. PSA przy PSMA).",
+                ],
+                "day_before": [
+                    "Zadbaj o prawidłowe nawodnienie organizmu.",
+                    "Sprawdź na potwierdzeniu z rejestracji, czy wymagane jest bycie na czczo.",
+                ],
+                "exam_day": [
+                    "Pij czystą wodę niegazowaną zgodnie z zaleceniem pracowni.",
+                    "Ubierz się wygodnie, bez metalowych elementów.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Aktualne wyniki laboratoryjne i płyty z wcześniejszych badań.",
+                    "Wodę niegazowaną.",
+                ],
+                "milestones": {
+                    7: "Zweryfikuj zalecenia dla swojego radioznacznika w pracowni.",
+                    1: "Sprawdź godzinę przyjścia i przygotuj całą dokumentację.",
+                    0: "Dzień PET-CT! Zabierz dokumenty, poprzednie wyniki i wodę.",
+                },
+            },
+        },
+    },
+    "SCYNTYGRAFIA": {
+        "name": "Scyntygrafia",
+        "short": "Scyntygrafia",
+        "icon": "✨",
+        "accent": "#BF5AF2",
+        "variants": {
+            "Kości": {
+                "earlier": [
+                    "Zarezerwuj sobie większość dnia – między podaniem znacznika a skanowaniem mija zwykle 2–4 godziny.",
+                    "Przygotuj wcześniejsze wyniki RTG, TK, MR i wypisy ze szpitala.",
+                ],
+                "day_before": [
+                    "Nie ma wymogu bycia na czczo – jedz i przyjmuj leki jak zwykle.",
+                ],
+                "exam_day": [
+                    "Zabierz 1–1,5 litra wody niegazowanej – po podaniu znacznika trzeba dużo pić i często oddawać mocz.",
+                    "Bezpośrednio przed wejściem pod gammakamerę opróżnij pęcherz.",
+                    "Załóż ubranie bez metalowych części.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "1,5 l wody niegazowanej.",
+                    "Poprzednie wyniki badań obrazowych i dokumentację.",
+                ],
+                "milestones": {
+                    7: "Zaplanuj wolny dzień – badanie z przerwą trwa kilka godzin.",
+                    1: "Kup butelkę wody niegazowanej i przygotuj poprzednie wyniki.",
+                    0: "Dzień scyntygrafii kości! Zabierz wodę i nie musisz być na czczo.",
+                },
+            },
+            "Tarczycy / Serca / Inna": {
+                "earlier": [
+                    "Skontaktuj się z zakładem medycyny nuklearnej – przy tarczycy czasem odstawia się preparaty z jodem/hormony, a przy sercu kofeinę (tylko wg decyzji lekarza).",
+                ],
+                "day_before": [
+                    "Przy scyntygrafii serca odstaw kawę, herbatę, colę, czekoladę i napoje energetyczne na 24 h przed badaniem.",
+                    "Sprawdź w pracowni, czy Twoje badanie wymaga przyjścia na czczo.",
+                ],
+                "exam_day": [
+                    "Postępuj zgodnie ze szczegółową instrukcją z pracowni dla badanego narządu.",
+                    "Zabierz listę leków oraz ewentualny posiłek/wodę, jeśli pracownia o to prosiła.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Aktualne wyniki badań (np. TSH, USG, EKG).",
+                    "Spis wszystkich przyjmowanych leków.",
+                ],
+                "milestones": {
+                    7: "Potwierdź w pracowni, czy któreś z Twoich leków wymagają czasowej przerwy (decyduje lekarz).",
+                    1: "Sprawdź zalecenia dietetyczne (np. zakaz kofeiny przy badaniu serca).",
+                    0: "Dzień scyntygrafii! Zabierz skierowanie, listę leków i wyniki badań.",
+                },
+            },
+        },
+    },
+    "KOLONOSKOPIA": {
+        "name": "Kolonoskopia",
+        "short": "Kolonoskopia",
+        "icon": "🩺",
+        "accent": "#30D158",
+        "variants": {
+            "W znieczuleniu (sedacja)": {
+                "earlier": [
+                    "Wykup w aptece przepisany preparat oczyszczający jelito.",
+                    "Skonsultuj z lekarzem leki przeciwkrzepliwe, przeciwpłytkowe, insulinę oraz odstawienie preparatów żelaza (często 5–7 dni przed).",
+                    "Zorganizuj osobę towarzyszącą do odbioru – po znieczuleniu nie wolno prowadzić samochodu przez 24 godziny.",
+                ],
+                "day_before": [
+                    "Przejdź na dietę płynną (klarowne płyny: woda, słaba herbata, klarowny bulion – bez czerwonych i fioletowych napojów).",
+                    "Przyjmij pierwszą dawkę preparatu oczyszczającego ściśle według schematu z ulotki/pracowni.",
+                ],
+                "exam_day": [
+                    "Przyjmij drugą dawkę preparatu (przy schemacie dzielonym) i zakończ picie klarownych płynów na czas wskazany przez anestezjologa (zwykle min. 2–4 h przed badaniem).",
+                    "Nie jedz żadnych posiłków stałych, nie żuj gumy, nie pal papierosów.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Wyniki badań wymagane do znieczulenia (np. morfologia, INR, elektrolity, EKG – jeśli zlecono).",
+                    "Spis przyjmowanych leków i okulary (do podpisania zgody).",
+                    "Dane kontaktowe osoby odbierającej po badaniu.",
+                ],
+                "milestones": {
+                    7: "Wykup preparat przeczyszczający i ustal z lekarzem kwestię leków rozrzedzających krew oraz żelaza.",
+                    4: "Start diety bezresztkowej: zero pestek, ziaren, maku, pełnoziarnistego pieczywa i surowych warzyw ze skórką.",
+                    2: "Potwierdź transport powrotny – po znieczuleniu nie możesz prowadzić auta.",
+                    1: "Dieta płynna i pierwsza dawka preparatu oczyszczającego według schematu.",
+                    0: "Dzień kolonoskopii! Zakończ picie zgodnie z czasem dla anestezjologa i zabierz wyniki badań.",
+                },
+            },
+            "Bez znieczulenia": {
+                "earlier": [
+                    "Wykup przepisany preparat do oczyszczenia jelita.",
+                    "Skonsultuj z lekarzem leki przeciwkrzepliwe oraz preparaty żelaza.",
+                ],
+                "day_before": [
+                    "Przejdź na klarowną dietę płynną i rozpocznij przyjmowanie preparatu zgodnie ze schematem.",
+                ],
+                "exam_day": [
+                    "Nie jedz pokarmów stałych. Przy schemacie dzielonym wypij poranną dawkę preparatu i zakończ picie min. 2 godziny przed badaniem.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Wcześniejsze wyniki endoskopii i spis leków.",
+                ],
+                "milestones": {
+                    7: "Wykup preparat oczyszczający i skonsultuj z lekarzem przyjmowane leki.",
+                    4: "Zacznij dietę bez ziaren, pestek, orzechów i owoców ze skórką.",
+                    1: "Dieta płynna i start oczyszczania jelita według schematu.",
+                    0: "Dzień kolonoskopii! Bądź na czczo i zabierz dokumentację.",
+                },
+            },
+        },
+    },
+    "GASTROSKOPIA": {
+        "name": "Gastroskopia",
+        "short": "Gastroskopia",
+        "icon": "🔬",
+        "accent": "#FF453A",
+        "variants": {
+            "Bez znieczulenia": {
+                "earlier": [
+                    "Jeśli przyjmujesz leki przeciwkrzepliwe lub leki na refluks (IPP), zapytaj lekarza kierującego, czy należy je modyfikować.",
+                ],
+                "day_before": [
+                    "Zjedz lekką kolację najpóźniej wieczorem, zgodnie z czasem pozostania na czczo.",
+                ],
+                "exam_day": [
+                    "Bądź na czczo: nie jedz przez min. 6–8 godzin przed badaniem i nie pij płynów na 2–4 godziny przed.",
+                    "W dniu badania nie pal papierosów i nie żuj gumy (pobudzają wydzielanie soku żołądkowego).",
+                    "Przed samym badaniem wyjmij ruchome protezy zębowe i zdejmij okulary.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Poprzednie wyniki gastroskopii i listę leków.",
+                ],
+                "milestones": {
+                    7: "Sprawdź skierowanie i w razie potrzeby skonsultuj leki z lekarzem.",
+                    1: "Zjedz lekką kolację i przygotuj dokumenty.",
+                    0: "Dzień gastroskopii! Na czczo, bez palenia i bez gumy do żucia.",
+                },
+            },
+            "W znieczuleniu (sedacja)": {
+                "earlier": [
+                    "Zorganizuj osobę towarzyszącą – po sedacji nie wolno prowadzić samochodu przez 24 godziny.",
+                    "Wykonaj ewentualne badania zlecone przed znieczuleniem.",
+                ],
+                "day_before": [
+                    "Zjedz lekką kolację, a przed snem przygotuj dokumentację medyczną.",
+                ],
+                "exam_day": [
+                    "Pozostań całkowicie na czczo (min. 6–8 h bez jedzenia, 4 h bez picia – sprawdź wytyczne anestezjologa).",
+                    "Nie pal papierosów i nie żuj gumy.",
+                    "Zdejmij biżuterię i wyjmij ruchome protezy zębowe przed wejściem.",
+                ],
+                "bring": [
+                    "Dowód osobisty, skierowanie i spis leków.",
+                    "Wyniki badań do znieczulenia (jeśli były wymagane).",
+                    "Kontakt do osoby odbierającej po badaniu.",
+                ],
+                "milestones": {
+                    7: "Zaplanuj odbiór po badaniu – po znieczuleniu nie możesz prowadzić auta.",
+                    1: "Lekka kolacja i weryfikacja godziny zakończenia picia płynów.",
+                    0: "Dzień gastroskopii w znieczuleniu! Bądź na czczo, bez palenia i gumy.",
+                },
+            },
+        },
+    },
+}
