@@ -26,41 +26,20 @@ def init_state() -> None:
         st.session_state.saved_exams = load_saved_exams()
     if "page" not in st.session_state:
         st.session_state.page = "badania"
-    if "selected_exam" not in st.session_state:
+    if "selected_exam" not in st.session_state or st.session_state.selected_exam not in EXAMS:
         st.session_state.selected_exam = next(iter(EXAMS))
-    if "large_font" not in st.session_state:
-        st.session_state.large_font = False
 
 
 def render_header(upcoming: list[dict]) -> None:
-    now_str = datetime.now().strftime("%H:%M")
     st.markdown(
-        f"""
-        <div class="ios-status">
-            <span>{now_str}</span>
-            <div class="dynamic-island"><div class="island-cam"></div></div>
-            <span>5G 🔋 94%</span>
+        """
+        <div class="app-brand">
+            <div class="app-title">DIAGNOPLAN</div>
+            <div class="app-sub">by Łukasz Pruszynski</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
-    col_brand, col_font = st.columns([4, 1])
-    with col_brand:
-        st.markdown(
-            """
-            <div class="app-brand">
-                <div class="app-title">DIAGNOPLAN</div>
-                <div class="app-sub">by Łukasz Pruszynski</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with col_font:
-        label = "A" if st.session_state.large_font else "A+"
-        if st.button(label, use_container_width=True):
-            st.session_state.large_font = not st.session_state.large_font
-            st.rerun()
 
     if upcoming:
         nxt = upcoming[0]
@@ -91,7 +70,7 @@ def render_exams_grid() -> None:
         for col, key in zip([c1, c2], exam_keys[i : i + 2]):
             item = EXAMS[key]
             with col:
-                if st.button(f"{item['icon']}\n\n{item['short']}", key=f"tile_{key}", use_container_width=True):
+                if st.button(f"{item['icon']} {item['short']}", key=f"tile_{key}", use_container_width=True):
                     st.session_state.selected_exam = key
                     st.session_state.page = "szczegoly"
                     st.rerun()
@@ -121,12 +100,17 @@ def render_exam_details() -> None:
 
     st.markdown(f"### {ex['icon']} {ex['name']}")
     variant_names = list(ex["variants"].keys())
-    selected_variant = st.radio(
-        "Wybierz wariant badania:",
-        variant_names,
-        horizontal=True,
-        key=f"var_{ex_key}",
-    )
+    if len(variant_names) > 1:
+        selected_variant = st.radio(
+            "Wybierz wariant badania:",
+            variant_names,
+            horizontal=True,
+            key=f"var_{ex_key}",
+        )
+    else:
+        selected_variant = variant_names[0]
+        st.markdown(f'<div style="margin-bottom:10px;"><span class="badge">{selected_variant}</span></div>', unsafe_allow_html=True)
+
     info = ex["variants"][selected_variant]
 
     def section(title: str, items: list[str]) -> None:
@@ -242,7 +226,7 @@ def render_my_exams() -> None:
             st.download_button(
                 label="📲 Dodaj codzienne przypomnienia do kalendarza (.ics)",
                 data=build_ics_calendar(entry),
-                file_name=f"diagnoplan_{entry['exam_short'].lower()}_{entry['date']}.ics",
+                file_name=f"diagnoplan_{entry['exam_short'].lower().replace(' ', '_')}_{entry['date']}.ics",
                 mime="text/calendar",
                 use_container_width=True,
                 key=f"ics_{entry['id']}",
@@ -331,7 +315,7 @@ def render_tab_bar() -> None:
 
 def main() -> None:
     init_state()
-    st.markdown(get_css(st.session_state.large_font), unsafe_allow_html=True)
+    st.markdown(get_css(), unsafe_allow_html=True)
     upcoming = get_upcoming_exams(st.session_state.saved_exams)
 
     render_header(upcoming)

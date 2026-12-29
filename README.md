@@ -1,6 +1,6 @@
 # DIAGNOPLAN by Łukasz Pruszynski
 
-Aplikacja pomagająca pacjentom przygotować się do badań diagnostycznych (TK, MR, PET-CT, Scyntygrafia, Kolonoskopia, Gastroskopia) wraz z odliczaniem i codziennymi przypomnieniami.
+Aplikacja pomagająca pacjentom przygotować się do badań diagnostycznych (TK, MR, PET-CT, Scyntygrafia, Kolonoskopia, Gastroskopia, Mammografia, Mammografia CESM, Biopsja pod kontrolą mammografii oraz Biopsja pod kontrolą mammografii z kontrastem) wraz z odliczaniem i codziennymi przypomnieniami.
 
 ## Uruchomienie lokalne
 
@@ -21,6 +21,6 @@ streamlit run app.py
 
 - `.streamlit/config.toml` – ciemny motyw silnika Streamlit.
 - `baza_badan.py` – edycja zaleceń i dodawanie nowych badań/wariantów.
-- `style.py` – modyfikacja wyglądu OLED, kolorów i ramki iPhone'a.
+- `style.py` – modyfikacja wyglądu OLED i responsywnego układu.
 - `logika.py` – zapis danych do JSON, komunikaty i eksport kalendarza `.ics`.
 - `app.py` – układ ekranów i nawigacja.

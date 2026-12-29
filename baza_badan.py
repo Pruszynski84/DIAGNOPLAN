@@ -341,4 +341,171 @@ EXAMS = {
             },
         },
     },
+    "MAMMOGRAFIA": {
+        "name": "Mammografia",
+        "short": "Mammografia",
+        "icon": "🎀",
+        "accent": "#FF375F",
+        "variants": {
+            "Standardowa": {
+                "earlier": [
+                    "U kobiet miesiączkujących badanie najlepiej zaplanować w pierwszej fazie cyklu (między 5. a 12. dniem) – piersi są wtedy mniej tkliwe.",
+                    "Skompletuj wszystkie poprzednie wyniki i płyty CD z mammografii oraz USG piersi – porównanie z wcześniejszymi obrazami jest kluczowe dla radiologa.",
+                ],
+                "day_before": [
+                    "Nie musisz być na czczo – jedz i przyjmuj stałe leki jak zwykle.",
+                    "Przygotuj wygodny strój dwuczęściowy (bluzka + spodnie lub spódnica), żeby łatwo rozebrać się od pasa w górę.",
+                ],
+                "exam_day": [
+                    "Nie używaj dezodorantu, antyperspirantu, talku, balsamu, kremu ani perfum w okolicy pach i piersi – drobinki mogą imitować mikrozwapnienia na zdjęciu.",
+                    "Przed wejściem do gabinetu zdejmij biżuterię z szyi.",
+                    "Zgłoś technikowi przebyte operacje piersi, blizny, wyczuwalne guzki lub podejrzenie ciąży.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie (jeśli badanie jest poza programem profilaktycznym).",
+                    "Poprzednie wyniki, opisy i płyty CD z mammografii oraz USG piersi.",
+                ],
+                "milestones": {
+                    7: "Znajdź poprzednie opisy i płyty CD z mammografii lub USG piersi do porównania.",
+                    1: "Przygotuj dwuczęściowy strój i spakuj wcześniejsze wyniki badań piersi.",
+                    0: "Dzień mammografii! Nie nakładaj dezodorantu, kremu ani balsamu w okolicy piersi i pach.",
+                },
+            },
+            "Z implantami piersi": {
+                "earlier": [
+                    "Koniecznie poinformuj rejestrację i technika przed badaniem o obecności implantów – wykonuje się wtedy dodatkowe, delikatniejsze projekcje (technika Eklunda).",
+                    "Zbierz wcześniejsze wyniki mammografii, USG lub MR piersi oraz dokumentację implantów.",
+                ],
+                "day_before": [
+                    "Nie musisz być na czczo. Naszykuj wygodne, dwuczęściowe ubranie.",
+                ],
+                "exam_day": [
+                    "Nie nakładaj antyperspirantu, dezodorantu, balsamu, kremu ani pudru na skórę piersi i pod pachami.",
+                    "Przypomnij technikowi o implantach bezpośrednio przed rozpoczęciem badania.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie (jeśli wymagane).",
+                    "Poprzednie wyniki, opisy i płyty CD z badań piersi.",
+                    "Dokumentację implantów (jeśli ją posiadasz).",
+                ],
+                "milestones": {
+                    7: "Upewnij się, że pracownia wie o implantach i przygotuj poprzednie wyniki badań piersi.",
+                    1: "Przygotuj dwuczęściowy strój oraz wcześniejszą dokumentację badań.",
+                    0: "Dzień mammografii! Bez dezodorantu i balsamu; przypomnij technikowi o implantach.",
+                },
+            },
+        },
+    },
+    "MAMMOGRAFIA_CESM": {
+        "name": "Mammografia CESM (z kontrastem)",
+        "short": "Mammografia CESM",
+        "icon": "💧",
+        "accent": "#64D2FF",
+        "variants": {
+            "Ze wzmocnieniem kontrastowym (CESM)": {
+                "earlier": [
+                    "Wykonaj aktualne badanie poziomu kreatyniny i eGFR (zwykle ważne 7–30 dni – sprawdź wymóg swojej pracowni).",
+                    "Jeśli przyjmujesz leki przeciwcukrzycowe (np. metforminę), zapytaj lekarza, czy trzeba je czasowo odstawić.",
+                    "Zgłoś pracowni alergię na jodowe środki kontrastowe, choroby nerek lub tarczycy (część pracowni wymaga aktualnego TSH) oraz wyklucz ciążę.",
+                    "U kobiet miesiączkujących badanie najlepiej wykonać w 1. fazie cyklu (5.–12. dzień).",
+                ],
+                "day_before": [
+                    "Pij dużo wody niegazowanej (ok. 1,5–2 litry), aby dobrze nawodnić organizm przed podaniem kontrastu.",
+                    "Sprawdź zalecaną przez pracownię godzinę ostatniego posiłku.",
+                    "Przygotuj wygodny strój dwuczęściowy.",
+                ],
+                "exam_day": [
+                    "Pozostań na czczo (zwykle 4–6 godzin bez jedzenia), ale pij czystą wodę niegazowaną.",
+                    "Nie stosuj dezodorantu, antyperspirantu, balsamu, kremu ani talku w okolicy pach i piersi.",
+                    "Po podaniu kontrastu i badaniu pozostań na obserwacji w pracowni ok. 30 minut, a przez kolejne 24 godziny pij dużo wody.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Aktualny wynik kreatyniny / eGFR (oraz TSH, jeśli pracownia tego wymaga).",
+                    "Wszystkie poprzednie wyniki i płyty CD z mammografii, USG i MR piersi.",
+                    "Listę przyjmowanych leków oraz małą butelkę wody niegazowanej.",
+                ],
+                "milestones": {
+                    7: "Wykonaj badanie kreatyniny / eGFR i skompletuj poprzednie wyniki badań piersi.",
+                    2: "Jeśli bierzesz metforminę lub masz choroby tarczycy/alergię na kontrast – potwierdź zalecenia z lekarzem.",
+                    1: "Pij dużo wody niegazowanej (1,5–2 l) i naszykuj dwuczęściowy strój.",
+                    0: "Dzień mammografii CESM! Bądź na czczo (pij wodę), bez dezodorantu i kremu; zabierz wynik kreatyniny.",
+                },
+            },
+        },
+    },
+    "BIOPSJA_MMG": {
+        "name": "Biopsja pod kontrolą mammografii",
+        "short": "Biopsja pod kontrolą MMG",
+        "icon": "🎯",
+        "accent": "#FF9F0A",
+        "variants": {
+            "Standardowa (stereotaktyczna / VAB)": {
+                "earlier": [
+                    "Jeśli przyjmujesz leki rozrzedzające krew (np. Acard/aspiryna, klopidogrel, warfaryna, Eliquis, Xarelto, Pradaxa, heparyna), skonsultuj z lekarzem ewentualną modyfikację lub zamianę na 5–7 dni przed zabiegiem – nigdy nie odstawiaj leków na własną rękę.",
+                    "Wykonaj badania krzepnięcia / morfologii (np. INR, APTT, płytki), jeśli pracownia ich wymaga.",
+                    "Przygotuj dobrze dopasowany, obcisły biustonosz sportowy (bez fiszbin) – ucisk po biopsji ogranicza powstawanie krwiaka.",
+                ],
+                "day_before": [
+                    "Nie musisz być na czczo – zaplanuj normalne posiłki, chyba że pracownia przekazała inne zalecenia.",
+                    "Naszykuj wygodny strój dwuczęściowy oraz dopasowany biustonosz sportowy.",
+                ],
+                "exam_day": [
+                    "Zjedz lekkie śniadanie przed zabiegiem (zmniejsza ryzyko osłabienia podczas procedury) i przyjmij stałe leki zgodnie z ustaleniami lekarza.",
+                    "Nie nakładaj dezodorantu, antyperspirantu, kremu ani balsamu na piersi i pod pachy.",
+                    "Zabieg wykonuje się w znieczuleniu miejscowym. Po biopsji załóż biustonosz sportowy, unikaj dźwigania i intensywnego wysiłku przez 24–48 godzin oraz nie mocz opatrunku.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie na biopsję.",
+                    "Poprzednie wyniki, opisy i płyty CD z mammografii oraz USG piersi (niezbędne do wyznaczenia zmiany).",
+                    "Wyniki badań krwi (morfologia, układ krzepnięcia), jeśli były wymagane.",
+                    "Spis przyjmowanych leków oraz obcisły biustonosz sportowy.",
+                ],
+                "milestones": {
+                    7: "Skonsultuj z lekarzem leki przeciwkrzepliwe/aspirynowe i sprawdź, czy pracownia wymaga badań krzepnięcia.",
+                    2: "Przygotuj obcisły biustonosz sportowy bez fiszbin oraz wszystkie płyty i opisy z wcześniejszych badań piersi.",
+                    1: "Spakuj dokumentację obrazową, skierowanie i biustonosz sportowy; sprawdź godzinę zabiegu.",
+                    0: "Dzień biopsji pod kontrolą MMG! Zjedz lekki posiłek, nie używaj dezodorantu ani balsamu i zabierz biustonosz sportowy.",
+                },
+            },
+        },
+    },
+    "BIOPSJA_MMG_KONTRAST": {
+        "name": "Biopsja pod kontrolą mammografii z kontrastem",
+        "short": "Biopsja MMG z kontrastem",
+        "icon": "💉",
+        "accent": "#BF5AF2",
+        "variants": {
+            "Pod kontrolą mammografii spektralnej (CEM)": {
+                "earlier": [
+                    "Wykonaj aktualne badanie kreatyniny / eGFR (ze względu na kontrast jodowy) oraz badania krzepnięcia i morfologii, jeśli zaleciła je pracownia.",
+                    "Skonsultuj z lekarzem leki przeciwkrzepliwe/przeciwpłytkowe (zwykle 5–7 dni przed) oraz leki przeciwcukrzycowe z metforminą.",
+                    "Zgłoś pracowni wcześniejsze uczulenia na kontrast jodowy, choroby nerek lub tarczycy oraz wyklucz ciążę.",
+                    "Przygotuj dobrze dopasowany, obcisły biustonosz sportowy (bez fiszbin) do założenia bezpośrednio po zabiegu.",
+                ],
+                "day_before": [
+                    "Pij dużo wody niegazowanej (ok. 1,5–2 litry), aby dobrze nawodnić nerki przed podaniem kontrastu.",
+                    "Zweryfikuj w pracowni dokładną godzinę ostatniego posiłku przed podaniem kontrastu.",
+                    "Przygotuj dwuczęściowe ubranie i spakuj biustonosz sportowy.",
+                ],
+                "exam_day": [
+                    "Pozostań na czczo zgodnie z zaleceniem pracowni dla kontrastu (zwykle 4–6 godzin bez jedzenia), pijąc czystą wodę niegazowaną.",
+                    "Nie używaj dezodorantu, antyperspirantu, talku, kremu ani balsamu w okolicy piersi i pach.",
+                    "Po zabiegu (wykonywanym w znieczuleniu miejscowym) pozostań na obserwacji ok. 30 minut, załóż biustonosz sportowy, pij dużo wody przez 24 godziny i unikaj wysiłku fizycznego oraz moczenia opatrunku przez 24–48 godzin.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie na biopsję.",
+                    "Aktualny wynik kreatyniny / eGFR oraz wyniki krzepnięcia / morfologii (jeśli wymagane).",
+                    "Wszystkie poprzednie opisy i płyty CD z mammografii, CESM, USG i MR piersi.",
+                    "Spis przyjmowanych leków, butelkę wody niegazowanej i obcisły biustonosz sportowy.",
+                ],
+                "milestones": {
+                    7: "Zrób badania krwi (kreatynina/eGFR, ew. krzepnięcie) i skonsultuj z lekarzem leki przeciwkrzepliwe oraz metforminę.",
+                    2: "Przygotuj obcisły biustonosz sportowy oraz komplet wcześniejszych opisów i płyt CD z badań piersi.",
+                    1: "Pij dużo wody niegazowanej (1,5–2 l), sprawdź godzinę ostatniego posiłku i spakuj dokumenty.",
+                    0: "Dzień biopsji MMG z kontrastem! Na czczo (pij wodę), bez dezodorantu i kremu; zabierz kreatyninę, płyty i biustonosz sportowy.",
+                },
+            },
+        },
+    },
 }
