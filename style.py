@@ -128,6 +128,16 @@ DELETE_CONFIRM_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .delete-confirm-marker))'
 )
 
+SHORTCUT_BAR_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.shortcut-bar-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .shortcut-bar-marker))'
+)
+
+SHORTCUT_TABS_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.shortcut-tabs-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .shortcut-tabs-marker))'
+)
+
 
 def _build_exam_icon_rules() -> str:
     rules = []
@@ -189,6 +199,7 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
     icon_rules = _build_exam_icon_rules()
     variant_icon_rules = _build_variant_icon_rules(active_exam_key)
     comp_cat_icon_rules = _build_comp_cat_icon_rules()
+    shortcut_icon_uri = get_variant_svg_data_uri("shortcut_home")
 
     return f"""
 <style>
@@ -1388,6 +1399,179 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
     [data-testid="stDialog"] button[aria-label="Close"] svg {{
         fill: var(--text) !important;
         color: var(--text) !important;
+    }}
+
+    /* Prawy górny róg: ikonka "Utwórz skrót na pulpicie" */
+    {SHORTCUT_BAR_SELECTOR} {{
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        width: 100% !important;
+        margin: -6px 0 4px 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+    }}
+    {SHORTCUT_BAR_SELECTOR} > div:has(.shortcut-bar-marker) {{
+        display: none !important;
+    }}
+    {SHORTCUT_BAR_SELECTOR} > div,
+    {SHORTCUT_BAR_SELECTOR} [data-testid="stButton"] {{
+        width: auto !important;
+        margin: 0 !important;
+    }}
+    {SHORTCUT_BAR_SELECTOR} button,
+    .st-key-top_shortcut_btn button {{
+        width: auto !important;
+        min-height: 0 !important;
+        display: inline-flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 7px !important;
+        padding: 6px 12px 6px 8px !important;
+        border-radius: 999px !important;
+        background: var(--card-bg) !important;
+        border: 1.5px solid var(--badge-border) !important;
+        box-shadow: var(--card-shadow) !important;
+    }}
+    {SHORTCUT_BAR_SELECTOR} button::before,
+    .st-key-top_shortcut_btn button::before {{
+        content: "" !important;
+        display: inline-block !important;
+        width: 24px !important;
+        height: 24px !important;
+        border-radius: 7px !important;
+        background-image: url("{shortcut_icon_uri}") !important;
+        background-size: contain !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        flex-shrink: 0 !important;
+    }}
+    {SHORTCUT_BAR_SELECTOR} button p,
+    .st-key-top_shortcut_btn button p {{
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        color: var(--accent-text) !important;
+        white-space: nowrap !important;
+        margin: 0 !important;
+    }}
+    {SHORTCUT_BAR_SELECTOR} button:hover,
+    .st-key-top_shortcut_btn button:hover {{
+        background: var(--btn-hover) !important;
+        border-color: var(--accent) !important;
+        transform: translateY(-1px) !important;
+    }}
+    @media (max-width: 720px) {{
+        {SHORTCUT_BAR_SELECTOR} {{
+            margin: -2px 0 4px 0 !important;
+        }}
+        {SHORTCUT_BAR_SELECTOR} button,
+        .st-key-top_shortcut_btn button {{
+            padding: 5px 10px 5px 6px !important;
+            gap: 6px !important;
+        }}
+        {SHORTCUT_BAR_SELECTOR} button::before,
+        .st-key-top_shortcut_btn button::before {{
+            width: 22px !important;
+            height: 22px !important;
+        }}
+        {SHORTCUT_BAR_SELECTOR} button p,
+        .st-key-top_shortcut_btn button p {{
+            font-size: 11.5px !important;
+        }}
+    }}
+
+    /* Zakładki wyboru urządzenia w oknie "Utwórz skrót na pulpicie" */
+    {SHORTCUT_TABS_SELECTOR} {{
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+        margin: 6px 0 12px 0 !important;
+    }}
+    {SHORTCUT_TABS_SELECTOR} > div:has(.shortcut-tabs-marker) {{
+        display: none !important;
+    }}
+    {SHORTCUT_TABS_SELECTOR} > div,
+    {SHORTCUT_TABS_SELECTOR} [data-testid="stButton"],
+    {SHORTCUT_TABS_SELECTOR} button {{
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }}
+    {SHORTCUT_TABS_SELECTOR} button {{
+        padding: 9px 6px !important;
+        border-radius: 12px !important;
+    }}
+    {SHORTCUT_TABS_SELECTOR} button p {{
+        font-size: 12.5px !important;
+        white-space: nowrap !important;
+    }}
+
+    /* Karty kroków instalacji skrótu */
+    .shortcut-step-list {{
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 10px 0 12px 0;
+    }}
+    .shortcut-step {{
+        display: flex;
+        gap: 11px;
+        align-items: flex-start;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        padding: 11px 13px;
+    }}
+    .shortcut-num {{
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: var(--accent-grad);
+        color: #FFFFFF;
+        font-size: 12.5px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }}
+    .shortcut-step-text {{
+        font-size: 13.2px;
+        color: var(--text-soft);
+        line-height: 1.45;
+    }}
+    .shortcut-step-text strong {{
+        color: var(--text);
+    }}
+    .shortcut-note {{
+        background: var(--badge-bg);
+        border: 1px solid var(--badge-border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 12.5px;
+        color: var(--text-soft);
+        line-height: 1.42;
+        margin: 8px 0 12px 0;
+    }}
+    .shortcut-note strong {{
+        color: var(--accent-text);
+    }}
+
+    /* Wyróżniony przycisk pobierania pliku skrótu dla PC/Mac/Linux */
+    div[class*="st-key-dl_shortcut_primary"] button {{
+        background: var(--accent-grad) !important;
+        border: none !important;
+        color: #FFFFFF !important;
+        padding: 14px 16px !important;
+        box-shadow: 0 8px 22px rgba(15, 144, 133, 0.28) !important;
+    }}
+    div[class*="st-key-dl_shortcut_primary"] button p {{
+        color: #FFFFFF !important;
+        font-weight: 800 !important;
+        font-size: 14.5px !important;
     }}
 </style>
 """

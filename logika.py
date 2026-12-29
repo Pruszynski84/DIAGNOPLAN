@@ -1,6 +1,7 @@
 import re
 import unicodedata
 import uuid
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from datetime import date, datetime, timedelta
 from baza_badan import EXAMS
 
@@ -162,3 +163,62 @@ def build_ics_calendar(entry: dict) -> str:
 
     lines.append("END:VCALENDAR")
     return "\r\n".join(lines)
+
+
+def build_shortcut_url(app_url: str) -> str:
+    """Dodaje parametr ?skrot=1 do adresu skrótu, aby aplikacja wykryła uruchomienie z pulpitu."""
+    clean_url = (app_url or "https://diagnoplan.streamlit.app").strip()
+    parts = urlsplit(clean_url)
+    params = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != "skrot"]
+    params.append(("skrot", "1"))
+    return urlunsplit((parts.scheme, parts.netloc, parts.path or "/", urlencode(params), parts.fragment))
+
+
+def strip_shortcut_param(app_url: str) -> str:
+    """Zwraca czysty adres aplikacji bez parametru ?skrot=1 (do ręcznego skopiowania)."""
+    clean_url = (app_url or "https://diagnoplan.streamlit.app").strip()
+    parts = urlsplit(clean_url)
+    params = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != "skrot"]
+    path = parts.path.rstrip("/") if parts.path != "/" else ""
+    return urlunsplit((parts.scheme, parts.netloc, path, urlencode(params), parts.fragment))
+
+
+def build_windows_shortcut(app_url: str) -> str:
+    """Generuje plik skrótu pulpitu dla Windows (.url)."""
+    shortcut_url = build_shortcut_url(app_url)
+    return f"[InternetShortcut]\r\nURL={shortcut_url}\r\nIconIndex=0\r\n"
+
+
+def build_mac_shortcut(app_url: str) -> str:
+    """Generuje plik skrótu biurka dla macOS (.webloc)."""
+    shortcut_url = build_shortcut_url(app_url)
+    escaped_url = (
+        shortcut_url.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+        '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+        '<plist version="1.0">\n'
+        "<dict>\n"
+        "\t<key>URL</key>\n"
+        f"\t<string>{escaped_url}</string>\n"
+        "</dict>\n"
+        "</plist>\n"
+    )
+
+
+def build_linux_shortcut(app_url: str) -> str:
+    """Generuje plik skrótu pulpitu dla Linux (.desktop)."""
+    shortcut_url = build_shortcut_url(app_url)
+    return (
+        "[Desktop Entry]\n"
+        "Encoding=UTF-8\n"
+        "Name=DIAGNOPLAN\n"
+        "Comment=Przygotowanie do badań diagnostycznych\n"
+        "Type=Link\n"
+        f"URL={shortcut_url}\n"
+        "Icon=text-html\n"
+    )
