@@ -5,7 +5,7 @@ from pathlib import Path
 import streamlit as st
 
 from baza_badan import EXAMS
-from ikony import get_exam_svg_data_uri
+from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
 from logika import (
     build_ics_calendar,
     days_until,
@@ -83,21 +83,19 @@ def render_logo() -> None:
 def render_header(upcoming: list[dict]) -> None:
     render_logo()
 
-    # Wyśrodkowany wybór motywu (domyślnie zgodny z motywem telefonu)
-    st.markdown('<div class="theme-radio-anchor"></div>', unsafe_allow_html=True)
-    theme_keys = list(THEME_OPTIONS.keys())
-    selected_theme = st.radio(
-        "Motyw",
-        options=theme_keys,
-        format_func=lambda k: THEME_OPTIONS[k],
-        index=theme_keys.index(st.session_state.theme_mode),
-        horizontal=True,
-        label_visibility="collapsed",
-        key="theme_selector",
-    )
-    if selected_theme != st.session_state.theme_mode:
-        st.session_state.theme_mode = selected_theme
-        st.rerun()
+    # Kompaktowy przełącznik motywu w formie ikonowych pigułek (domyślnie jak w telefonie)
+    with st.container():
+        st.markdown('<div class="theme-grid-marker"></div>', unsafe_allow_html=True)
+        for t_key, t_label in THEME_OPTIONS.items():
+            if st.button(
+                t_label,
+                key=f"theme_btn_{t_key}",
+                type="primary" if st.session_state.theme_mode == t_key else "secondary",
+                use_container_width=True,
+            ):
+                if st.session_state.theme_mode != t_key:
+                    st.session_state.theme_mode = t_key
+                    st.rerun()
 
     # Górna nawigacja: zawsze w 1 kompaktowym rzędzie (3 przyciski obok siebie)
     with st.container():
@@ -169,7 +167,7 @@ def render_exams_grid() -> None:
         <div class="oled-card" style="margin-top: 16px;">
             <h4>Jak korzystać z DiagnoPlanu?</h4>
             <ul>
-                <li>Wybierz rodzaj badania z kafelków powyżej i wskaż jego wariant.</li>
+                <li>Wybierz rodzaj badania z kafelków powyżej, a następnie kliknij odpowiednią opcję (np. z kontrastem / bez kontrastu).</li>
                 <li>Sprawdź instrukcję przygotowania podzieloną na etapy i listę rzeczy do zabrania.</li>
                 <li>Wpisz termin – aplikacja rozpisze codzienne przypomnienia i przygotuje plik do kalendarza (<code>.ics</code>).</li>
             </ul>
@@ -199,24 +197,53 @@ def render_exam_details() -> None:
     )
 
     variant_names = list(ex["variants"].keys())
-    if len(variant_names) >= 4:
-        selected_variant = st.selectbox(
-            "Rozwiń i wybierz szczegółowy rodzaj badania:",
-            variant_names,
-            key=f"var_{ex_key}",
-        )
-    elif len(variant_names) > 1:
-        use_horizontal = all(len(v) <= 26 for v in variant_names)
-        selected_variant = st.radio(
-            "Wybierz rodzaj / wariant badania:",
-            variant_names,
-            horizontal=use_horizontal,
-            key=f"var_{ex_key}",
-        )
-    else:
-        selected_variant = variant_names[0]
+    state_var_key = f"selected_variant_{ex_key}"
+    if state_var_key not in st.session_state or st.session_state[state_var_key] not in variant_names:
+        st.session_state[state_var_key] = variant_names[0]
+    selected_variant = st.session_state[state_var_key]
+
+    if len(variant_names) > 1:
         st.markdown(
-            f'<div style="margin-bottom:10px;"><span class="badge">{selected_variant}</span></div>',
+            '<div class="variant-section-label">Wybierz opcję badania (kliknij kafelek):</div>',
+            unsafe_allow_html=True,
+        )
+        grid_cls = "variant-grid-2" if len(variant_names) == 2 else "variant-grid-3"
+        with st.container():
+            st.markdown(
+                f'<div class="variant-grid-marker {grid_cls}"></div>',
+                unsafe_allow_html=True,
+            )
+            for idx, v_name in enumerate(variant_names):
+                v_data = ex["variants"][v_name]
+                is_selected = v_name == selected_variant
+                title_txt = v_data.get("card_title", v_name)
+                desc_txt = v_data.get("card_desc", "")
+                prefix = "✓ " if is_selected else ""
+                btn_label = f"{prefix}**{title_txt}**\n\n{desc_txt}" if desc_txt else f"{prefix}**{title_txt}**"
+                if st.button(
+                    btn_label,
+                    key=f"varbtn_{ex_key}_{idx}",
+                    type="primary" if is_selected else "secondary",
+                    use_container_width=True,
+                ):
+                    if not is_selected:
+                        st.session_state[state_var_key] = v_name
+                        st.rerun()
+    else:
+        v_data = ex["variants"][selected_variant]
+        v_icon_uri = get_variant_svg_data_uri(v_data.get("icon_id", ""))
+        v_title = v_data.get("card_title", selected_variant)
+        v_desc = v_data.get("card_desc", "")
+        st.markdown(
+            f"""
+            <div class="single-variant-card">
+                <img class="single-variant-icon" src="{v_icon_uri}" alt="{v_title}" />
+                <div>
+                    <div class="single-variant-title">✓ {v_title}</div>
+                    <div class="single-variant-desc">{v_desc}</div>
+                </div>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
 
@@ -407,7 +434,8 @@ def render_reminders_timeline(upcoming: list[dict]) -> None:
 
 def main() -> None:
     init_state()
-    st.markdown(get_css(st.session_state.theme_mode), unsafe_allow_html=True)
+    active_exam = st.session_state.selected_exam if st.session_state.page == "szczegoly" else None
+    st.markdown(get_css(st.session_state.theme_mode, active_exam), unsafe_allow_html=True)
     upcoming = get_upcoming_exams(st.session_state.saved_exams)
 
     render_header(upcoming)

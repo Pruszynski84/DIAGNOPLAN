@@ -2,11 +2,11 @@
 
 Aplikacja pomagająca pacjentom przygotować się do badań diagnostycznych wraz z odliczaniem i codziennymi przypomnieniami.
 
-## Zakres badań (16 kafelków)
-- **Obrazowe i medycyna nuklearna:** TK, MR, PET-CT, Scyntygrafia, RTG, USG, Mammografia, Mammografia CESM.
-- **Zabiegowe / endoskopowe:** Biopsja (tarczycy BAC pod kontrolą USG, piersi pod kontrolą MMG oraz MMG z kontrastem), Kolonoskopia, Gastroskopia.
-- **Laboratoryjne i genetyczne:** Badania z krwi (6 rozwijanych kategorii szczegółowego przygotowania), Markery nowotworowe (3 kategorie), Badania genetyczne (krew żylna / wymaz).
-- **Neurofizjologiczne:** EEG (w czuwaniu i po deprywacji snu), EMG (ENG / EMG igłowe).
+## Najważniejsze funkcje
+- **16 kategorii badań** z wektorowymi logotypami SVG w responsywnej siatce (2 w rzędzie na telefonie, 3 na tablecie, 4 na PC).
+- **Duże, ikonowe kafelki opcji z opisem** wewnątrz każdej sekcji badania (zamiast małych kropek wyboru) – m.in. *Z kontrastem / Bez kontrastu*, rodzaje biopsji, znieczulenie / bez znieczulenia, 6 profili badań z krwi, markery, warianty genetyczne, EEG w czuwaniu i po deprywacji snu.
+- **Przełącznik motywu** (📱 Telefon / ☀️ Jasny / 🌙 Ciemny) z automatycznym dopasowaniem logo i kolorów.
+- **Harmonogram codziennych przypomnień**, interaktywna checklista i eksport do kalendarza (`.ics`).
 
 ## Uruchomienie lokalne
 

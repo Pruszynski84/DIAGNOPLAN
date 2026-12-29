@@ -1,5 +1,5 @@
 from baza_badan import EXAMS
-from ikony import get_exam_svg_data_uri
+from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
 
 LIGHT_VARS = """
     color-scheme: light;
@@ -19,6 +19,7 @@ LIGHT_VARS = """
     --text-soft: #2D4054;
     --accent: #0F9085;
     --accent-grad: linear-gradient(135deg, #0F9085, #0B7269);
+    --accent-soft-bg: #EAF8F6;
     --accent-text: #0B7269;
     --push-bg: #F0FDFA;
     --push-border: #99F6E4;
@@ -61,6 +62,7 @@ DARK_VARS = """
     --text-soft: #CBD5E1;
     --accent: #2DD4BF;
     --accent-grad: linear-gradient(135deg, #14B8A6, #0F9085);
+    --accent-soft-bg: rgba(45, 212, 191, 0.12);
     --accent-text: #2DD4BF;
     --push-bg: rgba(20, 32, 46, 0.94);
     --push-border: rgba(45, 212, 191, 0.28);
@@ -95,6 +97,16 @@ NAV_GRID_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .nav-grid-marker))'
 )
 
+THEME_GRID_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.theme-grid-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .theme-grid-marker))'
+)
+
+VARIANT_GRID_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.variant-grid-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .variant-grid-marker))'
+)
+
 
 def _build_exam_icon_rules() -> str:
     rules = []
@@ -109,7 +121,24 @@ def _build_exam_icon_rules() -> str:
     return "\n".join(rules)
 
 
-def get_css(theme_mode: str = "auto") -> str:
+def _build_variant_icon_rules(active_exam_key: str | None) -> str:
+    if not active_exam_key or active_exam_key not in EXAMS:
+        return ""
+    rules = []
+    variants = EXAMS[active_exam_key]["variants"]
+    for idx, (_, v_data) in enumerate(variants.items()):
+        child_idx = idx + 2
+        uri = get_variant_svg_data_uri(v_data.get("icon_id", ""))
+        rules.append(
+            f""".st-key-varbtn_{active_exam_key}_{idx} button::before,
+{VARIANT_GRID_SELECTOR} > div:nth-child({child_idx}) button::before {{
+    background-image: url("{uri}");
+}}"""
+        )
+    return "\n".join(rules)
+
+
+def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str:
     if theme_mode == "light":
         theme_block = f":root {{ {LIGHT_VARS} }}"
     elif theme_mode == "dark":
@@ -123,6 +152,7 @@ def get_css(theme_mode: str = "auto") -> str:
         """
 
     icon_rules = _build_exam_icon_rules()
+    variant_icon_rules = _build_variant_icon_rules(active_exam_key)
 
     return f"""
 <style>
@@ -177,12 +207,12 @@ def get_css(theme_mode: str = "auto") -> str:
         justify-content: center;
         align-items: center;
         width: 100%;
-        padding: 4px 0 12px 0;
+        padding: 4px 0 10px 0;
         margin: 0 auto;
     }}
     .logo-img {{
         width: 100%;
-        max-width: 320px;
+        max-width: 310px;
         height: auto;
         object-fit: contain;
         margin: 0 auto;
@@ -198,23 +228,57 @@ def get_css(theme_mode: str = "auto") -> str:
             padding: 2px 0 8px 0;
         }}
         .logo-img {{
-            max-width: 235px;
+            max-width: 230px;
         }}
     }}
 
-    /* Wyśrodkowany wybór motywu */
-    div[data-testid="stRadio"] > div[role="radiogroup"] {{
-        gap: 10px;
+    /* Pigułkowy przełącznik motywu (3 kompaktowe przyciski zamiast małych kropek) */
+    {THEME_GRID_SELECTOR} {{
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        max-width: 340px !important;
+        margin: 0 auto 10px auto !important;
+        background: var(--card-bg) !important;
+        border: 1px solid var(--card-border) !important;
+        border-radius: 14px !important;
+        padding: 4px !important;
     }}
-    .theme-radio-anchor + div[data-testid="stRadio"] > div[role="radiogroup"] {{
-        justify-content: center;
+    {THEME_GRID_SELECTOR} > div:has(.theme-grid-marker) {{
+        display: none !important;
     }}
-    div[data-testid="stRadio"] label {{
-        color: var(--text) !important;
+    {THEME_GRID_SELECTOR} > div {{
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
     }}
-    div[data-testid="stRadio"] label p {{
-        color: var(--text) !important;
-        font-size: 13px !important;
+    {THEME_GRID_SELECTOR} [data-testid="stButton"],
+    {THEME_GRID_SELECTOR} button {{
+        width: 100% !important;
+        min-height: 0 !important;
+    }}
+    {THEME_GRID_SELECTOR} button {{
+        padding: 6px 6px !important;
+        border-radius: 10px !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }}
+    {THEME_GRID_SELECTOR} button p {{
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+        color: var(--text-muted) !important;
+    }}
+    {THEME_GRID_SELECTOR} button[kind="primary"],
+    {THEME_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] {{
+        background: var(--bg) !important;
+        border: 1px solid var(--accent) !important;
+        box-shadow: var(--card-shadow) !important;
+    }}
+    {THEME_GRID_SELECTOR} button[kind="primary"] p,
+    {THEME_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] p {{
+        color: var(--accent-text) !important;
     }}
 
     /* Górna nawigacja: zawsze 3 równe przyciski obok siebie (PC i telefon) */
@@ -333,8 +397,170 @@ def get_css(theme_mode: str = "auto") -> str:
         }}
     }}
 
-    /* Indywidualne wektorowe loga SVG dla każdego badania */
+    /* Indywidualne wektorowe loga SVG dla 16 badań */
     {icon_rules}
+
+    /* ============================================================
+       SIATKA IKON OPCJI / WARIANTÓW WEWNĄTRZ SEKCJI BADANIA
+       (np. Z kontrastem / Bez kontrastu, Rodzaje biopsji, Badania krwi)
+       ============================================================ */
+    .variant-section-label {{
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+        margin: 4px 0 10px 0;
+    }}
+    {VARIANT_GRID_SELECTOR} {{
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+        align-items: stretch !important;
+        margin-bottom: 14px !important;
+    }}
+    {VARIANT_GRID_SELECTOR}:has(.variant-grid-3) {{
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }}
+    @media (max-width: 720px) {{
+        {VARIANT_GRID_SELECTOR},
+        {VARIANT_GRID_SELECTOR}:has(.variant-grid-3) {{
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 9px !important;
+        }}
+    }}
+    {VARIANT_GRID_SELECTOR} > div:has(.variant-grid-marker) {{
+        display: none !important;
+    }}
+    {VARIANT_GRID_SELECTOR} > div {{
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+    }}
+    {VARIANT_GRID_SELECTOR} [data-testid="stButton"] {{
+        width: 100% !important;
+        display: flex !important;
+    }}
+    {VARIANT_GRID_SELECTOR} button {{
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 136px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        padding: 15px 12px !important;
+        border-radius: 18px !important;
+        border: 2px solid var(--btn-border) !important;
+        text-align: center !important;
+    }}
+    {VARIANT_GRID_SELECTOR} button::before {{
+        content: "" !important;
+        display: block !important;
+        width: 50px !important;
+        height: 50px !important;
+        border-radius: 13px !important;
+        background-size: contain !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        flex-shrink: 0 !important;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
+    }}
+    {VARIANT_GRID_SELECTOR} button [data-testid="stMarkdownContainer"] {{
+        width: 100% !important;
+        text-align: center !important;
+    }}
+    {VARIANT_GRID_SELECTOR} button p {{
+        margin: 0 !important;
+        line-height: 1.25 !important;
+        text-align: center !important;
+    }}
+    {VARIANT_GRID_SELECTOR} button p:first-of-type {{
+        font-size: 14.5px !important;
+        font-weight: 700 !important;
+        color: var(--btn-text) !important;
+    }}
+    {VARIANT_GRID_SELECTOR} button p:last-of-type:not(:first-of-type) {{
+        font-size: 12px !important;
+        font-weight: 400 !important;
+        color: var(--text-muted) !important;
+        margin-top: 4px !important;
+    }}
+
+    /* Aktywnie wybrana opcja / wariant – wyraźne podświetlenie i kontrast */
+    {VARIANT_GRID_SELECTOR} button[kind="primary"],
+    {VARIANT_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] {{
+        background: var(--accent-grad) !important;
+        border: 2px solid var(--accent) !important;
+        box-shadow: 0 10px 24px rgba(15, 144, 133, 0.28) !important;
+    }}
+    {VARIANT_GRID_SELECTOR} button[kind="primary"]::before,
+    {VARIANT_GRID_SELECTOR} button[data-testid="stBaseButton-primary"]::before {{
+        outline: 2.5px solid rgba(255, 255, 255, 0.65) !important;
+    }}
+    {VARIANT_GRID_SELECTOR} button[kind="primary"] p:first-of-type,
+    {VARIANT_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] p:first-of-type {{
+        color: #FFFFFF !important;
+    }}
+    {VARIANT_GRID_SELECTOR} button[kind="primary"] p:last-of-type:not(:first-of-type),
+    {VARIANT_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] p:last-of-type:not(:first-of-type) {{
+        color: rgba(255, 255, 255, 0.90) !important;
+    }}
+
+    @media (max-width: 720px) {{
+        {VARIANT_GRID_SELECTOR} button {{
+            min-height: 126px !important;
+            padding: 12px 8px !important;
+            gap: 6px !important;
+            border-radius: 16px !important;
+        }}
+        {VARIANT_GRID_SELECTOR} button::before {{
+            width: 44px !important;
+            height: 44px !important;
+            border-radius: 12px !important;
+        }}
+        {VARIANT_GRID_SELECTOR} button p:first-of-type {{
+            font-size: 13px !important;
+        }}
+        {VARIANT_GRID_SELECTOR} button p:last-of-type:not(:first-of-type) {{
+            font-size: 11px !important;
+        }}
+    }}
+
+    /* Indywidualne ikony SVG opcji dla bieżącej sekcji */
+    {variant_icon_rules}
+
+    /* Karta pojedynczego wariantu (gdy badanie ma 1 tryb, np. CESM, EMG) */
+    .single-variant-card {{
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--accent-soft-bg);
+        border: 1.5px solid var(--accent);
+        border-radius: 16px;
+        padding: 12px 15px;
+        margin: 4px 0 14px 0;
+    }}
+    .single-variant-icon {{
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        flex-shrink: 0;
+    }}
+    .single-variant-title {{
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.25;
+    }}
+    .single-variant-desc {{
+        font-size: 12.5px;
+        color: var(--text-soft);
+        margin-top: 2px;
+        line-height: 1.3;
+    }}
 
     /* Nagłówek badania w widoku szczegółów + ikona w zapisanych kartach */
     .exam-title-row {{
@@ -509,12 +735,14 @@ def get_css(theme_mode: str = "auto") -> str:
         color: var(--text) !important;
         transform: translateY(-1px);
     }}
-    div.stButton > button[kind="primary"] {{
+    div.stButton > button[kind="primary"],
+    div.stButton > button[data-testid="stBaseButton-primary"] {{
         background: var(--accent-grad) !important;
         border: none !important;
         color: #FFFFFF !important;
     }}
-    div.stButton > button[kind="primary"] p {{
+    div.stButton > button[kind="primary"] p,
+    div.stButton > button[data-testid="stBaseButton-primary"] p {{
         color: #FFFFFF !important;
     }}
 
