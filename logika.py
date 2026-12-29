@@ -1,4 +1,6 @@
 import json
+import re
+import unicodedata
 import uuid
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -7,6 +9,8 @@ from baza_badan import EXAMS
 DATA_DIR = Path("data")
 DATA_FILE = DATA_DIR / "diagnoplan_dane.json"
 
+REQUIRED_ENTRY_KEYS = {"id", "exam_key", "exam_name", "exam_short", "variant", "date", "time", "reminder_time"}
+
 
 def load_saved_exams() -> list[dict]:
     if not DATA_FILE.exists():
@@ -14,7 +18,16 @@ def load_saved_exams() -> list[dict]:
     try:
         with DATA_FILE.open("r", encoding="utf-8") as f:
             data = json.load(f)
-            return data if isinstance(data, list) else []
+            if not isinstance(data, list):
+                return []
+            valid = []
+            for item in data:
+                if isinstance(item, dict) and REQUIRED_ENTRY_KEYS.issubset(item.keys()):
+                    item.setdefault("checklist", [])
+                    item.setdefault("clinic", "")
+                    item.setdefault("notes", "")
+                    valid.append(item)
+            return valid
     except (json.JSONDecodeError, OSError):
         return []
 
@@ -44,12 +57,20 @@ def get_daily_message(exam_key: str, variant_name: str, days_left: int) -> tuple
         return milestones[days_left], True
     if days_left < 0:
         return "Termin badania już minął.", False
+    if days_left == 0:
+        return "Dziś dzień badania! Sprawdź listę rzeczy do zabrania i dokumentację.", True
     if days_left == 1:
         return "Jutro badanie! Sprawdź ostatnie zalecenia w zakładce przygotowania.", True
     return (
         f"Do badania pozostało {days_left} dni. Zajrzyj na checklistę i sprawdź, czy wszystko gotowe.",
         False,
     )
+
+
+def safe_ics_filename(exam_short: str, exam_date: str) -> str:
+    normalized = unicodedata.normalize("NFKD", exam_short).encode("ascii", "ignore").decode("ascii")
+    slug = re.sub(r"[^a-zA-Z0-9]+", "_", normalized).strip("_").lower() or "badanie"
+    return f"diagnoplan_{slug}_{exam_date}.ics"
 
 
 def _escape_ics(text: str) -> str:
@@ -71,7 +92,7 @@ def build_ics_calendar(entry: dict) -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//DIAGNOPLAN by Lukasz Pruszynski//PL",
+        "PRODID:-//DIAGNOPLAN by Pruszynski 2027//PL",
         "CALSCALE:GREGORIAN",
     ]
 
@@ -108,11 +129,12 @@ def build_ics_calendar(entry: dict) -> str:
         rem_dt = datetime.combine(cur, rem_t)
         rem_end = rem_dt + timedelta(minutes=15)
 
-        title = (
-            f"DIAGNOPLAN: Dziś {entry['exam_short']}!"
-            if d_left == 0
-            else f"DIAGNOPLAN: Za {d_left} dni {entry['exam_short']}"
-        )
+        if d_left == 0:
+            title = f"DIAGNOPLAN: Dziś {entry['exam_short']}!"
+        elif d_left == 1:
+            title = f"DIAGNOPLAN: Jutro {entry['exam_short']}!"
+        else:
+            title = f"DIAGNOPLAN: Za {d_left} dni {entry['exam_short']}"
 
         lines += [
             "BEGIN:VEVENT",

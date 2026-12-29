@@ -1089,6 +1089,7 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
         margin: 12px 0 16px 0;
+        align-items: stretch;
     }}
     @media (max-width: 720px) {{
         .comp-grid {{
@@ -1103,7 +1104,9 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
         box-shadow: var(--card-shadow);
         display: flex;
         flex-direction: column;
-        gap: 7px;
+        gap: 8px;
+        height: 100%;
+        box-sizing: border-box;
     }}
     .comp-head {{
         display: flex;
