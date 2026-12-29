@@ -705,20 +705,6 @@ VARIANT_SVGS = {
       <circle cx="32" cy="46" r="6" fill="#FEF3C7"/>
     </svg>""",
 
-
-    "shortcut_home": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-      <defs>
-        <linearGradient id="vg_sh" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#0F9085"/>
-          <stop offset="100%" stop-color="#0F2840"/>
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="url(#vg_sh)"/>
-      <rect x="14" y="14" width="36" height="36" rx="9" stroke="#FFFFFF" stroke-width="3.6"/>
-      <path d="M32 21V39M24 31L32 39L40 31" stroke="#5EEAD4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-      <line x1="23" y1="44" x2="41" y2="44" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
-    </svg>""",
-
 }
 
 

@@ -10,11 +10,7 @@ from baza_porownan import COMPARISON_CATEGORIES, RADIOLOGY_COMPARISONS
 from baza_wiedzy import COMMON_RADIOLOGY_GLOSSARY, INTERPRETATION_NOTICE, KNOWLEDGE_BASE
 from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
 from logika import (
-    build_browser_shortcut_html,
     build_ics_calendar,
-    build_linux_shortcut,
-    build_mac_shortcut,
-    clean_app_url,
     days_until,
     get_daily_message,
     get_upcoming_exams,
@@ -77,10 +73,6 @@ def init_state() -> None:
         st.session_state.confirm_delete_id = None
     if "deleted_notice" not in st.session_state:
         st.session_state.deleted_notice = None
-    if "shortcut_tab" not in st.session_state:
-        st.session_state.shortcut_tab = None
-    if "show_shortcut_inline" not in st.session_state:
-        st.session_state.show_shortcut_inline = False
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -108,166 +100,6 @@ def render_doctor_notice() -> None:
         </div>
         """
     )
-
-
-def _render_shortcut_modal_content() -> None:
-    dev = st.session_state.get("device_info", {})
-    detected_group = dev.get("platform_group", "iphone")
-    if detected_group not in ("iphone", "android", "pc"):
-        detected_group = "pc"
-    detected_label = dev.get("label", "To urządzenie")
-    detected_icon = dev.get("icon", "📱")
-    app_url = clean_app_url(dev.get("app_url") or "https://diagnoplan.streamlit.app")
-
-    if st.session_state.shortcut_tab not in ("iphone", "android", "pc"):
-        st.session_state.shortcut_tab = detected_group
-    active_tab = st.session_state.shortcut_tab
-
-    render_html(
-        f"""
-        <div class="device-pill" style="margin-top:0;">
-            <div class="device-pill-icon">{html.escape(detected_icon)}</div>
-            <div>
-                <strong>Rozpoznane urządzenie: {html.escape(detected_label)}</strong><br>
-                Wybierz poniżej swoje urządzenie, aby dodać skrót <strong>DIAGNOPLAN</strong> na pulpit.
-            </div>
-        </div>
-        """
-    )
-
-    tab_defs = [
-        ("iphone", "📱 iPhone / iPad"),
-        ("android", "🤖 Android"),
-        ("pc", "💻 PC / Mac"),
-    ]
-    with st.container():
-        render_html('<div class="shortcut-tabs-marker"></div>')
-        for t_key, t_lbl in tab_defs:
-            if st.button(
-                t_lbl,
-                key=f"sc_tab_{t_key}",
-                type="primary" if active_tab == t_key else "secondary",
-                use_container_width=True,
-            ):
-                if active_tab != t_key:
-                    st.session_state.shortcut_tab = t_key
-                    st.rerun()
-
-    if active_tab == "pc":
-        icon_b64 = _load_logo_b64("app_icon.png")
-        html_shortcut = build_browser_shortcut_html(app_url, icon_b64=icon_b64)
-
-        st.download_button(
-            label="⬇️ Pobierz skrót na pulpit (DIAGNOPLAN.html)",
-            data=html_shortcut,
-            file_name="DIAGNOPLAN.html",
-            mime="text/html",
-            use_container_width=True,
-            key="dl_shortcut_primary",
-        )
-
-        render_html(
-            """
-            <div class="shortcut-step-list">
-                <div class="shortcut-step">
-                    <div class="shortcut-num">1</div>
-                    <div class="shortcut-step-text">Kliknij przycisk powyżej, aby pobrać plik <strong>DIAGNOPLAN.html</strong> (otwiera się bezpośrednio w Twojej przeglądarce — działa bez blokad na Windows, Mac i Linux).</div>
-                </div>
-                <div class="shortcut-step">
-                    <div class="shortcut-num">2</div>
-                    <div class="shortcut-step-text">Przenieś lub zapisz pobrany plik <strong>DIAGNOPLAN.html</strong> na Pulpit — dwukrotne kliknięcie od razu otworzy przeglądarkę i uruchomi aplikację.</div>
-                </div>
-                <div class="shortcut-step">
-                    <div class="shortcut-num">3</div>
-                    <div class="shortcut-step-text"><strong>Alternatywa w Chrome / Edge:</strong> kliknij <strong>⋮</strong> w prawym górnym rogu przeglądarki → <strong>Przesyłaj, zapisuj i udostępniaj</strong> → <strong>Utwórz skrót</strong> (zaznacz <em>Otwórz jako okno</em>).</div>
-                </div>
-            </div>
-            """
-        )
-
-        with st.expander("Inne formaty skrótu (macOS / Linux)"):
-            c1, c2 = st.columns(2)
-            with c1:
-                st.download_button(
-                    "🍎 macOS (.webloc)",
-                    data=build_mac_shortcut(app_url),
-                    file_name="DIAGNOPLAN.webloc",
-                    mime="application/xml",
-                    use_container_width=True,
-                    key="dl_sc_mac",
-                )
-            with c2:
-                st.download_button(
-                    "🐧 Linux (.desktop)",
-                    data=build_linux_shortcut(app_url),
-                    file_name="DIAGNOPLAN.desktop",
-                    mime="application/x-desktop",
-                    use_container_width=True,
-                    key="dl_sc_lin",
-                )
-
-    elif active_tab == "iphone":
-        render_html(
-            """
-            <div class="shortcut-note">
-                <strong>Bezpieczeństwo iOS:</strong> Apple nie pozwala stronom internetowym samoczynnie dodawać ikon — wystarczy jednak 3-sekundowe potwierdzenie w Safari, aby DIAGNOPLAN działał na pełnym ekranie jak zwykła aplikacja.
-            </div>
-            <div class="shortcut-step-list">
-                <div class="shortcut-step">
-                    <div class="shortcut-num">1</div>
-                    <div class="shortcut-step-text">Upewnij się, że strona jest otwarta w przeglądarce <strong>Safari</strong> (jeśli otworzyłeś link z WhatsAppa lub Messengera, kliknij najpierw <em>Otwórz w Safari</em> lub skopiuj link poniżej).</div>
-                </div>
-                <div class="shortcut-step">
-                    <div class="shortcut-num">2</div>
-                    <div class="shortcut-step-text">Stuknij ikonę <strong>Udostępnij</strong> na dolnym pasku Safari (kwadrat ze strzałką w górę <strong>⬆️</strong>).</div>
-                </div>
-                <div class="shortcut-step">
-                    <div class="shortcut-num">3</div>
-                    <div class="shortcut-step-text">Przewiń menu w dół, stuknij <strong>➕ Do ekranu początkowego</strong>, a potem <strong>Dodaj</strong> w prawym górnym rogu.</div>
-                </div>
-            </div>
-            """
-        )
-
-    else:  # android
-        render_html(
-            """
-            <div class="shortcut-note">
-                <strong>Bezpieczeństwo Androida:</strong> przeglądarka wymaga jednego potwierdzenia użytkownika, aby przypiąć ikonę DIAGNOPLAN do ekranu głównego.
-            </div>
-            <div class="shortcut-step-list">
-                <div class="shortcut-step">
-                    <div class="shortcut-num">1</div>
-                    <div class="shortcut-step-text">Otwórz aplikację w przeglądarce <strong>Chrome</strong> lub <strong>Samsung Internet</strong> (jeśli otworzyłeś link w Messengerze/WhatsAppie, wybierz <em>Otwórz w przeglądarce</em>).</div>
-                </div>
-                <div class="shortcut-step">
-                    <div class="shortcut-num">2</div>
-                    <div class="shortcut-step-text">Stuknij menu w rogu ekranu: <strong>⋮</strong> (Chrome) lub <strong>≡</strong> (Samsung Internet).</div>
-                </div>
-                <div class="shortcut-step">
-                    <div class="shortcut-num">3</div>
-                    <div class="shortcut-step-text">Wybierz <strong>Dodaj do ekranu głównego</strong> (lub <strong>Utwórz skrót / Zainstaluj</strong>) i zatwierdź przyciskiem <strong>Dodaj</strong>.</div>
-                </div>
-            </div>
-            """
-        )
-
-    st.caption("Adres aplikacji (kliknij ikonę kopiowania po prawej, jeśli chcesz wkleić go w Safari lub Chrome):")
-    st.code(app_url, language=None)
-
-_TOP_DIALOG_DECORATOR = getattr(st, "dialog", None) or getattr(st, "experimental_dialog", None)
-
-if _TOP_DIALOG_DECORATOR is not None:
-
-    @_TOP_DIALOG_DECORATOR("📲 Utwórz skrót DIAGNOPLAN na pulpicie")
-    def open_shortcut_dialog() -> None:
-        _render_shortcut_modal_content()
-
-else:
-
-    def open_shortcut_dialog() -> None:
-        st.session_state.show_shortcut_inline = not st.session_state.show_shortcut_inline
-        st.rerun()
 
 
 def render_logo() -> None:
@@ -299,25 +131,6 @@ def render_logo() -> None:
 
 
 def render_header(upcoming: list[dict]) -> None:
-    # Prawy górny róg: zawsze dostępna ikonka "Skrót na pulpit"
-    with st.container():
-        render_html('<div class="shortcut-bar-marker"></div>')
-        if st.button(
-            "Skrót na pulpit",
-            key="top_shortcut_btn",
-            help="Utwórz skrót do aplikacji DIAGNOPLAN na pulpicie iPhone'a, Androida lub PC",
-        ):
-            dev = st.session_state.get("device_info", {})
-            st.session_state.shortcut_tab = dev.get("platform_group", "iphone")
-            open_shortcut_dialog()
-
-    if _TOP_DIALOG_DECORATOR is None and st.session_state.get("show_shortcut_inline"):
-        with st.container(border=True):
-            _render_shortcut_modal_content()
-            if st.button("Zamknij", key="close_shortcut_inline", use_container_width=True):
-                st.session_state.show_shortcut_inline = False
-                st.rerun()
-
     render_logo()
 
     # Przełącznik motywu (domyślnie zgodny z motywem telefonu)
