@@ -14,9 +14,12 @@ from logika import (
     days_until,
     get_daily_message,
     get_upcoming_exams,
-    load_saved_exams,
     safe_ics_filename,
-    save_exams,
+)
+from pamiec_urzadzenia import (
+    init_device_storage_state,
+    mark_device_storage_dirty,
+    sync_device_storage,
 )
 from style import get_css
 
@@ -53,8 +56,7 @@ def _load_logo_b64(filename: str) -> str:
 
 
 def init_state() -> None:
-    if "saved_exams" not in st.session_state:
-        st.session_state.saved_exams = load_saved_exams()
+    init_device_storage_state()
     if "page" not in st.session_state:
         st.session_state.page = "badania"
     if "selected_exam" not in st.session_state or st.session_state.selected_exam not in EXAMS:
@@ -65,6 +67,10 @@ def init_state() -> None:
         st.session_state.theme_mode = "auto"
     if "comp_category" not in st.session_state or st.session_state.comp_category not in COMPARISON_CATEGORIES:
         st.session_state.comp_category = "all"
+    if "confirm_delete_id" not in st.session_state:
+        st.session_state.confirm_delete_id = None
+    if "deleted_notice" not in st.session_state:
+        st.session_state.deleted_notice = None
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -137,6 +143,7 @@ def render_header(upcoming: list[dict]) -> None:
             ):
                 if st.session_state.theme_mode != t_key:
                     st.session_state.theme_mode = t_key
+                    mark_device_storage_dirty()
                     st.rerun()
 
     # Górna nawigacja:
@@ -365,7 +372,9 @@ def render_exam_details() -> None:
                 "checklist": [{"text": t, "done": False} for t in checklist_items],
             }
             st.session_state.saved_exams.append(new_entry)
-            save_exams(st.session_state.saved_exams)
+            st.session_state.deleted_notice = None
+            st.session_state.confirm_delete_id = None
+            mark_device_storage_dirty()
             st.session_state.page = "moje"
             st.rerun()
 
@@ -573,12 +582,59 @@ def render_comparisons_base() -> None:
     render_doctor_notice()
 
 
+def render_device_banner() -> None:
+    dev = st.session_state.get("device_info", {})
+    dev_icon = html.escape(dev.get("icon", "📱"))
+    dev_label = html.escape(dev.get("label", "To urządzenie"))
+    persistent = st.session_state.get("storage_persistent", True)
+
+    if persistent:
+        render_html(
+            f"""
+            <div class="device-pill">
+                <div class="device-pill-icon">{dev_icon}</div>
+                <div>
+                    <strong>Pamięć prywatna tego urządzenia ({dev_label})</strong><br>
+                    Zapisane wizyty przechowuje wyłącznie Twoja przeglądarka – inne osoby korzystające z aplikacji ich nie widzą.
+                </div>
+            </div>
+            """
+        )
+    else:
+        render_html(
+            f"""
+            <div class="device-pill warn">
+                <div class="device-pill-icon">⚠️</div>
+                <div>
+                    <strong>Tryb prywatny przeglądarki ({dev_label})</strong><br>
+                    Twoje wizyty są prywatne, ale w trybie Incognito mogą zniknąć po zamknięciu karty. Dla trwałego zapisu otwórz aplikację w zwykłej karcie przeglądarki.
+                </div>
+            </div>
+            """
+        )
+
+
 def render_my_exams() -> None:
     st.markdown("#### Moje zaplanowane badania")
+    render_device_banner()
+
+    if st.session_state.get("deleted_notice"):
+        notice_txt = html.escape(st.session_state.deleted_notice)
+        render_html(
+            f"""
+            <div class="deleted-toast-box">
+                <strong>📞 Wizyta usunięta z aplikacji — pamiętaj o placówce!</strong><br>
+                {notice_txt}
+            </div>
+            """
+        )
+        if st.button("OK, pamiętam o odwołaniu w placówce", key="dismiss_deleted_notice", use_container_width=True):
+            st.session_state.deleted_notice = None
+            st.rerun()
 
     if not st.session_state.saved_exams:
         render_html(
-            '<div class="oled-card">Brak zapisanych badań. Przejdź do zakładki <strong>Badania</strong> i dodaj swój termin.</div>'
+            '<div class="oled-card">Brak zapisanych badań na tym urządzeniu. Przejdź do zakładki <strong>Badania</strong> i dodaj swój termin.</div>'
         )
         return
 
@@ -644,6 +700,53 @@ def render_my_exams() -> None:
                 key=f"ics_{entry['id']}",
             )
 
+        # Krok potwierdzenia usunięcia z obowiązkowym przypomnieniem o odwołaniu wizyty w placówce
+        if st.session_state.confirm_delete_id == entry["id"]:
+            clinic_reminder = (
+                f"<div class='cancel-alert-meta'>🏥 <strong>Zapisana placówka:</strong> {html.escape(entry['clinic'])}</div>"
+                if entry.get("clinic")
+                else ""
+            )
+            notes_reminder = (
+                f"<div class='cancel-alert-meta'>📝 <strong>Twoje notatki:</strong> {html.escape(entry['notes'])}</div>"
+                if entry.get("notes")
+                else ""
+            )
+            render_html(
+                f"""
+                <div class="cancel-alert-box">
+                    <div class="cancel-alert-title">⚠️ Pamiętaj, aby odwołać wizytę w placówce!</div>
+                    <div class="cancel-alert-body">
+                        Usunięcie terminu <strong>{html.escape(entry['exam_short'])} ({html.escape(entry['date'])}, godz. {html.escape(entry['time'])})</strong>
+                        w aplikacji DIAGNOPLAN kasuje wyłącznie przypomnienie w pamięci tego urządzenia —
+                        <strong>nie odwołuje rezerwacji w szpitalu ani przychodni</strong>.
+                    </div>
+                    <div class="cancel-alert-highlight">
+                        📞 Koniecznie zadzwoń do rejestracji i odwołaj wizytę w placówce — na to miejsce może pilnie czekać ktoś inny!
+                    </div>
+                    {clinic_reminder}
+                    {notes_reminder}
+                </div>
+                """
+            )
+            with st.container():
+                render_html('<div class="delete-confirm-marker"></div>')
+                if st.button("↩️ Anuluj", key=f"confirm_del_no_{entry['id']}", use_container_width=True):
+                    st.session_state.confirm_delete_id = None
+                    st.rerun()
+                if st.button("🗑️ Tak, usuń wizytę", key=f"confirm_del_yes_{entry['id']}", use_container_width=True):
+                    removed_label = f"{entry['exam_short']} ({entry['date']} godz. {entry['time']})"
+                    clinic_part = f" w placówce: {entry['clinic']}" if entry.get("clinic") else ""
+                    st.session_state.saved_exams.pop(idx)
+                    st.session_state.confirm_delete_id = None
+                    st.session_state.deleted_notice = (
+                        f"Usunięto z aplikacji termin: {removed_label}. "
+                        f"Koniecznie odwołaj tę wizytę{clinic_part} telefonicznie lub osobiście — "
+                        f"na to zwolnione miejsce może czekać inny pacjent!"
+                    )
+                    mark_device_storage_dirty()
+                    st.rerun()
+
         # Checklista zawsze rozwinięta od razu po zapisaniu badania
         with st.expander(f"✅ Checklista przygotowania ({entry['exam_short']} – {entry['date']})", expanded=True):
             changed = False
@@ -653,13 +756,13 @@ def render_my_exams() -> None:
                     entry["checklist"][c_idx]["done"] = val
                     changed = True
             if changed:
-                save_exams(st.session_state.saved_exams)
+                mark_device_storage_dirty()
                 st.rerun()
 
-            if st.button("🗑️ Usuń to badanie", key=f"del_{entry['id']}", use_container_width=True):
-                st.session_state.saved_exams.pop(idx)
-                save_exams(st.session_state.saved_exams)
-                st.rerun()
+            if st.session_state.confirm_delete_id != entry["id"]:
+                if st.button("🗑️ Usuń wizytę", key=f"del_{entry['id']}", use_container_width=True):
+                    st.session_state.confirm_delete_id = entry["id"]
+                    st.rerun()
 
 
 def render_reminders_timeline(upcoming: list[dict]) -> None:
@@ -711,6 +814,7 @@ def render_reminders_timeline(upcoming: list[dict]) -> None:
 
 def main() -> None:
     init_state()
+    sync_device_storage(set(THEME_OPTIONS.keys()))
     active_exam = st.session_state.selected_exam if st.session_state.page == "szczegoly" else None
     st.markdown(get_css(st.session_state.theme_mode, active_exam), unsafe_allow_html=True)
     upcoming = get_upcoming_exams(st.session_state.saved_exams)
@@ -733,7 +837,7 @@ def main() -> None:
         render_reminders_timeline(upcoming)
 
     render_html(
-        '<div class="app-footer">DIAGNOPLAN by Pruszyński 2027 • Narzędzie organizacyjno-edukacyjne dla pacjentów • Za interpretację wyników zawsze odpowiada lekarz kierujący</div>'
+        '<div class="app-footer">DIAGNOPLAN by Pruszyński 2027 • Dane zapisywane wyłącznie w pamięci Twojego urządzenia • Za interpretację wyników zawsze odpowiada lekarz kierujący</div>'
     )
 
 

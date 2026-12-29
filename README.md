@@ -2,10 +2,13 @@
 
 Aplikacja pomagająca pacjentom przygotować się do 16 kategorii badań diagnostycznych wraz z odliczaniem, codziennymi przypomnieniami, bazą wiedzy oraz bazą porównań radiologicznych.
 
-## Nawigacja i funkcje
-- **Rząd 1:** `🩺 Badania` | `📅 Terminy` | `🔔 Plan`
-- **Rząd 2:** `📚 Baza wiedzy o badaniach` — opis 16 badań, wymóg skierowania (NFZ/prywatnie), przeciwwskazania, słowniczek.
-- **Rząd 3:** `🦉 Baza porównań radiologicznych` — 34 sprawdzone skojarzenia z opisów radiologicznych podzielone na 4 kategorie z ikonami (*Rzeczy i przedmioty*, *Zwierzęta i ptaki*, *Natura i rośliny*, *Kuchnia i jedzenie*) wraz z wyszukiwarką (m.in. mleczna szyba, dziób ptaka, oko sowy, pączkujące drzewo, plaster miodu, popcorn).
+## Najważniejsze funkcje
+- **Prywatny zapis w pamięci urządzenia (`pamiec_urzadzenia.py`):** wizyty, checklista i motyw zapisują się wyłącznie w `localStorage` przeglądarki na telefonie lub komputerze użytkownika (z automatycznym rozpoznawaniem typu urządzenia: iPhone, iPad, Android, Mac, Windows, Linux). Inni użytkownicy nie widzą Twoich badań, a serwer nie przechowuje danych pacjentów.
+- **Bezpieczne usuwanie wizyty:** podczas usuwania terminu wyświetla się wyraźne przypomnienie o konieczności odwołania wizyty bezpośrednio w rejestracji placówki, aby zwolnione miejsce mogło posłużyć innemu pacjentowi.
+- **Nawigacja:**
+  - Rząd 1: `🩺 Badania` | `📅 Terminy` | `🔔 Plan`
+  - Rząd 2: `📚 Baza wiedzy o badaniach`
+  - Rząd 3: `🦉 Baza porównań radiologicznych`
 
 ## Uruchomienie lokalne
 

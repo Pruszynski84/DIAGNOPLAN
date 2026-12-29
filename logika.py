@@ -1,41 +1,48 @@
-import json
 import re
 import unicodedata
 import uuid
 from datetime import date, datetime, timedelta
-from pathlib import Path
 from baza_badan import EXAMS
-
-DATA_DIR = Path("data")
-DATA_FILE = DATA_DIR / "diagnoplan_dane.json"
 
 REQUIRED_ENTRY_KEYS = {"id", "exam_key", "exam_name", "exam_short", "variant", "date", "time", "reminder_time"}
 
 
-def load_saved_exams() -> list[dict]:
-    if not DATA_FILE.exists():
+def sanitize_exams_list(data: object) -> list[dict]:
+    """Waliduje listę badań wczytaną z pamięci lokalnej urządzenia (localStorage)."""
+    if not isinstance(data, list):
         return []
-    try:
-        with DATA_FILE.open("r", encoding="utf-8") as f:
-            data = json.load(f)
-            if not isinstance(data, list):
-                return []
-            valid = []
-            for item in data:
-                if isinstance(item, dict) and REQUIRED_ENTRY_KEYS.issubset(item.keys()):
-                    item.setdefault("checklist", [])
-                    item.setdefault("clinic", "")
-                    item.setdefault("notes", "")
-                    valid.append(item)
-            return valid
-    except (json.JSONDecodeError, OSError):
-        return []
-
-
-def save_exams(exams_list: list[dict]) -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    with DATA_FILE.open("w", encoding="utf-8") as f:
-        json.dump(exams_list, f, ensure_ascii=False, indent=2)
+    valid: list[dict] = []
+    for item in data:
+        if not isinstance(item, dict) or not REQUIRED_ENTRY_KEYS.issubset(item.keys()):
+            continue
+        clean_checklist = []
+        raw_chk = item.get("checklist", [])
+        if isinstance(raw_chk, list):
+            for c in raw_chk:
+                if isinstance(c, dict) and "text" in c:
+                    clean_checklist.append({"text": str(c["text"]), "done": bool(c.get("done", False))})
+        clean_item = {
+            "id": str(item["id"]),
+            "exam_key": str(item["exam_key"]),
+            "exam_name": str(item["exam_name"]),
+            "exam_short": str(item["exam_short"]),
+            "icon": str(item.get("icon", "🩺")),
+            "variant": str(item["variant"]),
+            "date": str(item["date"]),
+            "time": str(item["time"]),
+            "reminder_time": str(item["reminder_time"]),
+            "clinic": str(item.get("clinic", "")),
+            "notes": str(item.get("notes", "")),
+            "checklist": clean_checklist,
+        }
+        try:
+            datetime.strptime(clean_item["date"], "%Y-%m-%d")
+            datetime.strptime(clean_item["time"], "%H:%M")
+            datetime.strptime(clean_item["reminder_time"], "%H:%M")
+        except ValueError:
+            continue
+        valid.append(clean_item)
+    return valid
 
 
 def days_until(date_str: str) -> int:

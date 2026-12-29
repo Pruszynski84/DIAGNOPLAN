@@ -118,6 +118,16 @@ CALENDAR_CTA_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .calendar-cta-marker))'
 )
 
+STORAGE_BRIDGE_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.storage-bridge-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .storage-bridge-marker))'
+)
+
+DELETE_CONFIRM_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.delete-confirm-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .delete-confirm-marker))'
+)
+
 
 def _build_exam_icon_rules() -> str:
     rules = []
@@ -1219,6 +1229,146 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
         border-color: #FCA5A5 !important;
         transform: translateY(-2px) !important;
         box-shadow: 0 14px 30px rgba(220, 38, 38, 0.45) !important;
+    }}
+
+    /* Niewidoczny mostek localStorage (nie zajmuje miejsca, ale aktywnie działa w Safari i Chrome) */
+    {STORAGE_BRIDGE_SELECTOR} {{
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 1px !important;
+        height: 1px !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
+        z-index: -1 !important;
+    }}
+
+    /* Plakietka informująca o zapisie lokalnym na rozpoznanym urządzeniu */
+    .device-pill {{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        padding: 10px 14px;
+        margin: 4px 0 14px 0;
+        font-size: 12.8px;
+        color: var(--text-soft);
+        line-height: 1.4;
+    }}
+    .device-pill-icon {{
+        font-size: 20px;
+        line-height: 1;
+        flex-shrink: 0;
+    }}
+    .device-pill strong {{
+        color: var(--text);
+    }}
+    .device-pill.warn {{
+        border-color: var(--urgent-border);
+        background: var(--urgent-bg);
+        color: var(--urgent-text);
+    }}
+
+    /* Ostrzeżenie przy usuwaniu wizyty (konieczność odwołania w placówce) */
+    .cancel-alert-box {{
+        background: rgba(239, 68, 68, 0.09);
+        border: 2px solid #EF4444;
+        border-radius: 18px;
+        padding: 16px 18px;
+        margin: 8px 0 10px 0;
+        color: var(--text);
+        line-height: 1.5;
+    }}
+    .cancel-alert-title {{
+        font-size: 16px;
+        font-weight: 800;
+        color: #DC2626;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }}
+    @media (prefers-color-scheme: dark) {{
+        .cancel-alert-title {{
+            color: #F87171;
+        }}
+    }}
+    .cancel-alert-body {{
+        font-size: 13.5px;
+        color: var(--text);
+        margin-bottom: 8px;
+    }}
+    .cancel-alert-highlight {{
+        background: rgba(239, 68, 68, 0.14);
+        border-left: 4px solid #DC2626;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text);
+        margin: 8px 0;
+    }}
+    .cancel-alert-meta {{
+        font-size: 12.5px;
+        color: var(--text-soft);
+        margin-top: 6px;
+    }}
+
+    /* Przyciski w oknie potwierdzenia usunięcia */
+    {DELETE_CONFIRM_SELECTOR} {{
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        margin: 0 0 14px 0 !important;
+    }}
+    {DELETE_CONFIRM_SELECTOR} > div:has(.delete-confirm-marker) {{
+        display: none !important;
+    }}
+    {DELETE_CONFIRM_SELECTOR} > div {{
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }}
+    div[class*="st-key-confirm_del_yes_"] button {{
+        background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
+        border: none !important;
+        color: #FFFFFF !important;
+    }}
+    div[class*="st-key-confirm_del_yes_"] button p {{
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+    }}
+    div[class*="st-key-del_"] button {{
+        border-color: rgba(239, 68, 68, 0.45) !important;
+        color: #DC2626 !important;
+    }}
+    div[class*="st-key-del_"] button p {{
+        color: #DC2626 !important;
+        font-weight: 700 !important;
+    }}
+    @media (prefers-color-scheme: dark) {{
+        div[class*="st-key-del_"] button p {{
+            color: #F87171 !important;
+        }}
+    }}
+
+    /* Baner po usunięciu wizyty */
+    .deleted-toast-box {{
+        background: var(--urgent-bg);
+        border: 1.5px solid var(--urgent-border);
+        border-radius: 16px;
+        padding: 13px 16px;
+        margin: 0 0 14px 0;
+        color: var(--text);
+        font-size: 13.5px;
+        line-height: 1.45;
     }}
 </style>
 """

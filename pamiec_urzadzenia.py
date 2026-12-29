@@ -1,0 +1,290 @@
+import json
+import tempfile
+from pathlib import Path
+import streamlit as st
+import streamlit.components.v1 as components
+
+from logika import sanitize_exams_list
+
+_COMPONENT_HTML = """<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<title>DiagnoPlan Device Storage</title>
+</head>
+<body style="margin:0;padding:0;background:transparent;">
+<script>
+(function () {
+  const EXAMS_KEY = "diagnoplan_exams_v1";
+  const THEME_KEY = "diagnoplan_theme_v1";
+  const DEVICE_ID_KEY = "diagnoplan_device_id_v1";
+
+  let hasSentInitialRead = false;
+  let lastWrittenRev = -1;
+
+  function postToStreamlit(type, extra) {
+    const msg = Object.assign({ isStreamlitMessage: true, type: type }, extra || {});
+    window.parent.postMessage(msg, "*");
+  }
+
+  function detectDevice() {
+    const ua = navigator.userAgent || "";
+    const platform = navigator.platform || "";
+    const touchPoints = navigator.maxTouchPoints || 0;
+
+    let label = "To urządzenie";
+    let kind = "urządzenie";
+    let icon = "💻";
+
+    if (/iPhone/i.test(ua)) {
+      label = "iPhone";
+      kind = "telefon";
+      icon = "📱";
+    } else if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && touchPoints > 1)) {
+      label = "iPad";
+      kind = "tablet";
+      icon = "📱";
+    } else if (/Android/i.test(ua)) {
+      if (/Mobile/i.test(ua)) {
+        label = "Telefon Android";
+        kind = "telefon";
+      } else {
+        label = "Tablet Android";
+        kind = "tablet";
+      }
+      icon = "📱";
+    } else if (/Macintosh|Mac OS X/i.test(ua) || /Mac/i.test(platform)) {
+      label = "Komputer Mac";
+      kind = "komputer";
+      icon = "💻";
+    } else if (/Windows/i.test(ua) || /Win/i.test(platform)) {
+      label = "Komputer Windows";
+      kind = "komputer";
+      icon = "💻";
+    } else if (/Linux/i.test(ua)) {
+      label = "Komputer Linux";
+      kind = "komputer";
+      icon = "💻";
+    }
+
+    let browser = "";
+    if (/Edg\//i.test(ua)) browser = "Edge";
+    else if (/OPR|Opera/i.test(ua)) browser = "Opera";
+    else if (/CriOS|Chrome/i.test(ua)) browser = "Chrome";
+    else if (/FxiOS|Firefox/i.test(ua)) browser = "Firefox";
+    else if (/Safari/i.test(ua)) browser = "Safari";
+
+    return {
+      label: browser ? (label + " • " + browser) : label,
+      short_label: label,
+      kind: kind,
+      icon: icon,
+      browser: browser
+    };
+  }
+
+  function getStore() {
+    try {
+      const testKey = "__diagnoplan_ls_test__";
+      window.localStorage.setItem(testKey, "1");
+      window.localStorage.removeItem(testKey);
+      return { store: window.localStorage, persistent: true };
+    } catch (e) {
+      try {
+        const testKey = "__diagnoplan_ss_test__";
+        window.sessionStorage.setItem(testKey, "1");
+        window.sessionStorage.removeItem(testKey);
+        return { store: window.sessionStorage, persistent: false };
+      } catch (e2) {
+        return { store: null, persistent: false };
+      }
+    }
+  }
+
+  function ensureDeviceId(store) {
+    if (!store) return "TEMP";
+    try {
+      let id = store.getItem(DEVICE_ID_KEY);
+      if (!id) {
+        const rnd = Math.random().toString(36).substring(2, 8).toUpperCase();
+        id = "DP-" + rnd;
+        store.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    } catch (e) {
+      return "TEMP";
+    }
+  }
+
+  function readStorage(store) {
+    if (!store) return { exams_json: "[]", theme_mode: "auto" };
+    try {
+      const exams = store.getItem(EXAMS_KEY) || "[]";
+      const theme = store.getItem(THEME_KEY) || "auto";
+      return { exams_json: exams, theme_mode: theme };
+    } catch (e) {
+      return { exams_json: "[]", theme_mode: "auto" };
+    }
+  }
+
+  function writeStorage(store, examsJson, themeMode) {
+    if (!store) return false;
+    try {
+      if (typeof examsJson === "string") {
+        store.setItem(EXAMS_KEY, examsJson);
+      }
+      if (typeof themeMode === "string" && themeMode) {
+        store.setItem(THEME_KEY, themeMode);
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    const data = event.data;
+    if (!data || data.type !== "streamlit:render") return;
+
+    const args = data.args || {};
+    const mode = args.mode || "read";
+    const writeRev = typeof args.write_rev === "number" ? args.write_rev : 0;
+
+    const env = getStore();
+    const device = detectDevice();
+    device.id = ensureDeviceId(env.store);
+
+    if (mode === "write") {
+      if (writeRev > lastWrittenRev) {
+        const ok = writeStorage(env.store, args.exams_json, args.theme_mode);
+        lastWrittenRev = writeRev;
+        hasSentInitialRead = true;
+        postToStreamlit("streamlit:setComponentValue", {
+          dataType: "json",
+          value: {
+            status: "written",
+            write_rev: writeRev,
+            device: device,
+            persistent: env.persistent && ok
+          }
+        });
+      }
+      return;
+    }
+
+    if (!hasSentInitialRead) {
+      hasSentInitialRead = true;
+      const saved = readStorage(env.store);
+      postToStreamlit("streamlit:setComponentValue", {
+        dataType: "json",
+        value: {
+          status: "loaded",
+          exams_json: saved.exams_json,
+          theme_mode: saved.theme_mode,
+          device: device,
+          persistent: env.persistent
+        }
+      });
+    }
+  });
+
+  postToStreamlit("streamlit:componentReady", { apiVersion: 1 });
+  postToStreamlit("streamlit:setFrameHeight", { height: 0 });
+})();
+</script>
+</body>
+</html>
+"""
+
+
+def _get_storage_component():
+    comp_dir = Path(tempfile.gettempdir()) / "diagnoplan_device_storage_v2"
+    comp_dir.mkdir(parents=True, exist_ok=True)
+    index_path = comp_dir / "index.html"
+    if not index_path.exists() or index_path.read_text(encoding="utf-8") != _COMPONENT_HTML:
+        index_path.write_text(_COMPONENT_HTML, encoding="utf-8")
+    return components.declare_component("diagnoplan_device_storage", path=str(comp_dir))
+
+
+_storage_widget = _get_storage_component()
+
+
+def init_device_storage_state() -> None:
+    if "saved_exams" not in st.session_state:
+        st.session_state.saved_exams = []
+    if "storage_synced" not in st.session_state:
+        st.session_state.storage_synced = False
+    if "storage_dirty" not in st.session_state:
+        st.session_state.storage_dirty = False
+    if "storage_write_rev" not in st.session_state:
+        st.session_state.storage_write_rev = 0
+    if "device_info" not in st.session_state:
+        st.session_state.device_info = {
+            "label": "To urządzenie",
+            "short_label": "To urządzenie",
+            "kind": "urządzenie",
+            "icon": "📱",
+            "browser": "",
+            "id": "",
+        }
+    if "storage_persistent" not in st.session_state:
+        st.session_state.storage_persistent = True
+
+
+def mark_device_storage_dirty() -> None:
+    """Oznacza, że dane lub motyw uległy zmianie i powinny zostać zapisane w pamięci urządzenia."""
+    st.session_state.storage_synced = True
+    st.session_state.storage_write_rev += 1
+    st.session_state.storage_dirty = True
+
+
+def sync_device_storage(valid_themes: set[str]) -> None:
+    """Dwukierunkowa synchronizacja listy badań i motywu z localStorage konkretnego urządzenia."""
+    is_write = bool(st.session_state.storage_dirty)
+    payload_json = (
+        json.dumps(st.session_state.saved_exams, ensure_ascii=False)
+        if is_write
+        else ""
+    )
+
+    with st.container():
+        st.markdown('<div class="storage-bridge-marker"></div>', unsafe_allow_html=True)
+        result = _storage_widget(
+            mode="write" if is_write else "read",
+            write_rev=int(st.session_state.storage_write_rev),
+            exams_json=payload_json,
+            theme_mode=str(st.session_state.get("theme_mode", "auto")),
+            key="diagnoplan_device_storage_bridge",
+            default=None,
+        )
+
+    if not isinstance(result, dict):
+        return
+
+    if isinstance(result.get("device"), dict):
+        st.session_state.device_info = result["device"]
+    if "persistent" in result:
+        st.session_state.storage_persistent = bool(result["persistent"])
+
+    status = result.get("status")
+
+    if status == "loaded" and not st.session_state.storage_synced:
+        raw_json = result.get("exams_json", "[]")
+        try:
+            parsed = json.loads(raw_json) if isinstance(raw_json, str) else []
+        except json.JSONDecodeError:
+            parsed = []
+
+        loaded_exams = sanitize_exams_list(parsed)
+        loaded_theme = result.get("theme_mode", "auto")
+
+        st.session_state.saved_exams = loaded_exams
+        if loaded_theme in valid_themes:
+            st.session_state.theme_mode = loaded_theme
+        st.session_state.storage_synced = True
+        st.rerun()
+
+    elif status == "written":
+        ack_rev = result.get("write_rev", 0)
+        if ack_rev >= st.session_state.storage_write_rev:
+            st.session_state.storage_dirty = False
