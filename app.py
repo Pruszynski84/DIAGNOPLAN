@@ -109,7 +109,10 @@ def render_exam_details() -> None:
         )
     else:
         selected_variant = variant_names[0]
-        st.markdown(f'<div style="margin-bottom:10px;"><span class="badge">{selected_variant}</span></div>', unsafe_allow_html=True)
+        st.markdown(
+            f'<div style="margin-bottom:10px;"><span class="badge">{selected_variant}</span></div>',
+            unsafe_allow_html=True,
+        )
 
     info = ex["variants"][selected_variant]
 
