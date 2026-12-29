@@ -605,6 +605,7 @@ def render_my_exams() -> None:
         ref_txt = kb.get("referral_short", "")
         ref_html = f"<div class='card-notes'>📄 {html.escape(ref_txt)}</div>" if ref_txt else ""
 
+        pct = int(round((done_cnt / total_cnt) * 100)) if total_cnt else 0
         render_html(
             f"""
             <div class="oled-card">
@@ -622,13 +623,29 @@ def render_my_exams() -> None:
                 {clinic_html}
                 {notes_html}
                 <div class="card-progress">
-                    Postęp przygotowania: {done_cnt}/{total_cnt}
+                    Postęp przygotowania: {done_cnt}/{total_cnt} ({pct}%)
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width:{pct}%;"></div>
                 </div>
             </div>
             """
         )
 
-        with st.expander(f"Checklista i kalendarz ({entry['exam_short']} – {entry['date']})"):
+        # Duży, wyrazisty czerwony kafelek "Dodaj do kalendarza" widoczny od razu pod kartą
+        with st.container():
+            render_html('<div class="calendar-cta-marker"></div>')
+            st.download_button(
+                label="📅 DODAJ DO KALENDARZA\n\nKliknij, aby zapisać badanie i codzienne przypomnienia (.ics)",
+                data=build_ics_calendar(entry),
+                file_name=safe_ics_filename(entry["exam_short"], entry["date"]),
+                mime="text/calendar",
+                use_container_width=True,
+                key=f"ics_{entry['id']}",
+            )
+
+        # Checklista zawsze rozwinięta od razu po zapisaniu badania
+        with st.expander(f"✅ Checklista przygotowania ({entry['exam_short']} – {entry['date']})", expanded=True):
             changed = False
             for c_idx, item in enumerate(checklist):
                 val = st.checkbox(item["text"], value=item["done"], key=f"chk_{entry['id']}_{c_idx}")
@@ -639,21 +656,10 @@ def render_my_exams() -> None:
                 save_exams(st.session_state.saved_exams)
                 st.rerun()
 
-            c_ics, c_del = st.columns([3, 1])
-            with c_ics:
-                st.download_button(
-                    label="📲 Dodaj codzienne przypomnienia do kalendarza (.ics)",
-                    data=build_ics_calendar(entry),
-                    file_name=safe_ics_filename(entry["exam_short"], entry["date"]),
-                    mime="text/calendar",
-                    use_container_width=True,
-                    key=f"ics_{entry['id']}",
-                )
-            with c_del:
-                if st.button("🗑️ Usuń", key=f"del_{entry['id']}", use_container_width=True):
-                    st.session_state.saved_exams.pop(idx)
-                    save_exams(st.session_state.saved_exams)
-                    st.rerun()
+            if st.button("🗑️ Usuń to badanie", key=f"del_{entry['id']}", use_container_width=True):
+                st.session_state.saved_exams.pop(idx)
+                save_exams(st.session_state.saved_exams)
+                st.rerun()
 
 
 def render_reminders_timeline(upcoming: list[dict]) -> None:

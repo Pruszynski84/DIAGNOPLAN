@@ -113,6 +113,11 @@ COMP_CAT_GRID_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .comp-cat-marker))'
 )
 
+CALENDAR_CTA_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.calendar-cta-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .calendar-cta-marker))'
+)
+
 
 def _build_exam_icon_rules() -> str:
     rules = []
@@ -1140,6 +1145,80 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
         font-size: 13px;
         color: var(--text-soft);
         line-height: 1.45;
+    }}
+
+    /* Pasek postępu checklisty na karcie zapisanego badania */
+    .progress-track {{
+        width: 100%;
+        height: 7px;
+        background: var(--hr-color);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 6px;
+    }}
+    .progress-fill {{
+        height: 100%;
+        background: var(--accent-grad);
+        border-radius: 999px;
+        transition: width 0.25s ease;
+    }}
+
+    /* Duży, czerwony kafelek "DODAJ DO KALENDARZA" */
+    {CALENDAR_CTA_SELECTOR} {{
+        gap: 0 !important;
+        margin: 0 0 12px 0 !important;
+    }}
+    {CALENDAR_CTA_SELECTOR} > div:has(.calendar-cta-marker) {{
+        display: none !important;
+    }}
+    {CALENDAR_CTA_SELECTOR} div.stDownloadButton > button,
+    {CALENDAR_CTA_SELECTOR} [data-testid="stDownloadButton"] > button,
+    div[class*="st-key-ics_"] button {{
+        width: 100% !important;
+        min-height: 76px !important;
+        padding: 16px 18px !important;
+        border-radius: 18px !important;
+        background: linear-gradient(135deg, #EF4444 0%, #DC2626 55%, #B91C1C 100%) !important;
+        border: 2px solid #F87171 !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 10px 26px rgba(220, 38, 38, 0.34) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        transition: all 0.18s ease !important;
+    }}
+    {CALENDAR_CTA_SELECTOR} div.stDownloadButton > button p,
+    {CALENDAR_CTA_SELECTOR} [data-testid="stDownloadButton"] > button p,
+    div[class*="st-key-ics_"] button p {{
+        color: #FFFFFF !important;
+        margin: 0 !important;
+        line-height: 1.3 !important;
+        text-align: center !important;
+    }}
+    {CALENDAR_CTA_SELECTOR} div.stDownloadButton > button p:first-of-type,
+    {CALENDAR_CTA_SELECTOR} [data-testid="stDownloadButton"] > button p:first-of-type,
+    div[class*="st-key-ics_"] button p:first-of-type {{
+        font-size: 16.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.4px !important;
+    }}
+    {CALENDAR_CTA_SELECTOR} div.stDownloadButton > button p:last-of-type:not(:first-of-type),
+    {CALENDAR_CTA_SELECTOR} [data-testid="stDownloadButton"] > button p:last-of-type:not(:first-of-type),
+    div[class*="st-key-ics_"] button p:last-of-type:not(:first-of-type) {{
+        font-size: 12.5px !important;
+        font-weight: 500 !important;
+        color: rgba(255, 255, 255, 0.92) !important;
+        margin-top: 4px !important;
+    }}
+    {CALENDAR_CTA_SELECTOR} div.stDownloadButton > button:hover,
+    {CALENDAR_CTA_SELECTOR} [data-testid="stDownloadButton"] > button:hover,
+    div[class*="st-key-ics_"] button:hover {{
+        background: linear-gradient(135deg, #DC2626 0%, #B91C1C 60%, #991B1B 100%) !important;
+        border-color: #FCA5A5 !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 14px 30px rgba(220, 38, 38, 0.45) !important;
     }}
 </style>
 """
