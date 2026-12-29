@@ -114,6 +114,7 @@ def _build_exam_icon_rules() -> str:
         uri = get_exam_svg_data_uri(exam_key)
         rules.append(
             f""".st-key-tile_{exam_key} button::before,
+.st-key-kb_tile_{exam_key} button::before,
 {EXAM_GRID_SELECTOR} > div:nth-child({child_idx}) button::before {{
     background-image: url("{uri}");
 }}"""
@@ -281,10 +282,10 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
         color: var(--accent-text) !important;
     }}
 
-    /* Górna nawigacja: zawsze 3 równe przyciski obok siebie (PC i telefon) */
+    /* Górna nawigacja: 4 równe zakładki na PC, czytelna siatka 2x2 na telefonie */
     {NAV_GRID_SELECTOR} {{
         display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
         gap: 10px !important;
         align-items: stretch !important;
     }}
@@ -307,14 +308,15 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
     }}
     @media (max-width: 720px) {{
         {NAV_GRID_SELECTOR} {{
-            gap: 6px !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 7px !important;
         }}
         {NAV_GRID_SELECTOR} button {{
-            padding: 10px 4px !important;
+            padding: 10px 6px !important;
             border-radius: 12px !important;
         }}
         {NAV_GRID_SELECTOR} button p {{
-            font-size: 12.5px !important;
+            font-size: 13px !important;
             white-space: nowrap !important;
         }}
     }}
@@ -839,6 +841,120 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
         margin-top: 24px;
         padding-top: 14px;
         border-top: 1px solid var(--hr-color);
+    }}
+
+    /* Karta informacji o skierowaniu (wyświetlana wszędzie przy badaniu) */
+    .referral-box {{
+        border-radius: 16px;
+        padding: 13px 16px;
+        margin: 8px 0 14px 0;
+        border: 1.5px solid var(--badge-border);
+        background: var(--badge-bg);
+    }}
+    .referral-box.required {{
+        border-color: var(--urgent-border);
+        background: var(--urgent-bg);
+    }}
+    .referral-head {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--badge-text);
+        margin-bottom: 4px;
+    }}
+    .referral-box.required .referral-head {{
+        color: var(--urgent-text);
+    }}
+    .referral-text {{
+        font-size: 13px;
+        color: var(--text-soft);
+        line-height: 1.45;
+    }}
+
+    /* Wyraźna ramka: za interpretację odpowiada lekarz kierujący */
+    .doctor-notice {{
+        background: var(--disclaimer-bg);
+        border: 1.5px solid var(--disclaimer-border);
+        border-left: 5px solid var(--disclaimer-border);
+        border-radius: 14px;
+        padding: 13px 16px;
+        margin: 12px 0 16px 0;
+        color: var(--disclaimer-text);
+        font-size: 13px;
+        line-height: 1.45;
+    }}
+    .doctor-notice strong {{
+        display: block;
+        font-size: 14px;
+        margin-bottom: 4px;
+        color: var(--disclaimer-text);
+    }}
+
+    /* Słowniczek radiologiczny / pojęć w wynikach */
+    .glossary-grid {{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 10px 0 14px 0;
+    }}
+    @media (max-width: 720px) {{
+        .glossary-grid {{
+            grid-template-columns: 1fr;
+        }}
+    }}
+    .glossary-item {{
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        box-shadow: var(--card-shadow);
+    }}
+    .glossary-term {{
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--accent-text);
+        margin-bottom: 4px;
+    }}
+    .glossary-def {{
+        font-size: 12.8px;
+        color: var(--text-soft);
+        line-height: 1.42;
+    }}
+
+    /* Szybka tabela skierowań w Bazie Wiedzy */
+    .ref-table {{
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }}
+    .ref-table th, .ref-table td {{
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--hr-color);
+        color: var(--text-soft);
+        vertical-align: top;
+    }}
+    .ref-table th {{
+        color: var(--text);
+        font-weight: 700;
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }}
+    .ref-pill {{
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: var(--badge-bg);
+        color: var(--badge-text);
+    }}
+    .ref-pill.req {{
+        background: var(--urgent-bg);
+        color: var(--urgent-text);
     }}
 </style>
 """

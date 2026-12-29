@@ -5,6 +5,7 @@ from pathlib import Path
 import streamlit as st
 
 from baza_badan import EXAMS
+from baza_wiedzy import COMMON_RADIOLOGY_GLOSSARY, INTERPRETATION_NOTICE, KNOWLEDGE_BASE
 from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
 from logika import (
     build_ics_calendar,
@@ -46,8 +47,39 @@ def init_state() -> None:
         st.session_state.page = "badania"
     if "selected_exam" not in st.session_state or st.session_state.selected_exam not in EXAMS:
         st.session_state.selected_exam = next(iter(EXAMS))
+    if "kb_selected_exam" not in st.session_state or st.session_state.kb_selected_exam not in EXAMS:
+        st.session_state.kb_selected_exam = next(iter(EXAMS))
     if "theme_mode" not in st.session_state or st.session_state.theme_mode not in THEME_OPTIONS:
         st.session_state.theme_mode = "auto"
+
+
+def render_referral_box(exam_key: str) -> None:
+    kb = KNOWLEDGE_BASE.get(exam_key)
+    if not kb:
+        return
+    cls = "referral-box required" if kb["referral_level"] == "required" else "referral-box"
+    icon = "📄" if kb["referral_level"] == "required" else "ℹ️"
+    st.markdown(
+        f"""
+        <div class="{cls}">
+            <div class="referral-head">{icon} {kb['referral_short']}</div>
+            <div class="referral-text">{kb['referral_details']}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_doctor_notice() -> None:
+    st.markdown(
+        f"""
+        <div class="doctor-notice">
+            <strong>👨‍⚕️ Ważna zasada interpretacji wyników</strong>
+            {INTERPRETATION_NOTICE}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_logo() -> None:
@@ -83,7 +115,7 @@ def render_logo() -> None:
 def render_header(upcoming: list[dict]) -> None:
     render_logo()
 
-    # Kompaktowy przełącznik motywu w formie ikonowych pigułek (domyślnie jak w telefonie)
+    # Przełącznik motywu (domyślnie zgodny z motywem telefonu)
     with st.container():
         st.markdown('<div class="theme-grid-marker"></div>', unsafe_allow_html=True)
         for t_key, t_label in THEME_OPTIONS.items():
@@ -97,7 +129,7 @@ def render_header(upcoming: list[dict]) -> None:
                     st.session_state.theme_mode = t_key
                     st.rerun()
 
-    # Górna nawigacja: zawsze w 1 kompaktowym rzędzie (3 przyciski obok siebie)
+    # Górna nawigacja: 4 zakładki (4 w rzędzie na PC, 2x2 na telefonie)
     with st.container():
         st.markdown('<div class="nav-grid-marker"></div>', unsafe_allow_html=True)
         if st.button(
@@ -107,6 +139,15 @@ def render_header(upcoming: list[dict]) -> None:
             use_container_width=True,
         ):
             st.session_state.page = "badania"
+            st.rerun()
+
+        if st.button(
+            "📚 Baza wiedzy",
+            key="nav_wiedza",
+            type="primary" if st.session_state.page in ("wiedza", "wiedza_szczegoly") else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = "wiedza"
             st.rerun()
 
         count_txt = f" ({len(st.session_state.saved_exams)})" if st.session_state.saved_exams else ""
@@ -153,7 +194,6 @@ def render_header(upcoming: list[dict]) -> None:
 def render_exams_grid() -> None:
     st.markdown("#### Wybierz zaplanowane badanie")
 
-    # Siatka CSS Grid: 2 kafelki w rzędzie na telefonie, 3 na tablecie, 4 na PC
     with st.container():
         st.markdown('<div class="exam-grid-marker"></div>', unsafe_allow_html=True)
         for key, item in EXAMS.items():
@@ -167,9 +207,9 @@ def render_exams_grid() -> None:
         <div class="oled-card" style="margin-top: 16px;">
             <h4>Jak korzystać z DiagnoPlanu?</h4>
             <ul>
-                <li>Wybierz rodzaj badania z kafelków powyżej, a następnie kliknij odpowiednią opcję (np. z kontrastem / bez kontrastu).</li>
-                <li>Sprawdź instrukcję przygotowania podzieloną na etapy i listę rzeczy do zabrania.</li>
-                <li>Wpisz termin – aplikacja rozpisze codzienne przypomnienia i przygotuje plik do kalendarza (<code>.ics</code>).</li>
+                <li>Wybierz badanie z kafelków powyżej, sprawdź czy potrzebujesz skierowania oraz dopasuj opcję (np. z kontrastem / bez kontrastu).</li>
+                <li>Przejrzyj przygotowanie krok po kroku i wpisz termin, aby wygenerować codzienne przypomnienia i plik do kalendarza (<code>.ics</code>).</li>
+                <li>Chcesz dowiedzieć się, na czym polega badanie albo rozszyfrować słówka z opisu radiologa? Zajrzyj do zakładki <strong>📚 Baza wiedzy</strong>.</li>
             </ul>
         </div>
         """,
@@ -182,9 +222,16 @@ def render_exam_details() -> None:
     ex = EXAMS[ex_key]
     icon_uri = get_exam_svg_data_uri(ex_key)
 
-    if st.button("← Wróć do listy badań"):
-        st.session_state.page = "badania"
-        st.rerun()
+    c_back, c_kb = st.columns([1, 1])
+    with c_back:
+        if st.button("← Wróć do listy badań", use_container_width=True):
+            st.session_state.page = "badania"
+            st.rerun()
+    with c_kb:
+        if st.button("📚 Baza wiedzy o tym badaniu", use_container_width=True):
+            st.session_state.kb_selected_exam = ex_key
+            st.session_state.page = "wiedza_szczegoly"
+            st.rerun()
 
     st.markdown(
         f"""
@@ -195,6 +242,9 @@ def render_exam_details() -> None:
         """,
         unsafe_allow_html=True,
     )
+
+    # Informacja o skierowaniu widoczna od razu przy każdym badaniu
+    render_referral_box(ex_key)
 
     variant_names = list(ex["variants"].keys())
     state_var_key = f"selected_variant_{ex_key}"
@@ -311,6 +361,149 @@ def render_exam_details() -> None:
             st.rerun()
 
 
+def render_knowledge_base_home() -> None:
+    st.markdown("#### 📚 Baza wiedzy o badaniach")
+    st.caption(
+        "Kliknij ikonę badania, aby dowiedzieć się, na czym polega, po co się je wykonuje, "
+        "jakie są przeciwwskazania, czy potrzebujesz skierowania oraz jak rozumieć pojęcia z opisu."
+    )
+
+    render_doctor_notice()
+
+    with st.container():
+        st.markdown('<div class="exam-grid-marker"></div>', unsafe_allow_html=True)
+        for key, item in EXAMS.items():
+            if st.button(item["short"], key=f"kb_tile_{key}", use_container_width=True):
+                st.session_state.kb_selected_exam = key
+                st.session_state.page = "wiedza_szczegoly"
+                st.rerun()
+
+    st.markdown('<hr class="nav-divider">', unsafe_allow_html=True)
+
+    # Szybkie zestawienie skierowań dla wszystkich badań w jednym miejscu
+    with st.expander("📄 Czy potrzebuję skierowania? – szybkie zestawienie wszystkich badań"):
+        rows_html = []
+        for ex_key, ex in EXAMS.items():
+            kb = KNOWLEDGE_BASE[ex_key]
+            pill_cls = "ref-pill req" if kb["referral_level"] == "required" else "ref-pill"
+            short_badge = kb["referral_short"].replace("Skierowanie: ", "")
+            rows_html.append(
+                f"<tr><td><strong>{ex['short']}</strong></td>"
+                f"<td><span class='{pill_cls}'>{short_badge}</span></td></tr>"
+            )
+        st.markdown(
+            f"""
+            <table class="ref-table">
+                <thead>
+                    <tr><th>Badanie</th><th>Wymóg skierowania (NFZ / prywatnie)</th></tr>
+                </thead>
+                <tbody>{''.join(rows_html)}</tbody>
+            </table>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    # Ogólny, przeszukiwalny słowniczek najczęstszych słówek radiologów i lekarzy w wynikach
+    st.markdown("#### 🔍 Najczęstsze słówka radiologów i lekarzy w wynikach")
+    st.caption("Wpisz słowo ze swojego opisu (np. BI-RADS, hipodensyjna, torbiel, SUVmax, osteofity), aby szybko zobaczyć jego ogólne znaczenie.")
+    query = st.text_input(
+        "Szukaj pojęcia w słowniczku",
+        placeholder="np. torbiel, BI-RADS, hipoechogeniczna, restrykcja dyfuzji...",
+        label_visibility="collapsed",
+        key="glossary_search",
+    ).strip().lower()
+
+    filtered = [
+        (term, desc)
+        for term, desc in COMMON_RADIOLOGY_GLOSSARY
+        if not query or query in term.lower() or query in desc.lower()
+    ]
+
+    if not filtered:
+        st.markdown(
+            '<div class="oled-card">Nie znaleziono tego pojęcia w ogólnym słowniczku. Sprawdź słowniczek wewnątrz konkretnego badania powyżej albo zapytaj lekarza prowadzącego.</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        items_html = "".join(
+            f'<div class="glossary-item"><div class="glossary-term">{term}</div><div class="glossary-def">{desc}</div></div>'
+            for term, desc in filtered
+        )
+        st.markdown(f'<div class="glossary-grid">{items_html}</div>', unsafe_allow_html=True)
+
+
+def render_knowledge_base_detail() -> None:
+    ex_key = st.session_state.kb_selected_exam
+    ex = EXAMS[ex_key]
+    kb = KNOWLEDGE_BASE[ex_key]
+    icon_uri = get_exam_svg_data_uri(ex_key)
+
+    c_back, c_prep = st.columns([1, 1])
+    with c_back:
+        if st.button("← Wróć do bazy wiedzy", use_container_width=True):
+            st.session_state.page = "wiedza"
+            st.rerun()
+    with c_prep:
+        if st.button("📋 Przygotowanie i termin →", type="primary", use_container_width=True):
+            st.session_state.selected_exam = ex_key
+            st.session_state.page = "szczegoly"
+            st.rerun()
+
+    st.markdown(
+        f"""
+        <div class="exam-title-row">
+            <img class="exam-title-icon" src="{icon_uri}" alt="{ex['short']}" />
+            <div class="exam-title-text">{ex['name']}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Skierowanie na samej górze
+    render_referral_box(ex_key)
+
+    # Na czym polega badanie
+    st.markdown(
+        f"""
+        <div class="oled-card">
+            <h4>🔬 Na czym polega badanie?</h4>
+            <p style="margin:0; line-height:1.5; color:var(--text-soft) !important;">{kb['what_is_it']}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Po co się je robi + Przeciwwskazania (siatka 2 kolumny na PC, 1 na telefonie)
+    why_lis = "".join(f"<li>{item}</li>" for item in kb["why_done"])
+    contra_lis = "".join(f"<li>{item}</li>" for item in kb["contraindications"])
+    st.markdown(
+        f"""
+        <div class="prep-grid">
+            <div class="oled-card">
+                <h4>🎯 Po co się je robi?</h4>
+                <ul>{why_lis}</ul>
+            </div>
+            <div class="oled-card">
+                <h4>⚠️ Przeciwwskazania i środki ostrożności</h4>
+                <ul>{contra_lis}</ul>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Najczęstsze słówka w wyniku tego badania
+    st.markdown("#### 📖 Najczęstsze pojęcia w wyniku tego badania")
+    gloss_html = "".join(
+        f'<div class="glossary-item"><div class="glossary-term">{term}</div><div class="glossary-def">{desc}</div></div>'
+        for term, desc in kb["glossary"]
+    )
+    st.markdown(f'<div class="glossary-grid">{gloss_html}</div>', unsafe_allow_html=True)
+
+    # Wyraźna informacja o odpowiedzialności lekarza kierującego za interpretację
+    render_doctor_notice()
+
+
 def render_my_exams() -> None:
     st.markdown("#### Moje zaplanowane badania")
 
@@ -337,6 +530,9 @@ def render_my_exams() -> None:
         clinic_html = f"<div class='card-clinic'>🏥 {entry['clinic']}</div>" if entry.get("clinic") else ""
         notes_html = f"<div class='card-notes'>📝 {entry['notes']}</div>" if entry.get("notes") else ""
         icon_uri = get_exam_svg_data_uri(entry.get("exam_key", ""))
+        kb = KNOWLEDGE_BASE.get(entry.get("exam_key", ""), {})
+        ref_txt = kb.get("referral_short", "")
+        ref_html = f"<div class='card-notes'>📄 {ref_txt}</div>" if ref_txt else ""
 
         st.markdown(
             f"""
@@ -351,6 +547,7 @@ def render_my_exams() -> None:
                 <div class="card-meta">
                     📅 {entry['date']} o godz. {entry['time']} &nbsp;|&nbsp; 🔔 Przypomnienie codziennie o {entry['reminder_time']}
                 </div>
+                {ref_html}
                 {clinic_html}
                 {notes_html}
                 <div class="card-progress">
@@ -444,13 +641,17 @@ def main() -> None:
         render_exams_grid()
     elif st.session_state.page == "szczegoly":
         render_exam_details()
+    elif st.session_state.page == "wiedza":
+        render_knowledge_base_home()
+    elif st.session_state.page == "wiedza_szczegoly":
+        render_knowledge_base_detail()
     elif st.session_state.page == "moje":
         render_my_exams()
     elif st.session_state.page == "przypomnienia":
         render_reminders_timeline(upcoming)
 
     st.markdown(
-        '<div class="app-footer">DIAGNOPLAN by Pruszyński 2027 • Narzędzie organizacyjno-edukacyjne dla pacjentów</div>',
+        '<div class="app-footer">DIAGNOPLAN by Pruszyński 2027 • Narzędzie organizacyjno-edukacyjne dla pacjentów • Za interpretację wyników zawsze odpowiada lekarz kierujący</div>',
         unsafe_allow_html=True,
     )
 

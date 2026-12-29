@@ -1,12 +1,12 @@
 # DIAGNOPLAN by Pruszyński 2027
 
-Aplikacja pomagająca pacjentom przygotować się do badań diagnostycznych wraz z odliczaniem i codziennymi przypomnieniami.
+Aplikacja pomagająca pacjentom przygotować się do 16 kategorii badań diagnostycznych wraz z odliczaniem, codziennymi przypomnieniami oraz bazą wiedzy.
 
 ## Najważniejsze funkcje
-- **16 kategorii badań** z wektorowymi logotypami SVG w responsywnej siatce (2 w rzędzie na telefonie, 3 na tablecie, 4 na PC).
-- **Duże, ikonowe kafelki opcji z opisem** wewnątrz każdej sekcji badania (zamiast małych kropek wyboru) – m.in. *Z kontrastem / Bez kontrastu*, rodzaje biopsji, znieczulenie / bez znieczulenia, 6 profili badań z krwi, markery, warianty genetyczne, EEG w czuwaniu i po deprywacji snu.
-- **Przełącznik motywu** (📱 Telefon / ☀️ Jasny / 🌙 Ciemny) z automatycznym dopasowaniem logo i kolorów.
-- **Harmonogram codziennych przypomnień**, interaktywna checklista i eksport do kalendarza (`.ics`).
+- **🩺 Badania (Przygotowanie i terminy):** 16 badań z wektorowymi ikonami SVG, wyraźnymi kafelkami wyboru opcji (np. z kontrastem / bez kontrastu), informacją o wymogu skierowania oraz eksportem przypomnień do kalendarza (`.ics`).
+- **📚 Baza wiedzy o badaniach:** pod ikonami każdego z 16 badań opis: na czym polega badanie, po co się je wykonuje, przeciwwskazania, wymóg skierowania (NFZ i prywatnie), najczęstsze słówka lekarzy/radiologów w wyniku oraz ogólny przeszukiwalny słowniczek pojęć.
+- **Zasada interpretacji:** wyraźne podkreślenie, że za każdą interpretację wyniku odpowiada lekarz kierujący lub prowadzący.
+- **Motywy i responsywność:** domyślnie zgodny z motywem telefonu (📱 Telefon / ☀️ Jasny / 🌙 Ciemny), dopasowany do smartfonów i PC.
 
 ## Uruchomienie lokalne
 
