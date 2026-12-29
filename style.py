@@ -1,3 +1,6 @@
+from baza_badan import EXAMS
+from ikony import get_exam_svg_data_uri
+
 LIGHT_VARS = """
     color-scheme: light;
     --outer-bg: linear-gradient(180deg, #F1F5F9 0%, #E8EEF5 100%);
@@ -6,9 +9,9 @@ LIGHT_VARS = """
     --container-shadow: 0 20px 50px rgba(15, 40, 64, 0.08);
     --card-bg: #F8FAFC;
     --card-border: #E2E8F0;
-    --card-shadow: 0 2px 10px rgba(15, 40, 64, 0.04);
+    --card-shadow: 0 2px 10px rgba(15, 40, 64, 0.05);
     --btn-bg: #FFFFFF;
-    --btn-border: #D5E0EA;
+    --btn-border: #D8E2EC;
     --btn-hover: #EDF7F6;
     --btn-text: #0F2840;
     --text: #0F2840;
@@ -82,6 +85,29 @@ DARK_VARS = """
     --logo-dark-display: block;
 """
 
+EXAM_GRID_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.exam-grid-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .exam-grid-marker))'
+)
+
+NAV_GRID_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.nav-grid-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .nav-grid-marker))'
+)
+
+
+def _build_exam_icon_rules() -> str:
+    rules = []
+    for child_idx, exam_key in enumerate(EXAMS.keys(), start=2):
+        uri = get_exam_svg_data_uri(exam_key)
+        rules.append(
+            f""".st-key-tile_{exam_key} button::before,
+{EXAM_GRID_SELECTOR} > div:nth-child({child_idx}) button::before {{
+    background-image: url("{uri}");
+}}"""
+        )
+    return "\n".join(rules)
+
 
 def get_css(theme_mode: str = "auto") -> str:
     if theme_mode == "light":
@@ -95,6 +121,8 @@ def get_css(theme_mode: str = "auto") -> str:
             :root {{ {DARK_VARS} }}
         }}
         """
+
+    icon_rules = _build_exam_icon_rules()
 
     return f"""
 <style>
@@ -124,7 +152,7 @@ def get_css(theme_mode: str = "auto") -> str:
         .block-container {{
             max-width: 100% !important;
             margin: 0 !important;
-            padding: 16px 14px 28px 14px !important;
+            padding: 14px 14px 28px 14px !important;
             border: none !important;
             border-radius: 0 !important;
             min-height: 100vh;
@@ -149,7 +177,7 @@ def get_css(theme_mode: str = "auto") -> str:
         justify-content: center;
         align-items: center;
         width: 100%;
-        padding: 4px 0 14px 0;
+        padding: 4px 0 12px 0;
         margin: 0 auto;
     }}
     .logo-img {{
@@ -167,10 +195,10 @@ def get_css(theme_mode: str = "auto") -> str:
     }}
     @media (max-width: 720px) {{
         .logo-header {{
-            padding: 2px 0 10px 0;
+            padding: 2px 0 8px 0;
         }}
         .logo-img {{
-            max-width: 245px;
+            max-width: 235px;
         }}
     }}
 
@@ -186,7 +214,160 @@ def get_css(theme_mode: str = "auto") -> str:
     }}
     div[data-testid="stRadio"] label p {{
         color: var(--text) !important;
-        font-size: 13.5px !important;
+        font-size: 13px !important;
+    }}
+
+    /* Górna nawigacja: zawsze 3 równe przyciski obok siebie (PC i telefon) */
+    {NAV_GRID_SELECTOR} {{
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        align-items: stretch !important;
+    }}
+    {NAV_GRID_SELECTOR} > div:has(.nav-grid-marker) {{
+        display: none !important;
+    }}
+    {NAV_GRID_SELECTOR} > div {{
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }}
+    {NAV_GRID_SELECTOR} [data-testid="stButton"],
+    {NAV_GRID_SELECTOR} button {{
+        width: 100% !important;
+        height: 100% !important;
+    }}
+    {NAV_GRID_SELECTOR} button {{
+        padding: 11px 8px !important;
+        border-radius: 14px !important;
+    }}
+    @media (max-width: 720px) {{
+        {NAV_GRID_SELECTOR} {{
+            gap: 6px !important;
+        }}
+        {NAV_GRID_SELECTOR} button {{
+            padding: 10px 4px !important;
+            border-radius: 12px !important;
+        }}
+        {NAV_GRID_SELECTOR} button p {{
+            font-size: 12.5px !important;
+            white-space: nowrap !important;
+        }}
+    }}
+
+    /* SIATKA KAFELKÓW BADAŃ: 4 kolumny na PC, 3 na tablecie, ZAWSZE 2 na telefonie */
+    {EXAM_GRID_SELECTOR} {{
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+        align-items: stretch !important;
+    }}
+    @media (max-width: 900px) {{
+        {EXAM_GRID_SELECTOR} {{
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }}
+    }}
+    @media (max-width: 720px) {{
+        {EXAM_GRID_SELECTOR} {{
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 10px !important;
+        }}
+    }}
+    {EXAM_GRID_SELECTOR} > div:has(.exam-grid-marker) {{
+        display: none !important;
+    }}
+    {EXAM_GRID_SELECTOR} > div {{
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+    }}
+    {EXAM_GRID_SELECTOR} [data-testid="stButton"] {{
+        width: 100% !important;
+        display: flex !important;
+    }}
+    {EXAM_GRID_SELECTOR} button {{
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 118px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 9px !important;
+        padding: 14px 10px !important;
+        border-radius: 18px !important;
+        text-align: center !important;
+    }}
+    {EXAM_GRID_SELECTOR} button::before {{
+        content: "" !important;
+        display: block !important;
+        width: 52px !important;
+        height: 52px !important;
+        background-size: contain !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        flex-shrink: 0 !important;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.14));
+    }}
+    {EXAM_GRID_SELECTOR} button p {{
+        margin: 0 !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+    }}
+    @media (max-width: 720px) {{
+        {EXAM_GRID_SELECTOR} button {{
+            min-height: 106px !important;
+            padding: 12px 8px !important;
+            gap: 8px !important;
+            border-radius: 16px !important;
+        }}
+        {EXAM_GRID_SELECTOR} button::before {{
+            width: 48px !important;
+            height: 48px !important;
+        }}
+        {EXAM_GRID_SELECTOR} button p {{
+            font-size: 13.5px !important;
+        }}
+    }}
+
+    /* Indywidualne wektorowe loga SVG dla każdego badania */
+    {icon_rules}
+
+    /* Nagłówek badania w widoku szczegółów + ikona w zapisanych kartach */
+    .exam-title-row {{
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 10px 0 14px 0;
+    }}
+    .exam-title-icon {{
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        border-radius: 14px;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
+    }}
+    .exam-title-text {{
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.2;
+        margin: 0;
+    }}
+    .card-exam-head {{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }}
+    .card-exam-icon {{
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        border-radius: 9px;
     }}
 
     /* Baner przypomnienia */
@@ -266,7 +447,7 @@ def get_css(theme_mode: str = "auto") -> str:
     .card-meta {{
         color: var(--text-muted);
         font-size: 13px;
-        margin-top: 6px;
+        margin-top: 8px;
     }}
     .card-clinic {{
         color: var(--text-soft);
@@ -307,20 +488,20 @@ def get_css(theme_mode: str = "auto") -> str:
         border-color: var(--done-border);
     }}
 
-    /* Przyciski / kafelki badań */
+    /* Ogólne przyciski */
     div.stButton > button, div.stDownloadButton > button {{
         background: var(--btn-bg) !important;
         color: var(--btn-text) !important;
         border: 1px solid var(--btn-border) !important;
         border-radius: 16px !important;
-        padding: 15px 14px !important;
+        padding: 13px 14px !important;
         font-weight: 600 !important;
         transition: all 0.18s ease;
         box-shadow: var(--card-shadow);
     }}
     div.stButton > button p, div.stDownloadButton > button p {{
         color: var(--btn-text) !important;
-        font-size: 14.5px !important;
+        font-size: 14px !important;
     }}
     div.stButton > button:hover, div.stDownloadButton > button:hover {{
         background: var(--btn-hover) !important;
@@ -421,7 +602,7 @@ def get_css(theme_mode: str = "auto") -> str:
     .nav-divider {{
         border: none;
         border-top: 1px solid var(--hr-color);
-        margin: 10px 0 18px 0;
+        margin: 12px 0 16px 0;
     }}
     .app-footer {{
         text-align: center;

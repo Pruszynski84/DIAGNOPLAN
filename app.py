@@ -5,6 +5,7 @@ from pathlib import Path
 import streamlit as st
 
 from baza_badan import EXAMS
+from ikony import get_exam_svg_data_uri
 from logika import (
     build_ics_calendar,
     days_until,
@@ -23,7 +24,7 @@ st.set_page_config(
 )
 
 THEME_OPTIONS = {
-    "auto": "📱 Telefon / System",
+    "auto": "📱 Telefon",
     "light": "☀️ Jasny",
     "dark": "🌙 Ciemny",
 }
@@ -64,7 +65,6 @@ def render_logo() -> None:
             unsafe_allow_html=True,
         )
     else:
-        # Fallback gdyby brakowało plików graficznych logo
         st.markdown(
             """
             <div class="logo-header" style="flex-direction:column; text-align:center;">
@@ -83,7 +83,7 @@ def render_logo() -> None:
 def render_header(upcoming: list[dict]) -> None:
     render_logo()
 
-    # Wyśrodkowany wybór motywu (domyślnie zgodny z motywem telefonu / systemu)
+    # Wyśrodkowany wybór motywu (domyślnie zgodny z motywem telefonu)
     st.markdown('<div class="theme-radio-anchor"></div>', unsafe_allow_html=True)
     theme_keys = list(THEME_OPTIONS.keys())
     selected_theme = st.radio(
@@ -99,29 +99,31 @@ def render_header(upcoming: list[dict]) -> None:
         st.session_state.theme_mode = selected_theme
         st.rerun()
 
-    # Górna nawigacja (wygodna zarówno na PC, jak i na telefonie)
-    st.markdown('<div style="height:6px;"></div>', unsafe_allow_html=True)
-    t1, t2, t3 = st.columns(3)
-    with t1:
+    # Górna nawigacja: zawsze w 1 kompaktowym rzędzie (3 przyciski obok siebie)
+    with st.container():
+        st.markdown('<div class="nav-grid-marker"></div>', unsafe_allow_html=True)
         if st.button(
             "🩺 Badania",
+            key="nav_badania",
             type="primary" if st.session_state.page in ("badania", "szczegoly") else "secondary",
             use_container_width=True,
         ):
             st.session_state.page = "badania"
             st.rerun()
-    with t2:
+
         count_txt = f" ({len(st.session_state.saved_exams)})" if st.session_state.saved_exams else ""
         if st.button(
-            f"📅 Moje terminy{count_txt}",
+            f"📅 Terminy{count_txt}",
+            key="nav_moje",
             type="primary" if st.session_state.page == "moje" else "secondary",
             use_container_width=True,
         ):
             st.session_state.page = "moje"
             st.rerun()
-    with t3:
+
         if st.button(
-            "🔔 Plan przypomnień",
+            "🔔 Plan",
+            key="nav_plan",
             type="primary" if st.session_state.page == "przypomnienia" else "secondary",
             use_container_width=True,
         ):
@@ -152,27 +154,22 @@ def render_header(upcoming: list[dict]) -> None:
 
 def render_exams_grid() -> None:
     st.markdown("#### Wybierz zaplanowane badanie")
-    exam_keys = list(EXAMS.keys())
 
-    # 3 kolumny na PC (automatycznie układają się w 1 kolumnę na wąskim ekranie telefonu)
-    cols_per_row = 3
-    for i in range(0, len(exam_keys), cols_per_row):
-        row_keys = exam_keys[i : i + cols_per_row]
-        cols = st.columns(cols_per_row)
-        for col, key in zip(cols, row_keys):
-            item = EXAMS[key]
-            with col:
-                if st.button(f"{item['icon']} {item['short']}", key=f"tile_{key}", use_container_width=True):
-                    st.session_state.selected_exam = key
-                    st.session_state.page = "szczegoly"
-                    st.rerun()
+    # Siatka CSS Grid: 2 kafelki w rzędzie na telefonie, 3 na tablecie, 4 na PC
+    with st.container():
+        st.markdown('<div class="exam-grid-marker"></div>', unsafe_allow_html=True)
+        for key, item in EXAMS.items():
+            if st.button(item["short"], key=f"tile_{key}", use_container_width=True):
+                st.session_state.selected_exam = key
+                st.session_state.page = "szczegoly"
+                st.rerun()
 
     st.markdown(
         """
         <div class="oled-card" style="margin-top: 16px;">
             <h4>Jak korzystać z DiagnoPlanu?</h4>
             <ul>
-                <li>Wybierz rodzaj badania z listy powyżej i wskaż jego wariant.</li>
+                <li>Wybierz rodzaj badania z kafelków powyżej i wskaż jego wariant.</li>
                 <li>Sprawdź instrukcję przygotowania podzieloną na etapy i listę rzeczy do zabrania.</li>
                 <li>Wpisz termin – aplikacja rozpisze codzienne przypomnienia i przygotuje plik do kalendarza (<code>.ics</code>).</li>
             </ul>
@@ -185,12 +182,22 @@ def render_exams_grid() -> None:
 def render_exam_details() -> None:
     ex_key = st.session_state.selected_exam
     ex = EXAMS[ex_key]
+    icon_uri = get_exam_svg_data_uri(ex_key)
 
     if st.button("← Wróć do listy badań"):
         st.session_state.page = "badania"
         st.rerun()
 
-    st.markdown(f"### {ex['icon']} {ex['name']}")
+    st.markdown(
+        f"""
+        <div class="exam-title-row">
+            <img class="exam-title-icon" src="{icon_uri}" alt="{ex['short']}" />
+            <div class="exam-title-text">{ex['name']}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     variant_names = list(ex["variants"].keys())
     if len(variant_names) > 1:
         use_horizontal = all(len(v) <= 26 for v in variant_names)
@@ -296,12 +303,16 @@ def render_my_exams() -> None:
         total_cnt = len(entry["checklist"])
         clinic_html = f"<div class='card-clinic'>🏥 {entry['clinic']}</div>" if entry.get("clinic") else ""
         notes_html = f"<div class='card-notes'>📝 {entry['notes']}</div>" if entry.get("notes") else ""
+        icon_uri = get_exam_svg_data_uri(entry.get("exam_key", ""))
 
         st.markdown(
             f"""
             <div class="oled-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <strong>{entry['icon']} {entry['exam_short']} • {entry['variant']}</strong>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div class="card-exam-head">
+                        <img class="card-exam-icon" src="{icon_uri}" alt="{entry['exam_short']}" />
+                        <strong>{entry['exam_short']} • {entry['variant']}</strong>
+                    </div>
                     {badge_html}
                 </div>
                 <div class="card-meta">
@@ -355,7 +366,7 @@ def render_reminders_timeline(upcoming: list[dict]) -> None:
         )
         return
 
-    labels = [f"{e['icon']} {e['exam_short']} ({e['date']})" for e in upcoming]
+    labels = [f"{e['exam_short']} ({e['date']})" for e in upcoming]
     chosen_idx = st.selectbox("Wybierz badanie:", range(len(upcoming)), format_func=lambda i: labels[i])
     entry = upcoming[chosen_idx]
     target_date = datetime.strptime(entry["date"], "%Y-%m-%d").date()
@@ -385,7 +396,7 @@ def render_reminders_timeline(upcoming: list[dict]) -> None:
         shown += 1
 
     if (target_date - date.today()).days >= max_days:
-        st.caption("Wyświetlono najbliższe 14 dni. Pełny zestaw powiadomień pobierzesz plikiem .ics w zakładce Moje terminy.")
+        st.caption("Wyświetlono najbliższe 14 dni. Pełny zestaw powiadomień pobierzesz plikiem .ics w zakładce Terminy.")
 
 
 def main() -> None:
