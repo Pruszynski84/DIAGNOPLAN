@@ -129,7 +129,9 @@ def render_header(upcoming: list[dict]) -> None:
                     st.session_state.theme_mode = t_key
                     st.rerun()
 
-    # Górna nawigacja: 4 zakładki (4 w rzędzie na PC, 2x2 na telefonie)
+    # Górna nawigacja:
+    # Rząd 1: Badania | Terminy | Plan (3 równe kolumny)
+    # Rząd 2: Baza wiedzy o badaniach (pełna szerokość pod nimi)
     with st.container():
         st.markdown('<div class="nav-grid-marker"></div>', unsafe_allow_html=True)
         if st.button(
@@ -139,15 +141,6 @@ def render_header(upcoming: list[dict]) -> None:
             use_container_width=True,
         ):
             st.session_state.page = "badania"
-            st.rerun()
-
-        if st.button(
-            "📚 Baza wiedzy",
-            key="nav_wiedza",
-            type="primary" if st.session_state.page in ("wiedza", "wiedza_szczegoly") else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state.page = "wiedza"
             st.rerun()
 
         count_txt = f" ({len(st.session_state.saved_exams)})" if st.session_state.saved_exams else ""
@@ -167,6 +160,15 @@ def render_header(upcoming: list[dict]) -> None:
             use_container_width=True,
         ):
             st.session_state.page = "przypomnienia"
+            st.rerun()
+
+        if st.button(
+            "📚 Baza wiedzy o badaniach",
+            key="nav_wiedza",
+            type="primary" if st.session_state.page in ("wiedza", "wiedza_szczegoly") else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = "wiedza"
             st.rerun()
 
     st.markdown('<hr class="nav-divider">', unsafe_allow_html=True)
@@ -209,7 +211,7 @@ def render_exams_grid() -> None:
             <ul>
                 <li>Wybierz badanie z kafelków powyżej, sprawdź czy potrzebujesz skierowania oraz dopasuj opcję (np. z kontrastem / bez kontrastu).</li>
                 <li>Przejrzyj przygotowanie krok po kroku i wpisz termin, aby wygenerować codzienne przypomnienia i plik do kalendarza (<code>.ics</code>).</li>
-                <li>Chcesz dowiedzieć się, na czym polega badanie albo rozszyfrować słówka z opisu radiologa? Zajrzyj do zakładki <strong>📚 Baza wiedzy</strong>.</li>
+                <li>Chcesz dowiedzieć się, na czym polega badanie albo rozszyfrować słówka z opisu radiologa? Zajrzyj do zakładki <strong>📚 Baza wiedzy o badaniach</strong>.</li>
             </ul>
         </div>
         """,

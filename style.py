@@ -282,11 +282,11 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
         color: var(--accent-text) !important;
     }}
 
-    /* Górna nawigacja: 4 równe zakładki na PC, czytelna siatka 2x2 na telefonie */
+    /* Górna nawigacja: Rząd 1 (Badania | Terminy | Plan) + Rząd 2 (Baza wiedzy o badaniach na całą szerokość) */
     {NAV_GRID_SELECTOR} {{
         display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        gap: 10px !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 9px !important;
         align-items: stretch !important;
     }}
     {NAV_GRID_SELECTOR} > div:has(.nav-grid-marker) {{
@@ -296,6 +296,11 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
         width: 100% !important;
         min-width: 0 !important;
         margin: 0 !important;
+    }}
+    {NAV_GRID_SELECTOR} > div:nth-child(5),
+    {NAV_GRID_SELECTOR} > div.st-key-nav_wiedza,
+    {NAV_GRID_SELECTOR} > div:has(.st-key-nav_wiedza) {{
+        grid-column: 1 / -1 !important;
     }}
     {NAV_GRID_SELECTOR} [data-testid="stButton"],
     {NAV_GRID_SELECTOR} button {{
@@ -308,15 +313,15 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
     }}
     @media (max-width: 720px) {{
         {NAV_GRID_SELECTOR} {{
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 7px !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 6px !important;
         }}
         {NAV_GRID_SELECTOR} button {{
-            padding: 10px 6px !important;
+            padding: 10px 4px !important;
             border-radius: 12px !important;
         }}
         {NAV_GRID_SELECTOR} button p {{
-            font-size: 13px !important;
+            font-size: 12.5px !important;
             white-space: nowrap !important;
         }}
     }}
