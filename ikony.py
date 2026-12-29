@@ -631,6 +631,80 @@ VARIANT_SVGS = {
       <rect width="64" height="64" rx="16" fill="url(#vg_emg)"/>
       <path d="M35 11L19 34H31L27 53L45 29H33L35 11Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
     </svg>""",
+
+    "comp_all": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="vg_call" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0F9085"/>
+          <stop offset="100%" stop-color="#0F2840"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#vg_call)"/>
+      <circle cx="29" cy="29" r="14" stroke="#FFFFFF" stroke-width="4"/>
+      <line x1="39.5" y1="39.5" x2="51" y2="51" stroke="#5EEAD4" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="29" cy="29" r="5" fill="#99F6E4"/>
+    </svg>""",
+
+    "comp_objects": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="vg_cobj" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38BDF8"/>
+          <stop offset="100%" stop-color="#1E40AF"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#vg_cobj)"/>
+      <rect x="14" y="14" width="36" height="36" rx="8" stroke="#FFFFFF" stroke-width="3.6" fill="rgba(255,255,255,0.18)"/>
+      <line x1="32" y1="14" x2="32" y2="50" stroke="#FFFFFF" stroke-width="2.6"/>
+      <line x1="14" y1="32" x2="50" y2="32" stroke="#FFFFFF" stroke-width="2.6"/>
+      <line x1="19" y1="25" x2="26" y2="18" stroke="#BAE6FD" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="38" y1="45" x2="45" y2="38" stroke="#BAE6FD" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>""",
+
+    "comp_animals": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="vg_cani" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#8B5CF6"/>
+          <stop offset="100%" stop-color="#4C1D95"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#vg_cani)"/>
+      <path d="M18 22L24 14L29 19H35L40 14L46 22C49 26 50 32 48 39C46 46 40 50 32 50C24 50 18 46 16 39C14 32 15 26 18 22Z" stroke="#FFFFFF" stroke-width="3.4" stroke-linejoin="round"/>
+      <circle cx="25" cy="30" r="5" fill="#FFFFFF"/>
+      <circle cx="39" cy="30" r="5" fill="#FFFFFF"/>
+      <circle cx="25" cy="30" r="2.2" fill="#4C1D95"/>
+      <circle cx="39" cy="30" r="2.2" fill="#4C1D95"/>
+      <path d="M29 36L32 41L35 36H29Z" fill="#FDE047"/>
+    </svg>""",
+
+    "comp_nature": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="vg_cnat" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#10B981"/>
+          <stop offset="100%" stop-color="#065F46"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#vg_cnat)"/>
+      <path d="M48 15C30 15 17 26 17 44C17 46 17.5 48 18 49C19 49.5 21 50 23 50C41 50 50 37 48 15Z" fill="rgba(255,255,255,0.22)" stroke="#FFFFFF" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M16 50L40 24" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M28 37L26 27M34 31L43 32" stroke="#A7F3D0" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>""",
+
+    "comp_food": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="vg_cfoo" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F59E0B"/>
+          <stop offset="100%" stop-color="#B45309"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#vg_cfoo)"/>
+      <circle cx="24" cy="24" r="7" fill="#FFFFFF"/>
+      <circle cx="38" cy="22" r="8" fill="#FEF3C7"/>
+      <circle cx="32" cy="34" r="8.5" fill="#FFFFFF"/>
+      <circle cx="22" cy="37" r="6.5" fill="#FDE68A"/>
+      <circle cx="42" cy="36" r="7" fill="#FFFFFF"/>
+      <circle cx="32" cy="46" r="6" fill="#FEF3C7"/>
+    </svg>""",
+
 }
 
 

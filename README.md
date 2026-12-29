@@ -1,12 +1,11 @@
 # DIAGNOPLAN by Pruszyński 2027
 
-Aplikacja pomagająca pacjentom przygotować się do 16 kategorii badań diagnostycznych wraz z odliczaniem, codziennymi przypomnieniami oraz bazą wiedzy.
+Aplikacja pomagająca pacjentom przygotować się do 16 kategorii badań diagnostycznych wraz z odliczaniem, codziennymi przypomnieniami, bazą wiedzy oraz bazą porównań radiologicznych.
 
-## Najważniejsze funkcje
-- **🩺 Badania (Przygotowanie i terminy):** 16 badań z wektorowymi ikonami SVG, wyraźnymi kafelkami wyboru opcji (np. z kontrastem / bez kontrastu), informacją o wymogu skierowania oraz eksportem przypomnień do kalendarza (`.ics`).
-- **📚 Baza wiedzy o badaniach:** pod ikonami każdego z 16 badań opis: na czym polega badanie, po co się je wykonuje, przeciwwskazania, wymóg skierowania (NFZ i prywatnie), najczęstsze słówka lekarzy/radiologów w wyniku oraz ogólny przeszukiwalny słowniczek pojęć.
-- **Zasada interpretacji:** wyraźne podkreślenie, że za każdą interpretację wyniku odpowiada lekarz kierujący lub prowadzący.
-- **Motywy i responsywność:** domyślnie zgodny z motywem telefonu (📱 Telefon / ☀️ Jasny / 🌙 Ciemny), dopasowany do smartfonów i PC.
+## Nawigacja i funkcje
+- **Rząd 1:** `🩺 Badania` | `📅 Terminy` | `🔔 Plan`
+- **Rząd 2:** `📚 Baza wiedzy o badaniach` — opis 16 badań, wymóg skierowania (NFZ/prywatnie), przeciwwskazania, słowniczek.
+- **Rząd 3:** `🦉 Baza porównań radiologicznych` — 34 sprawdzone skojarzenia z opisów radiologicznych podzielone na 4 kategorie z ikonami (*Rzeczy i przedmioty*, *Zwierzęta i ptaki*, *Natura i rośliny*, *Kuchnia i jedzenie*) wraz z wyszukiwarką (m.in. mleczna szyba, dziób ptaka, oko sowy, pączkujące drzewo, plaster miodu, popcorn).
 
 ## Uruchomienie lokalne
 

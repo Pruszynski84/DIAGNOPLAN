@@ -1,4 +1,5 @@
 from baza_badan import EXAMS
+from baza_porownan import COMPARISON_CATEGORIES
 from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
 
 LIGHT_VARS = """
@@ -107,6 +108,11 @@ VARIANT_GRID_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .variant-grid-marker))'
 )
 
+COMP_CAT_GRID_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.comp-cat-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .comp-cat-marker))'
+)
+
 
 def _build_exam_icon_rules() -> str:
     rules = []
@@ -139,6 +145,19 @@ def _build_variant_icon_rules(active_exam_key: str | None) -> str:
     return "\n".join(rules)
 
 
+def _build_comp_cat_icon_rules() -> str:
+    rules = []
+    for child_idx, (cat_key, cat_data) in enumerate(COMPARISON_CATEGORIES.items(), start=2):
+        uri = get_variant_svg_data_uri(cat_data["icon_id"])
+        rules.append(
+            f""".st-key-compcat_{cat_key} button::before,
+{COMP_CAT_GRID_SELECTOR} > div:nth-child({child_idx}) button::before {{
+    background-image: url("{uri}");
+}}"""
+        )
+    return "\n".join(rules)
+
+
 def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str:
     if theme_mode == "light":
         theme_block = f":root {{ {LIGHT_VARS} }}"
@@ -154,6 +173,7 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
 
     icon_rules = _build_exam_icon_rules()
     variant_icon_rules = _build_variant_icon_rules(active_exam_key)
+    comp_cat_icon_rules = _build_comp_cat_icon_rules()
 
     return f"""
 <style>
@@ -298,8 +318,11 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
         margin: 0 !important;
     }}
     {NAV_GRID_SELECTOR} > div:nth-child(5),
+    {NAV_GRID_SELECTOR} > div:nth-child(6),
     {NAV_GRID_SELECTOR} > div.st-key-nav_wiedza,
-    {NAV_GRID_SELECTOR} > div:has(.st-key-nav_wiedza) {{
+    {NAV_GRID_SELECTOR} > div:has(.st-key-nav_wiedza),
+    {NAV_GRID_SELECTOR} > div.st-key-nav_porownania,
+    {NAV_GRID_SELECTOR} > div:has(.st-key-nav_porownania) {{
         grid-column: 1 / -1 !important;
     }}
     {NAV_GRID_SELECTOR} [data-testid="stButton"],
@@ -960,6 +983,160 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
     .ref-pill.req {{
         background: var(--urgent-bg);
         color: var(--urgent-text);
+    }}
+
+    /* Siatka kategorii Bazy Porównań Radiologicznych (5 na PC, 2 na telefonie) */
+    {COMP_CAT_GRID_SELECTOR} {{
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        align-items: stretch !important;
+        margin: 8px 0 14px 0 !important;
+    }}
+    @media (max-width: 900px) {{
+        {COMP_CAT_GRID_SELECTOR} {{
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }}
+    }}
+    @media (max-width: 720px) {{
+        {COMP_CAT_GRID_SELECTOR} {{
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+        }}
+    }}
+    {COMP_CAT_GRID_SELECTOR} > div:has(.comp-cat-marker) {{
+        display: none !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} > div {{
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} [data-testid="stButton"] {{
+        width: 100% !important;
+        display: flex !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} button {{
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 112px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 7px !important;
+        padding: 12px 8px !important;
+        border-radius: 16px !important;
+        border: 2px solid var(--btn-border) !important;
+        text-align: center !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} button::before {{
+        content: "" !important;
+        display: block !important;
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
+        background-size: contain !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        flex-shrink: 0 !important;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.14));
+    }}
+    {COMP_CAT_GRID_SELECTOR} button [data-testid="stMarkdownContainer"] {{
+        width: 100% !important;
+        text-align: center !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} button p {{
+        margin: 0 !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} button p:first-of-type {{
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        color: var(--btn-text) !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} button p:last-of-type:not(:first-of-type) {{
+        font-size: 11px !important;
+        font-weight: 400 !important;
+        color: var(--text-muted) !important;
+        margin-top: 3px !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} button[kind="primary"],
+    {COMP_CAT_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] {{
+        background: var(--accent-grad) !important;
+        border: 2px solid var(--accent) !important;
+        box-shadow: 0 8px 20px rgba(15, 144, 133, 0.25) !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} button[kind="primary"]::before,
+    {COMP_CAT_GRID_SELECTOR} button[data-testid="stBaseButton-primary"]::before {{
+        outline: 2px solid rgba(255, 255, 255, 0.65) !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} button[kind="primary"] p:first-of-type,
+    {COMP_CAT_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] p:first-of-type {{
+        color: #FFFFFF !important;
+    }}
+    {COMP_CAT_GRID_SELECTOR} button[kind="primary"] p:last-of-type:not(:first-of-type),
+    {COMP_CAT_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] p:last-of-type:not(:first-of-type) {{
+        color: rgba(255, 255, 255, 0.88) !important;
+    }}
+    {comp_cat_icon_rules}
+
+    /* Karty porównań radiologicznych */
+    .comp-grid {{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 12px 0 16px 0;
+    }}
+    @media (max-width: 720px) {{
+        .comp-grid {{
+            grid-template-columns: 1fr;
+        }}
+    }}
+    .comp-card {{
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 14px 16px;
+        box-shadow: var(--card-shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }}
+    .comp-head {{
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        flex-wrap: wrap;
+    }}
+    .comp-title {{
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.25;
+    }}
+    .comp-en {{
+        font-size: 11.5px;
+        color: var(--text-muted);
+        font-style: italic;
+        margin-top: 2px;
+    }}
+    .comp-analogy {{
+        font-size: 13px;
+        color: var(--text);
+        background: var(--accent-soft-bg);
+        border-left: 3px solid var(--accent);
+        border-radius: 8px;
+        padding: 7px 10px;
+        line-height: 1.4;
+    }}
+    .comp-meaning {{
+        font-size: 13px;
+        color: var(--text-soft);
+        line-height: 1.45;
     }}
 </style>
 """

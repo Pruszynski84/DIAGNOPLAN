@@ -5,6 +5,7 @@ from pathlib import Path
 import streamlit as st
 
 from baza_badan import EXAMS
+from baza_porownan import COMPARISON_CATEGORIES, RADIOLOGY_COMPARISONS
 from baza_wiedzy import COMMON_RADIOLOGY_GLOSSARY, INTERPRETATION_NOTICE, KNOWLEDGE_BASE
 from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
 from logika import (
@@ -51,6 +52,8 @@ def init_state() -> None:
         st.session_state.kb_selected_exam = next(iter(EXAMS))
     if "theme_mode" not in st.session_state or st.session_state.theme_mode not in THEME_OPTIONS:
         st.session_state.theme_mode = "auto"
+    if "comp_category" not in st.session_state or st.session_state.comp_category not in COMPARISON_CATEGORIES:
+        st.session_state.comp_category = "all"
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -169,6 +172,15 @@ def render_header(upcoming: list[dict]) -> None:
             use_container_width=True,
         ):
             st.session_state.page = "wiedza"
+            st.rerun()
+
+        if st.button(
+            "🦉 Baza porównań radiologicznych",
+            key="nav_porownania",
+            type="primary" if st.session_state.page == "porownania" else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = "porownania"
             st.rerun()
 
     st.markdown('<hr class="nav-divider">', unsafe_allow_html=True)
@@ -506,6 +518,84 @@ def render_knowledge_base_detail() -> None:
     render_doctor_notice()
 
 
+def render_comparisons_base() -> None:
+    st.markdown("#### 🦉 Baza porównań radiologicznych")
+    st.caption(
+        "Radiolodzy często porównują obrazy na zdjęciach do rzeczy codziennych, zwierząt, ptaków, "
+        "natury czy jedzenia (np. mleczna szyba, dziób ptaka, plaster miodu, popcorn). "
+        "Poniżej rozszyfrujesz najczęstsze z tych określeń."
+    )
+
+    render_doctor_notice()
+
+    # Kafelki z ikonami SVG kategorii porównań
+    with st.container():
+        st.markdown('<div class="comp-cat-marker"></div>', unsafe_allow_html=True)
+        for cat_key, cat_data in COMPARISON_CATEGORIES.items():
+            is_selected = st.session_state.comp_category == cat_key
+            if cat_key == "all":
+                cnt = len(RADIOLOGY_COMPARISONS)
+            else:
+                cnt = sum(1 for item in RADIOLOGY_COMPARISONS if item["category"] == cat_key)
+            prefix = "✓ " if is_selected else ""
+            label = f"{prefix}**{cat_data['title']} ({cnt})**\n\n{cat_data['desc']}"
+            if st.button(
+                label,
+                key=f"compcat_{cat_key}",
+                type="primary" if is_selected else "secondary",
+                use_container_width=True,
+            ):
+                if not is_selected:
+                    st.session_state.comp_category = cat_key
+                    st.rerun()
+
+    query = st.text_input(
+        "Szukaj porównania",
+        placeholder="Wpisz np. mlecznej szyby, sowa, ptaka, popcorn, motyl, drzewo, kolano...",
+        label_visibility="collapsed",
+        key="comp_search",
+    ).strip().lower()
+
+    active_cat = st.session_state.comp_category
+    filtered = []
+    for item in RADIOLOGY_COMPARISONS:
+        if active_cat != "all" and item["category"] != active_cat:
+            continue
+        if query:
+            haystack = f"{item['name']} {item['en']} {item['modality']} {item['analogy']} {item['meaning']}".lower()
+            if query not in haystack:
+                continue
+        filtered.append(item)
+
+    if not filtered:
+        st.markdown(
+            '<div class="oled-card">Nie znaleziono porównania dla wpisanej frazy. Wyczyść wyszukiwarkę lub wybierz kategorię <strong>Wszystkie</strong>.</div>',
+            unsafe_allow_html=True,
+        )
+        return
+
+    cards_html = []
+    for item in filtered:
+        cards_html.append(
+            f"""
+            <div class="comp-card">
+                <div class="comp-head">
+                    <div>
+                        <div class="comp-title">{item['name']}</div>
+                        <div class="comp-en">{item['en']}</div>
+                    </div>
+                    <span class="badge">{item['modality']}</span>
+                </div>
+                <div class="comp-analogy"><strong>Skojarzenie:</strong> {item['analogy']}</div>
+                <div class="comp-meaning"><strong>Co oznacza w opisie:</strong> {item['meaning']}</div>
+            </div>
+            """
+        )
+
+    st.markdown(f'<div class="comp-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)
+    render_doctor_notice()
+
+
 def render_my_exams() -> None:
     st.markdown("#### Moje zaplanowane badania")
 
@@ -647,6 +737,8 @@ def main() -> None:
         render_knowledge_base_home()
     elif st.session_state.page == "wiedza_szczegoly":
         render_knowledge_base_detail()
+    elif st.session_state.page == "porownania":
+        render_comparisons_base()
     elif st.session_state.page == "moje":
         render_my_exams()
     elif st.session_state.page == "przypomnienia":
