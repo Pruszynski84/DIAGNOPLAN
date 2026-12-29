@@ -1,8 +1,10 @@
+import html
+import json
 import re
 import unicodedata
 import uuid
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from datetime import date, datetime, timedelta
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from baza_badan import EXAMS
 
 REQUIRED_ENTRY_KEYS = {"id", "exam_key", "exam_name", "exam_short", "variant", "date", "time", "reminder_time"}
@@ -165,35 +167,108 @@ def build_ics_calendar(entry: dict) -> str:
     return "\r\n".join(lines)
 
 
-def build_shortcut_url(app_url: str) -> str:
-    """Dodaje parametr ?skrot=1 do adresu skrótu, aby aplikacja wykryła uruchomienie z pulpitu."""
-    clean_url = (app_url or "https://diagnoplan.streamlit.app").strip()
-    parts = urlsplit(clean_url)
-    params = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != "skrot"]
-    params.append(("skrot", "1"))
-    return urlunsplit((parts.scheme, parts.netloc, parts.path or "/", urlencode(params), parts.fragment))
-
-
-def strip_shortcut_param(app_url: str) -> str:
-    """Zwraca czysty adres aplikacji bez parametru ?skrot=1 (do ręcznego skopiowania)."""
-    clean_url = (app_url or "https://diagnoplan.streamlit.app").strip()
-    parts = urlsplit(clean_url)
+def clean_app_url(app_url: str) -> str:
+    """Normalizuje adres aplikacji (bez zbędnych parametrów)."""
+    raw = (app_url or "https://diagnoplan.streamlit.app").strip()
+    if not raw.startswith(("http://", "https://")):
+        raw = "https://diagnoplan.streamlit.app"
+    parts = urlsplit(raw)
     params = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != "skrot"]
     path = parts.path.rstrip("/") if parts.path != "/" else ""
     return urlunsplit((parts.scheme, parts.netloc, path, urlencode(params), parts.fragment))
 
 
-def build_windows_shortcut(app_url: str) -> str:
-    """Generuje plik skrótu pulpitu dla Windows (.url)."""
-    shortcut_url = build_shortcut_url(app_url)
-    return f"[InternetShortcut]\r\nURL={shortcut_url}\r\nIconIndex=0\r\n"
+def build_browser_shortcut_html(app_url: str, icon_b64: str = "") -> str:
+    """Generuje plik skrótu DIAGNOPLAN.html uruchamiany bezpośrednio przez przeglądarkę (Windows / Mac / Linux)."""
+    target_url = clean_app_url(app_url)
+    escaped_url = html.escape(target_url, quote=True)
+    js_url = json.dumps(target_url)
+    icon_tag = (
+        f'<link rel="icon" type="image/png" href="data:image/png;base64,{icon_b64}" />'
+        if icon_b64
+        else ""
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="refresh" content="0; url={escaped_url}" />
+  <title>DIAGNOPLAN – uruchamianie...</title>
+  {icon_tag}
+  <style>
+    :root {{ color-scheme: light dark; }}
+    body {{
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #F1F5F9;
+      color: #0F2840;
+      padding: 20px;
+      box-sizing: border-box;
+    }}
+    @media (prefers-color-scheme: dark) {{
+      body {{ background: #0B1018; color: #F5F7FA; }}
+      .card {{ background: #121926 !important; border-color: #1F2B3D !important; }}
+      .sub {{ color: #94A3B8 !important; }}
+    }}
+    .card {{
+      max-width: 420px;
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 22px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 18px 44px rgba(15, 40, 64, 0.10);
+    }}
+    h1 {{
+      margin: 0 0 8px 0;
+      font-size: 26px;
+      letter-spacing: 0.4px;
+    }}
+    h1 span {{ color: #0F9085; }}
+    .sub {{
+      margin: 0 0 22px 0;
+      font-size: 14px;
+      color: #5B6E82;
+      line-height: 1.45;
+    }}
+    a.btn {{
+      display: inline-block;
+      padding: 13px 22px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0F9085, #0B7269);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+    }}
+  </style>
+  <script>
+    window.location.replace({js_url});
+  </script>
+</head>
+<body>
+  <div class="card">
+    <h1>DIAGNO<span>PLAN</span></h1>
+    <p class="sub">Otwieranie aplikacji w przeglądarce...<br />Jeśli strona nie uruchomiła się automatycznie, kliknij poniżej.</p>
+    <a class="btn" href="{escaped_url}">Otwórz DIAGNOPLAN</a>
+  </div>
+</body>
+</html>
+"""
 
 
 def build_mac_shortcut(app_url: str) -> str:
     """Generuje plik skrótu biurka dla macOS (.webloc)."""
-    shortcut_url = build_shortcut_url(app_url)
+    target_url = clean_app_url(app_url)
     escaped_url = (
-        shortcut_url.replace("&", "&amp;")
+        target_url.replace("&", "&amp;")
         .replace("<", "&lt;")
         .replace(">", "&gt;")
     )
@@ -212,13 +287,13 @@ def build_mac_shortcut(app_url: str) -> str:
 
 def build_linux_shortcut(app_url: str) -> str:
     """Generuje plik skrótu pulpitu dla Linux (.desktop)."""
-    shortcut_url = build_shortcut_url(app_url)
+    target_url = clean_app_url(app_url)
     return (
         "[Desktop Entry]\n"
         "Encoding=UTF-8\n"
         "Name=DIAGNOPLAN\n"
         "Comment=Przygotowanie do badań diagnostycznych\n"
         "Type=Link\n"
-        f"URL={shortcut_url}\n"
+        f"URL={target_url}\n"
         "Icon=text-html\n"
     )

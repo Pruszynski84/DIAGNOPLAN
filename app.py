@@ -10,15 +10,15 @@ from baza_porownan import COMPARISON_CATEGORIES, RADIOLOGY_COMPARISONS
 from baza_wiedzy import COMMON_RADIOLOGY_GLOSSARY, INTERPRETATION_NOTICE, KNOWLEDGE_BASE
 from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
 from logika import (
+    build_browser_shortcut_html,
     build_ics_calendar,
     build_linux_shortcut,
     build_mac_shortcut,
-    build_windows_shortcut,
+    clean_app_url,
     days_until,
     get_daily_message,
     get_upcoming_exams,
     safe_ics_filename,
-    strip_shortcut_param,
 )
 from pamiec_urzadzenia import (
     init_device_storage_state,
@@ -81,12 +81,6 @@ def init_state() -> None:
         st.session_state.shortcut_tab = None
     if "show_shortcut_inline" not in st.session_state:
         st.session_state.show_shortcut_inline = False
-    if "shortcut_setup_active" not in st.session_state:
-        st.session_state.shortcut_setup_active = False
-    if "shortcut_init_checked" not in st.session_state:
-        st.session_state.shortcut_init_checked = True
-        if st.query_params.get("skrot") == "1":
-            st.session_state.shortcut_installed = True
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -121,10 +115,9 @@ def _render_shortcut_modal_content() -> None:
     detected_group = dev.get("platform_group", "iphone")
     if detected_group not in ("iphone", "android", "pc"):
         detected_group = "pc"
-    detected_os = dev.get("os_key", "windows")
     detected_label = dev.get("label", "To urządzenie")
     detected_icon = dev.get("icon", "📱")
-    app_url = strip_shortcut_param(dev.get("app_url") or "https://diagnoplan.streamlit.app")
+    app_url = clean_app_url(dev.get("app_url") or "https://diagnoplan.streamlit.app")
 
     if st.session_state.shortcut_tab not in ("iphone", "android", "pc"):
         st.session_state.shortcut_tab = detected_group
@@ -136,7 +129,7 @@ def _render_shortcut_modal_content() -> None:
             <div class="device-pill-icon">{html.escape(detected_icon)}</div>
             <div>
                 <strong>Rozpoznane urządzenie: {html.escape(detected_label)}</strong><br>
-                Wybierz poniżej swoje urządzenie, aby dodać ikonę <strong>DIAGNOPLAN</strong> na pulpit.
+                Wybierz poniżej swoje urządzenie, aby dodać skrót <strong>DIAGNOPLAN</strong> na pulpit.
             </div>
         </div>
         """
@@ -161,44 +154,28 @@ def _render_shortcut_modal_content() -> None:
                     st.rerun()
 
     if active_tab == "pc":
-        if detected_os == "mac":
-            primary_label = "⬇️ Pobierz skrót na biurko Mac (DIAGNOPLAN.webloc)"
-            primary_data = build_mac_shortcut(app_url)
-            primary_file = "DIAGNOPLAN.webloc"
-            primary_mime = "application/xml"
-            save_hint = "Zapisz pobrany plik <strong>DIAGNOPLAN.webloc</strong> na Biurku (Desktop) — dwukrotne kliknięcie od razu otworzy aplikację."
-        elif detected_os == "linux":
-            primary_label = "⬇️ Pobierz skrót na pulpit Linux (DIAGNOPLAN.desktop)"
-            primary_data = build_linux_shortcut(app_url)
-            primary_file = "DIAGNOPLAN.desktop"
-            primary_mime = "application/x-desktop"
-            save_hint = "Zapisz plik <strong>DIAGNOPLAN.desktop</strong> na Pulpicie i zezwól na uruchamianie (klik prawym → Zezwól na uruchamianie)."
-        else:
-            primary_label = "⬇️ Pobierz skrót na pulpit Windows (DIAGNOPLAN.url)"
-            primary_data = build_windows_shortcut(app_url)
-            primary_file = "DIAGNOPLAN.url"
-            primary_mime = "application/internet-shortcut"
-            save_hint = "Przeciągnij lub zapisz pobrany plik <strong>DIAGNOPLAN.url</strong> na Pulpit — kliknięcie od razu uruchomi DIAGNOPLAN."
+        icon_b64 = _load_logo_b64("app_icon.png")
+        html_shortcut = build_browser_shortcut_html(app_url, icon_b64=icon_b64)
 
         st.download_button(
-            label=primary_label,
-            data=primary_data,
-            file_name=primary_file,
-            mime=primary_mime,
+            label="⬇️ Pobierz skrót na pulpit (DIAGNOPLAN.html)",
+            data=html_shortcut,
+            file_name="DIAGNOPLAN.html",
+            mime="text/html",
             use_container_width=True,
             key="dl_shortcut_primary",
         )
 
         render_html(
-            f"""
+            """
             <div class="shortcut-step-list">
                 <div class="shortcut-step">
                     <div class="shortcut-num">1</div>
-                    <div class="shortcut-step-text">Kliknij przycisk powyżej, aby pobrać gotowy plik skrótu.</div>
+                    <div class="shortcut-step-text">Kliknij przycisk powyżej, aby pobrać plik <strong>DIAGNOPLAN.html</strong> (otwiera się bezpośrednio w Twojej przeglądarce — działa bez blokad na Windows, Mac i Linux).</div>
                 </div>
                 <div class="shortcut-step">
                     <div class="shortcut-num">2</div>
-                    <div class="shortcut-step-text">{save_hint}</div>
+                    <div class="shortcut-step-text">Przenieś lub zapisz pobrany plik <strong>DIAGNOPLAN.html</strong> na Pulpit — dwukrotne kliknięcie od razu otworzy przeglądarkę i uruchomi aplikację.</div>
                 </div>
                 <div class="shortcut-step">
                     <div class="shortcut-num">3</div>
@@ -208,18 +185,9 @@ def _render_shortcut_modal_content() -> None:
             """
         )
 
-        with st.expander("Pobierz skrót dla innego systemu (Windows / Mac / Linux)"):
-            c1, c2, c3 = st.columns(3)
+        with st.expander("Inne formaty skrótu (macOS / Linux)"):
+            c1, c2 = st.columns(2)
             with c1:
-                st.download_button(
-                    "🪟 Windows (.url)",
-                    data=build_windows_shortcut(app_url),
-                    file_name="DIAGNOPLAN.url",
-                    mime="application/internet-shortcut",
-                    use_container_width=True,
-                    key="dl_sc_win",
-                )
-            with c2:
                 st.download_button(
                     "🍎 macOS (.webloc)",
                     data=build_mac_shortcut(app_url),
@@ -228,7 +196,7 @@ def _render_shortcut_modal_content() -> None:
                     use_container_width=True,
                     key="dl_sc_mac",
                 )
-            with c3:
+            with c2:
                 st.download_button(
                     "🐧 Linux (.desktop)",
                     data=build_linux_shortcut(app_url),
@@ -284,17 +252,8 @@ def _render_shortcut_modal_content() -> None:
             """
         )
 
-    render_html(
-        """
-        <div class="shortcut-note" style="margin-bottom:8px;">
-            <strong>Automatyczne ukrywanie ikony:</strong> po zapisaniu skrótu na pulpicie i pierwszym uruchomieniu aplikacji z tej nowej ikony, przycisk <em>Skrót na pulpit</em> zniknie automatycznie z tego urządzenia.
-        </div>
-        """
-    )
-
-    st.caption("Czysty adres aplikacji (kliknij ikonę kopiowania po prawej, jeśli chcesz wkleić go w Safari lub Chrome):")
+    st.caption("Adres aplikacji (kliknij ikonę kopiowania po prawej, jeśli chcesz wkleić go w Safari lub Chrome):")
     st.code(app_url, language=None)
-
 
 _TOP_DIALOG_DECORATOR = getattr(st, "dialog", None) or getattr(st, "experimental_dialog", None)
 
@@ -340,31 +299,24 @@ def render_logo() -> None:
 
 
 def render_header(upcoming: list[dict]) -> None:
-    # Prawy górny róg: ikonka "Skrót na pulpit" widoczna TYLKO dopóki skrót nie został dodany i użyty na tym urządzeniu
-    if not st.session_state.get("shortcut_installed", False):
-        with st.container():
-            render_html('<div class="shortcut-bar-marker"></div>')
-            if st.button(
-                "Skrót na pulpit",
-                key="top_shortcut_btn",
-                help="Utwórz skrót do aplikacji DIAGNOPLAN na pulpicie iPhone'a, Androida lub PC",
-            ):
-                dev = st.session_state.get("device_info", {})
-                st.session_state.shortcut_tab = dev.get("platform_group", "iphone")
-                # Tymczasowo dopisujemy ?skrot=1 w pasku adresu na czas tworzenia skrótu w Safari / Chrome,
-                # żeby zapisana ikona na ekranie głównym od razu uruchamiała tryb ze schowanym przyciskiem.
-                st.session_state.shortcut_setup_active = True
-                st.query_params["skrot"] = "1"
-                open_shortcut_dialog()
+    # Prawy górny róg: zawsze dostępna ikonka "Skrót na pulpit"
+    with st.container():
+        render_html('<div class="shortcut-bar-marker"></div>')
+        if st.button(
+            "Skrót na pulpit",
+            key="top_shortcut_btn",
+            help="Utwórz skrót do aplikacji DIAGNOPLAN na pulpicie iPhone'a, Androida lub PC",
+        ):
+            dev = st.session_state.get("device_info", {})
+            st.session_state.shortcut_tab = dev.get("platform_group", "iphone")
+            open_shortcut_dialog()
 
-        if _TOP_DIALOG_DECORATOR is None and st.session_state.get("show_shortcut_inline"):
-            with st.container(border=True):
-                _render_shortcut_modal_content()
-                if st.button("Zamknij", key="close_shortcut_inline", use_container_width=True):
-                    st.session_state.show_shortcut_inline = False
-                    st.session_state.shortcut_setup_active = False
-                    st.query_params.pop("skrot", None)
-                    st.rerun()
+    if _TOP_DIALOG_DECORATOR is None and st.session_state.get("show_shortcut_inline"):
+        with st.container(border=True):
+            _render_shortcut_modal_content()
+            if st.button("Zamknij", key="close_shortcut_inline", use_container_width=True):
+                st.session_state.show_shortcut_inline = False
+                st.rerun()
 
     render_logo()
 
@@ -1096,12 +1048,6 @@ def main() -> None:
     init_state()
     sync_device_storage(set(THEME_OPTIONS.keys()))
 
-    # Jeśli użytkownik otworzył okno tworzenia skrótu i zamknął je bez dodawania skrótu na pulpit,
-    # usuwamy tymczasowy parametr ?skrot=1, aby ikona nadal była widoczna aż do faktycznego dodania skrótu.
-    if st.session_state.get("shortcut_setup_active") and not st.session_state.get("show_shortcut_inline"):
-        st.session_state.shortcut_setup_active = False
-        if not st.session_state.get("shortcut_installed", False):
-            st.query_params.pop("skrot", None)
     active_exam = st.session_state.selected_exam if st.session_state.page == "szczegoly" else None
     st.markdown(get_css(st.session_state.theme_mode, active_exam), unsafe_allow_html=True)
     upcoming = get_upcoming_exams(st.session_state.saved_exams)

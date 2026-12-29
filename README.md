@@ -3,8 +3,8 @@
 Aplikacja pomagająca pacjentom przygotować się do 16 kategorii badań diagnostycznych wraz z odliczaniem, codziennymi przypomnieniami, bazą wiedzy oraz bazą porównań radiologicznych.
 
 ## Najważniejsze funkcje
-- **Ikona „Skrót na pulpit” z automatycznym ukrywaniem:** widoczna w prawym górnym rogu do momentu zapisania skrótu na pulpicie / ekranie głównym. Po uruchomieniu aplikacji ze skrótu na iPhonie, Androidzie lub komputerze (`?skrot=1`, tryb `standalone` lub zdarzenie `appinstalled`) przycisk znika automatycznie i ten stan zapisuje się w pamięci tego urządzenia.
-- **Prywatny zapis w pamięci urządzenia (`pamiec_urzadzenia.py`):** wizyty, checklista, motyw i status skrótu zapisują się wyłącznie w `localStorage` przeglądarki użytkownika.
+- **Ikona „Skrót na pulpit” w prawym górnym rogu (zawsze widoczna):** dla komputerów (Windows / macOS / Linux) pobiera gotowy plik **`DIAGNOPLAN.html`** uruchamiany bezpośrednio przez domyślną przeglądarkę bez blokad systemowych; dla iPhone'a i Androida wyświetla 3-krokową instrukcję przypięcia na ekran główny.
+- **Prywatny zapis w pamięci urządzenia (`pamiec_urzadzenia.py`):** wizyty, checklista i motyw zapisują się wyłącznie w `localStorage` przeglądarki użytkownika.
 - **Bezpieczne usuwanie badania:** wyskakujące okno z wyraźnym komunikatem *„Odwołaj wizytę w placówce — nie blokuj innym terminu!”*.
 
 ## Uruchomienie lokalne
