@@ -1370,5 +1370,24 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
         font-size: 13.5px;
         line-height: 1.45;
     }}
+
+    /* Wygląd okna dialogowego (popup) w obu motywach */
+    [data-testid="stDialog"] [role="dialog"] {{
+        background-color: var(--bg) !important;
+        color: var(--text) !important;
+        border: 1.5px solid var(--container-border) !important;
+        border-radius: 22px !important;
+    }}
+    [data-testid="stDialog"] [role="dialog"] h1,
+    [data-testid="stDialog"] [role="dialog"] h2,
+    [data-testid="stDialog"] [role="dialog"] h3,
+    [data-testid="stDialog"] [role="dialog"] p,
+    [data-testid="stDialog"] [role="dialog"] span {{
+        color: var(--text) !important;
+    }}
+    [data-testid="stDialog"] button[aria-label="Close"] svg {{
+        fill: var(--text) !important;
+        color: var(--text) !important;
+    }}
 </style>
 """

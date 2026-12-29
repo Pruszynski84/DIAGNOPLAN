@@ -614,6 +614,86 @@ def render_device_banner() -> None:
         )
 
 
+def _perform_delete_exam(entry_id: str) -> None:
+    target_idx = next(
+        (i for i, item in enumerate(st.session_state.saved_exams) if item.get("id") == entry_id),
+        None,
+    )
+    if target_idx is None:
+        return
+    entry = st.session_state.saved_exams.pop(target_idx)
+    removed_label = f"{entry['exam_short']} ({entry['date']} godz. {entry['time']})"
+    clinic_part = f" w placówce: {entry['clinic']}" if entry.get("clinic") else ""
+    st.session_state.confirm_delete_id = None
+    st.session_state.deleted_notice = (
+        f"Usunięto z aplikacji badanie: {removed_label}. "
+        f"Odwołaj wizytę w placówce{clinic_part} — nie blokuj innym terminu!"
+    )
+    mark_device_storage_dirty()
+
+
+def _render_delete_warning_body(entry: dict) -> None:
+    clinic_reminder = (
+        f"<div class='cancel-alert-meta'>🏥 <strong>Placówka:</strong> {html.escape(entry['clinic'])}</div>"
+        if entry.get("clinic")
+        else ""
+    )
+    notes_reminder = (
+        f"<div class='cancel-alert-meta'>📝 <strong>Notatki:</strong> {html.escape(entry['notes'])}</div>"
+        if entry.get("notes")
+        else ""
+    )
+    render_html(
+        f"""
+        <div class="cancel-alert-box">
+            <div class="cancel-alert-title">📞 Odwołaj wizytę w placówce — nie blokuj innym terminu!</div>
+            <div class="cancel-alert-highlight">
+                Odwołaj wizytę w placówce — nie blokuj innym terminu. Na Twoje miejsce może pilnie czekać inny pacjent!
+            </div>
+            <div class="cancel-alert-body">
+                Usunięcie badania <strong>{html.escape(entry['exam_short'])} ({html.escape(entry['date'])}, godz. {html.escape(entry['time'])})</strong>
+                kasuje wyłącznie przypomnienie w aplikacji DIAGNOPLAN —
+                <strong>nie odwołuje rezerwacji w szpitalu ani przychodni</strong>.
+            </div>
+            {clinic_reminder}
+            {notes_reminder}
+        </div>
+        """
+    )
+
+
+_DIALOG_DECORATOR = getattr(st, "dialog", None) or getattr(st, "experimental_dialog", None)
+
+if _DIALOG_DECORATOR is not None:
+
+    @_DIALOG_DECORATOR("⚠️ Ważna informacja przed usunięciem badania")
+    def open_delete_dialog(entry_id: str) -> None:
+        entry = next(
+            (item for item in st.session_state.saved_exams if item.get("id") == entry_id),
+            None,
+        )
+        if entry is None:
+            st.rerun()
+            return
+
+        _render_delete_warning_body(entry)
+
+        with st.container():
+            render_html('<div class="delete-confirm-marker"></div>')
+            if st.button("↩️ Anuluj", key=f"dlg_del_no_{entry_id}", use_container_width=True):
+                st.session_state.confirm_delete_id = None
+                st.rerun()
+            if st.button("🗑️ Tak, usuń badanie", key=f"confirm_del_yes_{entry_id}", use_container_width=True):
+                _perform_delete_exam(entry_id)
+                st.rerun()
+
+else:
+
+    def open_delete_dialog(entry_id: str) -> None:
+        st.session_state.confirm_delete_id = entry_id
+        st.rerun()
+
+
 def render_my_exams() -> None:
     st.markdown("#### Moje zaplanowane badania")
     render_device_banner()
@@ -623,7 +703,7 @@ def render_my_exams() -> None:
         render_html(
             f"""
             <div class="deleted-toast-box">
-                <strong>📞 Wizyta usunięta z aplikacji — pamiętaj o placówce!</strong><br>
+                <strong>📞 Odwołaj wizytę w placówce — nie blokuj innym terminu!</strong><br>
                 {notice_txt}
             </div>
             """
@@ -638,7 +718,7 @@ def render_my_exams() -> None:
         )
         return
 
-    for idx, entry in enumerate(st.session_state.saved_exams):
+    for entry in st.session_state.saved_exams:
         d_left = days_until(entry["date"])
         if d_left < 0:
             badge_html = '<span class="badge badge-done">Zakończone</span>'
@@ -700,53 +780,6 @@ def render_my_exams() -> None:
                 key=f"ics_{entry['id']}",
             )
 
-        # Krok potwierdzenia usunięcia z obowiązkowym przypomnieniem o odwołaniu wizyty w placówce
-        if st.session_state.confirm_delete_id == entry["id"]:
-            clinic_reminder = (
-                f"<div class='cancel-alert-meta'>🏥 <strong>Zapisana placówka:</strong> {html.escape(entry['clinic'])}</div>"
-                if entry.get("clinic")
-                else ""
-            )
-            notes_reminder = (
-                f"<div class='cancel-alert-meta'>📝 <strong>Twoje notatki:</strong> {html.escape(entry['notes'])}</div>"
-                if entry.get("notes")
-                else ""
-            )
-            render_html(
-                f"""
-                <div class="cancel-alert-box">
-                    <div class="cancel-alert-title">⚠️ Pamiętaj, aby odwołać wizytę w placówce!</div>
-                    <div class="cancel-alert-body">
-                        Usunięcie terminu <strong>{html.escape(entry['exam_short'])} ({html.escape(entry['date'])}, godz. {html.escape(entry['time'])})</strong>
-                        w aplikacji DIAGNOPLAN kasuje wyłącznie przypomnienie w pamięci tego urządzenia —
-                        <strong>nie odwołuje rezerwacji w szpitalu ani przychodni</strong>.
-                    </div>
-                    <div class="cancel-alert-highlight">
-                        📞 Koniecznie zadzwoń do rejestracji i odwołaj wizytę w placówce — na to miejsce może pilnie czekać ktoś inny!
-                    </div>
-                    {clinic_reminder}
-                    {notes_reminder}
-                </div>
-                """
-            )
-            with st.container():
-                render_html('<div class="delete-confirm-marker"></div>')
-                if st.button("↩️ Anuluj", key=f"confirm_del_no_{entry['id']}", use_container_width=True):
-                    st.session_state.confirm_delete_id = None
-                    st.rerun()
-                if st.button("🗑️ Tak, usuń wizytę", key=f"confirm_del_yes_{entry['id']}", use_container_width=True):
-                    removed_label = f"{entry['exam_short']} ({entry['date']} godz. {entry['time']})"
-                    clinic_part = f" w placówce: {entry['clinic']}" if entry.get("clinic") else ""
-                    st.session_state.saved_exams.pop(idx)
-                    st.session_state.confirm_delete_id = None
-                    st.session_state.deleted_notice = (
-                        f"Usunięto z aplikacji termin: {removed_label}. "
-                        f"Koniecznie odwołaj tę wizytę{clinic_part} telefonicznie lub osobiście — "
-                        f"na to zwolnione miejsce może czekać inny pacjent!"
-                    )
-                    mark_device_storage_dirty()
-                    st.rerun()
-
         # Checklista zawsze rozwinięta od razu po zapisaniu badania
         with st.expander(f"✅ Checklista przygotowania ({entry['exam_short']} – {entry['date']})", expanded=True):
             changed = False
@@ -759,10 +792,20 @@ def render_my_exams() -> None:
                 mark_device_storage_dirty()
                 st.rerun()
 
-            if st.session_state.confirm_delete_id != entry["id"]:
-                if st.button("🗑️ Usuń wizytę", key=f"del_{entry['id']}", use_container_width=True):
-                    st.session_state.confirm_delete_id = entry["id"]
-                    st.rerun()
+            if st.button("🗑️ Usuń badanie", key=f"del_{entry['id']}", use_container_width=True):
+                open_delete_dialog(entry["id"])
+
+            # Fallback inline tuż pod przyciskiem (gdyby środowisko nie wspierało okien dialogowych)
+            if _DIALOG_DECORATOR is None and st.session_state.confirm_delete_id == entry["id"]:
+                _render_delete_warning_body(entry)
+                with st.container():
+                    render_html('<div class="delete-confirm-marker"></div>')
+                    if st.button("↩️ Anuluj", key=f"confirm_del_no_{entry['id']}", use_container_width=True):
+                        st.session_state.confirm_delete_id = None
+                        st.rerun()
+                    if st.button("🗑️ Tak, usuń badanie", key=f"confirm_del_yes_{entry['id']}", use_container_width=True):
+                        _perform_delete_exam(entry["id"])
+                        st.rerun()
 
 
 def render_reminders_timeline(upcoming: list[dict]) -> None:
