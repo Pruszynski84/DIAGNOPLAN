@@ -1,11 +1,12 @@
-# DIAGNOPLAN by Łukasz Pruszynski
+# DIAGNOPLAN by Pruszyński 2027
 
 Aplikacja pomagająca pacjentom przygotować się do badań diagnostycznych (TK, MR, PET-CT, Scyntygrafia, RTG, USG, Mammografia, Mammografia CESM, Biopsja, Kolonoskopia, Gastroskopia) wraz z odliczaniem i codziennymi przypomnieniami.
 
 ## Funkcje
-- Wybór motywu: **zgodny z motywem telefonu (domyślny)**, **Jasny** lub **Ciemny**.
-- Podział badań na warianty (w tym połączona zakładka **Biopsja** z podziałem w środku na biopsję pod kontrolą mammografii oraz z kontrastem).
-- Harmonogram codziennych przypomnień, checklista i eksport do kalendarza (`.ics`).
+- Wyśrodkowane logo z automatycznym dopasowaniem do motywu jasnego i ciemnego (`logo_light.png`, `logo_dark.png`).
+- Responsywny układ zoptymalizowany jednocześnie na **PC** (szeroki układ, 3 kolumny kafelków, siatka przygotowań 2×2) i **smartfony**.
+- Wybór motywu: **zgodny z motywem telefonu / systemu (domyślny)**, **Jasny** lub **Ciemny**.
+- Harmonogram codziennych przypomnień, interaktywna checklista i eksport do kalendarza (`.ics`).
 
 ## Uruchomienie lokalne
 

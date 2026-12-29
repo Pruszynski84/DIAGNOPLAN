@@ -1,5 +1,7 @@
+import base64
 import uuid
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 import streamlit as st
 
 from baza_badan import EXAMS
@@ -14,17 +16,26 @@ from logika import (
 from style import get_css
 
 st.set_page_config(
-    page_title="DIAGNOPLAN by Łukasz Pruszynski",
+    page_title="DIAGNOPLAN by Pruszyński 2027",
     page_icon="🩺",
-    layout="centered",
+    layout="wide",
     initial_sidebar_state="collapsed",
 )
 
 THEME_OPTIONS = {
-    "auto": "📱 Telefon",
+    "auto": "📱 Telefon / System",
     "light": "☀️ Jasny",
     "dark": "🌙 Ciemny",
 }
+
+
+@st.cache_data
+def _load_logo_b64(filename: str) -> str:
+    base_dir = Path(__file__).resolve().parent
+    for candidate in (base_dir / filename, base_dir / "assets" / filename):
+        if candidate.exists():
+            return base64.b64encode(candidate.read_bytes()).decode("ascii")
+    return ""
 
 
 def init_state() -> None:
@@ -38,18 +49,42 @@ def init_state() -> None:
         st.session_state.theme_mode = "auto"
 
 
-def render_header(upcoming: list[dict]) -> None:
-    st.markdown(
-        """
-        <div class="app-brand">
-            <div class="app-title">DIAGNOPLAN</div>
-            <div class="app-sub">by Łukasz Pruszynski</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+def render_logo() -> None:
+    light_b64 = _load_logo_b64("logo_light.png")
+    dark_b64 = _load_logo_b64("logo_dark.png")
 
-    # Kompaktowy wybór motywu (domyślnie zgodny z motywem telefonu)
+    if light_b64 and dark_b64:
+        st.markdown(
+            f"""
+            <div class="logo-header">
+                <img class="logo-img logo-light" src="data:image/png;base64,{light_b64}" alt="DIAGNOPLAN by Pruszyński 2027" />
+                <img class="logo-img logo-dark" src="data:image/png;base64,{dark_b64}" alt="DIAGNOPLAN by Pruszyński 2027" />
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        # Fallback gdyby brakowało plików graficznych logo
+        st.markdown(
+            """
+            <div class="logo-header" style="flex-direction:column; text-align:center;">
+                <div style="font-size:28px; font-weight:800; letter-spacing:0.6px;">
+                    DIAGNO<span style="color:var(--accent);">PLAN</span>
+                </div>
+                <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">
+                    by Pruszyński 2027
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+
+def render_header(upcoming: list[dict]) -> None:
+    render_logo()
+
+    # Wyśrodkowany wybór motywu (domyślnie zgodny z motywem telefonu / systemu)
+    st.markdown('<div class="theme-radio-anchor"></div>', unsafe_allow_html=True)
     theme_keys = list(THEME_OPTIONS.keys())
     selected_theme = st.radio(
         "Motyw",
@@ -64,6 +99,37 @@ def render_header(upcoming: list[dict]) -> None:
         st.session_state.theme_mode = selected_theme
         st.rerun()
 
+    # Górna nawigacja (wygodna zarówno na PC, jak i na telefonie)
+    st.markdown('<div style="height:6px;"></div>', unsafe_allow_html=True)
+    t1, t2, t3 = st.columns(3)
+    with t1:
+        if st.button(
+            "🩺 Badania",
+            type="primary" if st.session_state.page in ("badania", "szczegoly") else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = "badania"
+            st.rerun()
+    with t2:
+        count_txt = f" ({len(st.session_state.saved_exams)})" if st.session_state.saved_exams else ""
+        if st.button(
+            f"📅 Moje terminy{count_txt}",
+            type="primary" if st.session_state.page == "moje" else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = "moje"
+            st.rerun()
+    with t3:
+        if st.button(
+            "🔔 Plan przypomnień",
+            type="primary" if st.session_state.page == "przypomnienia" else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = "przypomnienia"
+            st.rerun()
+
+    st.markdown('<hr class="nav-divider">', unsafe_allow_html=True)
+
     if upcoming:
         nxt = upcoming[0]
         d_left = days_until(nxt["date"])
@@ -73,8 +139,8 @@ def render_header(upcoming: list[dict]) -> None:
             f"""
             <div class="ios-push">
                 <div class="ios-push-top">
-                    <span>🔔 DIAGNOPLAN • PRZYPOMNIENIE</span>
-                    <span>{nxt['reminder_time']}</span>
+                    <span>🔔 NAJBLIŻSZE PRZYPOMNIENIE</span>
+                    <span>Codziennie o {nxt['reminder_time']}</span>
                 </div>
                 <div class="ios-push-title">{nxt['exam_short']} ({when_txt}) – {nxt['date']} godz. {nxt['time']}</div>
                 <div class="ios-push-body">{msg}</div>
@@ -85,17 +151,14 @@ def render_header(upcoming: list[dict]) -> None:
 
 
 def render_exams_grid() -> None:
-    st.markdown("##### Wybierz zaplanowane badanie")
+    st.markdown("#### Wybierz zaplanowane badanie")
     exam_keys = list(EXAMS.keys())
 
-    for i in range(0, len(exam_keys), 2):
-        row_keys = exam_keys[i : i + 2]
-        if len(row_keys) == 2:
-            c1, c2 = st.columns(2)
-            cols = [c1, c2]
-        else:
-            cols = [st.container()]
-
+    # 3 kolumny na PC (automatycznie układają się w 1 kolumnę na wąskim ekranie telefonu)
+    cols_per_row = 3
+    for i in range(0, len(exam_keys), cols_per_row):
+        row_keys = exam_keys[i : i + cols_per_row]
+        cols = st.columns(cols_per_row)
         for col, key in zip(cols, row_keys):
             item = EXAMS[key]
             with col:
@@ -106,12 +169,12 @@ def render_exams_grid() -> None:
 
     st.markdown(
         """
-        <div class="oled-card" style="margin-top: 10px;">
-            <h4>Jak to działa?</h4>
+        <div class="oled-card" style="margin-top: 16px;">
+            <h4>Jak korzystać z DiagnoPlanu?</h4>
             <ul>
-                <li>Kliknij rodzaj badania i wybierz jego wariant.</li>
-                <li>Sprawdź instrukcję przygotowania krok po kroku.</li>
-                <li>Wpisz termin – aplikacja rozpisze codzienne przypomnienia.</li>
+                <li>Wybierz rodzaj badania z listy powyżej i wskaż jego wariant.</li>
+                <li>Sprawdź instrukcję przygotowania podzieloną na etapy i listę rzeczy do zabrania.</li>
+                <li>Wpisz termin – aplikacja rozpisze codzienne przypomnienia i przygotuje plik do kalendarza (<code>.ics</code>).</li>
             </ul>
         </div>
         """,
@@ -130,7 +193,7 @@ def render_exam_details() -> None:
     st.markdown(f"### {ex['icon']} {ex['name']}")
     variant_names = list(ex["variants"].keys())
     if len(variant_names) > 1:
-        use_horizontal = all(len(v) <= 22 for v in variant_names)
+        use_horizontal = all(len(v) <= 26 for v in variant_names)
         selected_variant = st.radio(
             "Wybierz rodzaj / wariant badania:",
             variant_names,
@@ -146,14 +209,19 @@ def render_exam_details() -> None:
 
     info = ex["variants"][selected_variant]
 
-    def section(title: str, items: list[str]) -> None:
+    def card_html(title: str, items: list[str]) -> str:
         lis = "".join(f"<li>{txt}</li>" for txt in items)
-        st.markdown(f'<div class="oled-card"><h4>{title}</h4><ul>{lis}</ul></div>', unsafe_allow_html=True)
+        return f'<div class="oled-card"><h4>{title}</h4><ul>{lis}</ul></div>'
 
-    section("📌 Co zrobić wcześniej", info["earlier"])
-    section("🌙 Dzień przed badaniem", info["day_before"])
-    section("☀️ W dniu badania", info["exam_day"])
-    section("🎒 Co zabrać ze sobą", info["bring"])
+    grid_html = (
+        '<div class="prep-grid">'
+        + card_html("📌 Co zrobić wcześniej", info["earlier"])
+        + card_html("🌙 Dzień przed badaniem", info["day_before"])
+        + card_html("☀️ W dniu badania", info["exam_day"])
+        + card_html("🎒 Co zabrać ze sobą", info["bring"])
+        + "</div>"
+    )
+    st.markdown(grid_html, unsafe_allow_html=True)
 
     st.markdown(
         """
@@ -167,15 +235,19 @@ def render_exam_details() -> None:
 
     st.markdown("#### 📅 Ustaw termin i codzienne przypomnienia")
     with st.form("add_exam_form"):
-        col_d, col_t = st.columns(2)
+        col_d, col_t, col_r = st.columns(3)
         with col_d:
             exam_date = st.date_input("Data badania", value=date.today() + timedelta(days=7), min_value=date.today())
         with col_t:
             exam_time = st.time_input("Godzina badania", value=time(9, 0))
+        with col_r:
+            reminder_time = st.time_input("Godzina przypomnienia", value=time(8, 30))
 
-        reminder_time = st.time_input("Godzina codziennego przypomnienia", value=time(8, 30))
-        clinic = st.text_input("Pracownia / szpital (opcjonalnie)", placeholder="np. Zakład Diagnostyki Obrazowej")
-        notes = st.text_area("Własne notatki (opcjonalnie)", placeholder="np. nazwa preparatu, numer do rejestracji")
+        col_c, col_n = st.columns(2)
+        with col_c:
+            clinic = st.text_input("Pracownia / szpital (opcjonalnie)", placeholder="np. Zakład Diagnostyki Obrazowej")
+        with col_n:
+            notes = st.text_input("Własne notatki (opcjonalnie)", placeholder="np. nazwa preparatu, tel. do rejestracji")
 
         if st.form_submit_button("Zapisz termin i włącz przypomnienia", type="primary", use_container_width=True):
             checklist_items = info["earlier"] + info["day_before"] + info["bring"]
@@ -200,7 +272,7 @@ def render_exam_details() -> None:
 
 
 def render_my_exams() -> None:
-    st.markdown("##### Moje zaplanowane badania")
+    st.markdown("#### Moje zaplanowane badania")
 
     if not st.session_state.saved_exams:
         st.markdown(
@@ -228,12 +300,12 @@ def render_my_exams() -> None:
         st.markdown(
             f"""
             <div class="oled-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                     <strong>{entry['icon']} {entry['exam_short']} • {entry['variant']}</strong>
                     {badge_html}
                 </div>
                 <div class="card-meta">
-                    📅 {entry['date']} o godz. {entry['time']} &nbsp;|&nbsp; 🔔 {entry['reminder_time']}/dzień
+                    📅 {entry['date']} o godz. {entry['time']} &nbsp;|&nbsp; 🔔 Przypomnienie codziennie o {entry['reminder_time']}
                 </div>
                 {clinic_html}
                 {notes_html}
@@ -256,23 +328,25 @@ def render_my_exams() -> None:
                 save_exams(st.session_state.saved_exams)
                 st.rerun()
 
-            st.download_button(
-                label="📲 Dodaj codzienne przypomnienia do kalendarza (.ics)",
-                data=build_ics_calendar(entry),
-                file_name=f"diagnoplan_{entry['exam_short'].lower().replace(' ', '_')}_{entry['date']}.ics",
-                mime="text/calendar",
-                use_container_width=True,
-                key=f"ics_{entry['id']}",
-            )
-
-            if st.button("🗑️ Usuń to badanie", key=f"del_{entry['id']}", use_container_width=True):
-                st.session_state.saved_exams.pop(idx)
-                save_exams(st.session_state.saved_exams)
-                st.rerun()
+            c_ics, c_del = st.columns([3, 1])
+            with c_ics:
+                st.download_button(
+                    label="📲 Dodaj codzienne przypomnienia do kalendarza (.ics)",
+                    data=build_ics_calendar(entry),
+                    file_name=f"diagnoplan_{entry['exam_short'].lower().replace(' ', '_')}_{entry['date']}.ics",
+                    mime="text/calendar",
+                    use_container_width=True,
+                    key=f"ics_{entry['id']}",
+                )
+            with c_del:
+                if st.button("🗑️ Usuń", key=f"del_{entry['id']}", use_container_width=True):
+                    st.session_state.saved_exams.pop(idx)
+                    save_exams(st.session_state.saved_exams)
+                    st.rerun()
 
 
 def render_reminders_timeline(upcoming: list[dict]) -> None:
-    st.markdown("##### Oś codziennych przypomnień")
+    st.markdown("#### Oś codziennych przypomnień")
 
     if not upcoming:
         st.markdown(
@@ -311,39 +385,7 @@ def render_reminders_timeline(upcoming: list[dict]) -> None:
         shown += 1
 
     if (target_date - date.today()).days >= max_days:
-        st.caption("Wyświetlono najbliższe 14 dni. Pełny zestaw powiadomień pobierzesz plikiem .ics w zakładce Terminy.")
-
-
-def render_tab_bar() -> None:
-    st.markdown('<hr class="tab-divider">', unsafe_allow_html=True)
-    t1, t2, t3 = st.columns(3)
-    with t1:
-        if st.button(
-            "🩺 Badania",
-            type="primary" if st.session_state.page in ("badania", "szczegoly") else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state.page = "badania"
-            st.rerun()
-    with t2:
-        count_txt = f" ({len(st.session_state.saved_exams)})" if st.session_state.saved_exams else ""
-        if st.button(
-            f"📅 Terminy{count_txt}",
-            type="primary" if st.session_state.page == "moje" else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state.page = "moje"
-            st.rerun()
-    with t3:
-        if st.button(
-            "🔔 Plan",
-            type="primary" if st.session_state.page == "przypomnienia" else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state.page = "przypomnienia"
-            st.rerun()
-
-    st.markdown('<div class="home-bar"></div>', unsafe_allow_html=True)
+        st.caption("Wyświetlono najbliższe 14 dni. Pełny zestaw powiadomień pobierzesz plikiem .ics w zakładce Moje terminy.")
 
 
 def main() -> None:
@@ -362,7 +404,10 @@ def main() -> None:
     elif st.session_state.page == "przypomnienia":
         render_reminders_timeline(upcoming)
 
-    render_tab_bar()
+    st.markdown(
+        '<div class="app-footer">DIAGNOPLAN by Pruszyński 2027 • Narzędzie organizacyjno-edukacyjne dla pacjentów</div>',
+        unsafe_allow_html=True,
+    )
 
 
 if __name__ == "__main__":
