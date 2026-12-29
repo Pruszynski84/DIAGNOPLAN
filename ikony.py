@@ -1,6 +1,6 @@
 import base64
 
-# Czytelne, wektorowe loga medyczne (SVG 64x64) dla każdego badania.
+# Czytelne, wektorowe loga medyczne (SVG 64x64) dla każdego z 16 badań.
 # Każda ikona ma własne tło w formie zaokrąglonego kafelka, dzięki czemu
 # wygląda ostro zarówno w motywie jasnym, jak i ciemnym.
 
@@ -165,6 +165,79 @@ EXAM_SVGS = {
       <path d="M27 12V20C27 22.8 24.5 24.5 21.5 25.5C16.5 27.2 15 33.5 16.5 39.5C18.2 46.2 24.5 50 32.5 49.5C41 49 47.5 43.2 47.5 34.5C47.5 26.8 42.2 21.8 36 21.8C32.8 21.8 31 20.4 31 17.8V12" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M29 14V25C29 31.5 33.5 35.5 38 35.5" stroke="#FECACA" stroke-width="2.6" stroke-linecap="round"/>
       <circle cx="38.5" cy="35.5" r="3" fill="#FEF08A"/>
+    </svg>""",
+
+    "BADANIA_KRWI": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="g_krew" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E11D48"/>
+          <stop offset="100%" stop-color="#881337"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#g_krew)"/>
+      <path d="M32 12C32 12 18 28.5 18 37.5C18 45.5 24.3 52 32 52C39.7 52 46 45.5 46 37.5C46 28.5 32 12 32 12Z" fill="#FFFFFF"/>
+      <path d="M26 38.5C26 42 28.5 44.5 32 45" stroke="#FDA4AF" stroke-width="3" stroke-linecap="round"/>
+      <path d="M32 29V41M26 35H38" stroke="#BE123C" stroke-width="3.4" stroke-linecap="round"/>
+    </svg>""",
+
+    "MARKERY": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="g_mark" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#6366F1"/>
+          <stop offset="100%" stop-color="#3730A3"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#g_mark)"/>
+      <path d="M23 13H41" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M26 13V42C26 45.3 28.7 48 32 48C35.3 48 38 45.3 38 42V13" stroke="#FFFFFF" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M26 32H38V42C38 45.3 35.3 48 32 48C28.7 48 26 45.3 26 42V32Z" fill="#A5B4FC"/>
+      <circle cx="31" cy="39" r="2.2" fill="#FFFFFF"/>
+      <circle cx="34.5" cy="43" r="1.5" fill="#FFFFFF"/>
+      <circle cx="47" cy="21" r="4" stroke="#C7D2FE" stroke-width="2.4"/>
+      <circle cx="17" cy="28" r="3" fill="#C7D2FE"/>
+      <line x1="20" y1="28" x2="25" y2="28" stroke="#C7D2FE" stroke-width="2"/>
+    </svg>""",
+
+    "GENETYCZNE": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="g_gen" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#06B6D4"/>
+          <stop offset="100%" stop-color="#0E7490"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#g_gen)"/>
+      <path d="M21 12C21 22 43 22 43 32C43 42 21 42 21 52" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+      <path d="M43 12C43 22 21 22 21 32C21 42 43 42 43 52" stroke="#A5F3FC" stroke-width="4" stroke-linecap="round"/>
+      <line x1="24" y1="17" x2="40" y2="17" stroke="#E0F2FE" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="25" y1="32" x2="39" y2="32" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="24" y1="47" x2="40" y2="47" stroke="#E0F2FE" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>""",
+
+    "EEG": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="g_eeg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#3B82F6"/>
+          <stop offset="100%" stop-color="#1E3A8A"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#g_eeg)"/>
+      <path d="M18 35C14.5 34.5 13 31 14 27.5C15 24 17.5 22.5 19.5 22C20.5 17 25 14 30 15C31.2 15.2 32 16 32 16C32 16 32.8 15.2 34 15C39 14 43.5 17 44.5 22C46.5 22.5 49 24 50 27.5C51 31 49.5 34.5 46 35" stroke="#BFDBFE" stroke-width="3" stroke-linecap="round"/>
+      <polyline points="11,42 19,42 23,31 28,50 33,24 38,47 42,37 46,42 53,42" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="24" cy="18" r="2.2" fill="#FFFFFF"/>
+      <circle cx="40" cy="18" r="2.2" fill="#FFFFFF"/>
+    </svg>""",
+
+    "EMG": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="g_emg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F59E0B"/>
+          <stop offset="100%" stop-color="#B45309"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#g_emg)"/>
+      <path d="M35 11L19 34H31L27 53L45 29H33L35 11Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M12 21C14.5 18 17.5 16 21 15" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M52 43C49.5 46 46.5 48 43 49" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round"/>
     </svg>""",
 }
 

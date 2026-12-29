@@ -199,7 +199,13 @@ def render_exam_details() -> None:
     )
 
     variant_names = list(ex["variants"].keys())
-    if len(variant_names) > 1:
+    if len(variant_names) >= 4:
+        selected_variant = st.selectbox(
+            "Rozwiń i wybierz szczegółowy rodzaj badania:",
+            variant_names,
+            key=f"var_{ex_key}",
+        )
+    elif len(variant_names) > 1:
         use_horizontal = all(len(v) <= 26 for v in variant_names)
         selected_variant = st.radio(
             "Wybierz rodzaj / wariant badania:",

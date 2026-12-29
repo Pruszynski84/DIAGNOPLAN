@@ -435,12 +435,39 @@ EXAMS = {
         },
     },
     "BIOPSJA": {
-        "name": "Biopsja pod kontrolą mammografii",
+        "name": "Biopsja",
         "short": "Biopsja",
         "icon": "🎯",
         "accent": "#FF9F0A",
         "variants": {
-            "Pod kontrolą mammografii (stereotaktyczna / VAB)": {
+            "Biopsja tarczycy (BAC pod kontrolą USG)": {
+                "earlier": [
+                    "Jeśli przyjmujesz leki przeciwkrzepliwe lub przeciwpłytkowe (np. warfaryna, acenokumarol, Eliquis, Xarelto, Pradaxa, klopidogrel), skonsultuj się z lekarzem kierującym – przy biopsji cienkoigłowej często nie ma potrzeby ich odstawiania, ale decyzję podejmuje lekarz (czasem prosi o aktualny INR).",
+                    "Przygotuj wszystkie poprzednie opisy USG tarczycy (z wymiarami i lokalizacją zmian) oraz wyniki hormonów tarczycy (TSH, FT3, FT4).",
+                ],
+                "day_before": [
+                    "Nie musisz być na czczo – jedz i przyjmuj stałe leki jak zwykle.",
+                    "Przygotuj wygodną bluzkę lub koszulę z szerokim dekoltem (bez golfu, wysokiej stójki ani szalika), żeby łatwo odsłonić szyję.",
+                ],
+                "exam_day": [
+                    "Zjedz lekki posiłek przed zabiegiem – zmniejsza to ryzyko zawrotów głowy lub omdlenia.",
+                    "Zdejmij biżuterię z szyi (łańcuszki, naszyjniki), a długie włosy zwiąż z tyłu głowy.",
+                    "Nie nakładaj tłustych kremów ani olejków na skórę szyi. Podczas wkłucia nie przełykaj śliny i nie rozmawiaj (lekarz dokładnie powie kiedy).",
+                    "Po zabiegu przyciśnij miejsce wkłucia przez kilkanaście minut; zazwyczaj można od razu wrócić do codziennych zajęć i prowadzić samochód, unikając jedynie dużego wysiłku tego dnia.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie na biopsję tarczycy.",
+                    "Poprzednie opisy i zdjęcia z USG tarczycy (niezbędne do wskazania guzka).",
+                    "Aktualne wyniki TSH / FT3 / FT4 oraz INR (jeśli lekarz zalecił).",
+                    "Spis przyjmowanych na stałe leków.",
+                ],
+                "milestones": {
+                    7: "Jeśli bierzesz leki rozrzedzające krew, potwierdź u lekarza zalecenia przed biopsją tarczycy i znajdź opisy USG.",
+                    1: "Przygotuj koszulę/bluzkę z odkrytą szyją (bez golfu) oraz dokumentację USG tarczycy.",
+                    0: "Dzień biopsji tarczycy! Zjedz lekki posiłek, zdejmij biżuterię z szyi i zabierz poprzednie opisy USG.",
+                },
+            },
+            "Biopsja piersi pod kontrolą mammografii (stereotaktyczna / VAB)": {
                 "earlier": [
                     "Jeśli przyjmujesz leki rozrzedzające krew (np. Acard/aspiryna, klopidogrel, warfaryna, Eliquis, Xarelto, Pradaxa, heparyna), skonsultuj z lekarzem ewentualną modyfikację lub zamianę na 5–7 dni przed zabiegiem – nigdy nie odstawiaj leków na własną rękę.",
                     "Wykonaj badania krzepnięcia / morfologii (np. INR, APTT, płytki), jeśli pracownia ich wymaga.",
@@ -468,7 +495,7 @@ EXAMS = {
                     0: "Dzień biopsji pod kontrolą MMG! Zjedz lekki posiłek, nie używaj dezodorantu ani balsamu i zabierz biustonosz sportowy.",
                 },
             },
-            "Pod kontrolą mammografii z kontrastem (CEM)": {
+            "Biopsja piersi pod kontrolą mammografii z kontrastem (CEM)": {
                 "earlier": [
                     "Wykonaj aktualne badanie kreatyniny / eGFR (ze względu na kontrast jodowy) oraz badania krzepnięcia i morfologii, jeśli zaleciła je pracownia.",
                     "Skonsultuj z lekarzem leki przeciwkrzepliwe/przeciwpłytkowe (zwykle 5–7 dni przed) oraz leki przeciwcukrzycowe z metforminą.",
@@ -608,6 +635,386 @@ EXAMS = {
                     7: "Zaplanuj odbiór po badaniu – po znieczuleniu nie możesz prowadzić auta.",
                     1: "Lekka kolacja i weryfikacja godziny zakończenia picia płynów.",
                     0: "Dzień gastroskopii w znieczuleniu! Bądź na czczo, bez palenia i gumy.",
+                },
+            },
+        },
+    },
+    "BADANIA_KRWI": {
+        "name": "Badania z krwi",
+        "short": "Badania z krwi",
+        "icon": "🩸",
+        "accent": "#E11D48",
+        "variants": {
+            "Podstawowe (morfologia, glukoza, lipidogram, wątroba, nerki)": {
+                "earlier": [
+                    "Jeśli przyjmujesz witaminy, suplementy lub leki mogące wpływać na wyniki, ustal z lekarzem, czy w dniu badania zażyć je przed czy po pobraniu.",
+                    "W razie oznaczenia lipidogramu (cholesterol, trójglicerydy) zachowaj normalną dietę przez kilka dni przed badaniem, bez nagłych głodówek i bez obfitych uczt.",
+                ],
+                "day_before": [
+                    "Unikaj alkoholu oraz ciężkiego wysiłku fizycznego przez 24 godziny przed pobraniem (wysiłek podnosi m.in. AST, ALT, CK i leukocyty).",
+                    "Zjedz lekką, nietłustą kolację najpóźniej 10–12 godzin przed porannym pobraniem (szczególnie ważne dla lipidogramu i glukozy).",
+                ],
+                "exam_day": [
+                    "Zgłoś się rano (najlepiej między 7:00 a 10:00), będąc 8–12 godzin na czczo – bez jedzenia, kawy, herbaty, gumy do żucia i palenia papierosów.",
+                    "Rano przed pobraniem wypij 1 szklankę czystej, niegazowanej wody – ułatwia to pobranie krwi i nie zaburza wyników.",
+                    "Przed wejściem do gabinetu odpocznij spokojnie w pozycji siedzącej przez 10–15 minut.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie (jeśli badanie jest na zlecenie lekarza).",
+                    "Małą przekąskę i wodę do zjedzenia od razu po pobraniu.",
+                ],
+                "milestones": {
+                    2: "Sprawdź listę badań na skierowaniu i zaplanuj pobranie w godzinach porannych (7:00–10:00).",
+                    1: "Bez alkoholu i ciężkiego treningu! Zjedz lekką kolację ok. 12 godzin przed pobraniem.",
+                    0: "Dzień badania krwi! Na czczo (wypij szklankę czystej wody), bez kawy i papierosów przed pobraniem.",
+                },
+            },
+            "Tarczyca (TSH, FT3, FT4, anty-TPO, anty-TG)": {
+                "earlier": [
+                    "Odstaw suplementy zawierające wysokie dawki biotyny (witamina B7 – często w preparatach na włosy, skórę i paznokcie) na 48–72 godziny przed pobraniem – biotyna potrafi silnie zafałszować wyniki badań tarczycy!",
+                    "Ustal z endokrynologiem kwestię porannej tabletki lewotyroksyny (np. Euthyrox, Letrox) – standardowo krew pobiera się PRZED przyjęciem porannej dawki leku (tabletkę bierze się zaraz po wyjściu z gabinetu).",
+                ],
+                "day_before": [
+                    "Unikaj alkoholu, intensywnego wysiłku fizycznego oraz nieprzespanej nocy – stres i brak snu wpływają na poziom TSH.",
+                    "Zjedz lekką kolację wieczorem.",
+                ],
+                "exam_day": [
+                    "Zgłoś się wcześnie rano (TSH podlega rytmowi dobowemu – najlepiej badać zawsze o podobnej porze między 7:00 a 9:30).",
+                    "Bądź na czczo (wypij szklankę czystej wody niegazowanej) i zabierz ze sobą poranną dawkę leku na tarczycę, aby przyjąć ją po pobraniu (jeśli lekarz nie zalecił inaczej).",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Poranną tabletkę lewotyroksyny (jeśli zażywasz) i wodę do popicia po pobraniu.",
+                    "Poprzednie wyniki tarczycy do porównania.",
+                ],
+                "milestones": {
+                    3: "Jeśli bierzesz suplementy z biotyną (włosy/paznokcie), przerwij je na 48–72 h przed badaniem tarczycy.",
+                    1: "Wyśpij się dobrze i przygotuj poranną tabletkę na tarczycę do wzięcia po pobraniu (wg zaleceń lekarza).",
+                    0: "Dzień badań tarczycy! Rano na czczo, wypij wodę; tabletkę z lewotyroksyną weź po pobraniu (o ile lekarz nie zalecił inaczej).",
+                },
+            },
+            "Krzywa cukrowa / insulinowa (OGTT)": {
+                "earlier": [
+                    "Przez 3 dni przed testem stosuj zwykłą, normalną dietę (nie ograniczaj sztucznie węglowodanów i nie stosuj głodówek – to zafałszuje krzywą!).",
+                    "Sprawdź w punkcie pobrań, czy glukozę 75 g trzeba kupić wcześniej w aptece, czy zapewnia ją laboratorium.",
+                    "Skonsultuj z lekarzem, czy w dniu testu przyjąć leki wpływające na glikemię (np. metforminę).",
+                ],
+                "day_before": [
+                    "Unikaj alkoholu i intensywnego wysiłku fizycznego przez 24 godziny przed testem.",
+                    "Zjedz kolację tak, aby rano być dokładnie 8–12 godzin na czczo (nie dłużej niż 14 godzin).",
+                ],
+                "exam_day": [
+                    "Przyjdź wcześnie rano na czczo (możesz wypić kilka łyków czystej wody). Zarezerwuj sobie 2–3 godziny pobytu na miejscu.",
+                    "Po pierwszym pobraniu i wypiciu roztworu glukozy (w ciągu 5 minut) musisz SIEDZIEĆ spokojnie w poczekalni przez cały czas trwania testu – nie wolno chodzić na zakupy/spacery, jeść, palić papierosów ani pić kawy.",
+                    "Nie dodawaj cytryny do glukozy bez zgody punktu pobrań (część laboratoriów nie dopuszcza dodatków).",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie (konieczne przy OGTT).",
+                    "75 g glukozy z apteki (jeśli punkt jej nie zapewnia) oraz wodę niegazowaną.",
+                    "Książkę/słuchawki na 2 godziny siedzenia i kanapkę do zjedzenia po ostatnim pobraniu.",
+                ],
+                "milestones": {
+                    3: "Utrzymuj normalną dietę (bez głodówek i cięcia węglowodanów) oraz sprawdź, czy musisz kupić 75 g glukozy w aptece.",
+                    1: "Bez alkoholu i wysiłku! Ostatni posiłek zjedz 8–12 godzin przed porannym pobraniem.",
+                    0: "Dzień krzywej OGTT! Na czczo, zarezerwuj 2–3 godziny spokojnego siedzenia w punkcie pobrań i zabierz przekąskę na później.",
+                },
+            },
+            "Hormony płciowe, prolaktyna i kortyzol": {
+                "earlier": [
+                    "U kobiet miesiączkujących sprawdź dokładnie z lekarzem wymagany dzień cyklu (np. FSH, LH, estradiol zwykle w 2.–5. dniu cyklu; progesteron ok. 7 dni przed spodziewaną miesiączką).",
+                    "Jeśli przyjmujesz leki hormonalne lub suplementy z wysoką biotyną, skonsultuj z lekarzem termin pobrania (biotynę zwykle odstawia się 48–72 h przed).",
+                ],
+                "day_before": [
+                    "Przy prolaktynie przez 24 godziny przed badaniem unikaj stresu, intensywnego wysiłku fizycznego, współżycia płciowego oraz drażnienia brodawek sutkowych.",
+                    "Wyśpij się dobrze i unikaj alkoholu – nieprzespana noc zaburza poziom kortyzolu i prolaktyny.",
+                ],
+                "exam_day": [
+                    "Zgłoś się rano na czczo (kortyzol zwykle ok. 7:00–8:30; prolaktyna ok. 2–3 godziny po przebudzeniu – sprawdź zalecenie lekarza).",
+                    "Przed pobraniem usiądź spokojnie i odpocznij min. 15–20 minut, żeby zminimalizować wyrzut hormonów stresu.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Zapisaną datę pierwszego dnia ostatniej miesiączki (jeśli dotyczy) i listę leków.",
+                ],
+                "milestones": {
+                    3: "Zweryfikuj wymagany dzień cyklu (jeśli dotyczy) i odstaw wysokie dawki biotyny.",
+                    1: "Dobry sen, zero alkoholu i ciężkiego wysiłku; przy prolaktynie bez współżycia 24 h przed.",
+                    0: "Dzień badań hormonalnych! Rano na czczo, odpocznij 15–20 minut przed samym pobraniem.",
+                },
+            },
+            "Krzepnięcie (INR, PT, APTT) i gospodarka żelazem": {
+                "earlier": [
+                    "Przy badaniu samego poziomu żelaza (oraz TIBC) skonsultuj z lekarzem odstawienie suplementów żelaza i multiwitamin na 2–3 dni przed pobraniem – inaczej wynik będzie sztucznie zawyżony.",
+                    "Przy oznaczaniu INR (leczenie warfaryną / acenokumarolem) przyjmuj leki o stałej porze i nie zmieniaj gwałtownie diety bogatej w witaminę K (np. szpinak, jarmuż, brokuły).",
+                ],
+                "day_before": [
+                    "Unikaj alkoholu i ciężkich posiłków wieczorem.",
+                    "Przy badaniu żelaza i ferrytyny unikaj intensywnego wysiłku fizycznego oraz infekcji (stan zapalny fałszywie zawyża ferrytynę).",
+                ],
+                "exam_day": [
+                    "Przyjdź rano (7:00–10:00) na czczo – poziom żelaza ma wyraźny rytm dobowy i waha się po posiłkach.",
+                    "Wypij szklankę czystej wody niegazowanej i odpocznij 10–15 minut przed pobraniem.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Dzienniczek dawkowania leków przeciwkrzepliwych (przy kontroli INR).",
+                ],
+                "milestones": {
+                    3: "Przy badaniu żelaza zapytaj lekarza o krótką przerwę w suplementach żelaza przed pobraniem.",
+                    1: "Bez alkoholu i wysiłku; zjedz lekką kolację ok. 10–12 godzin przed pobraniem.",
+                    0: "Dzień pobrania krwi! Rano na czczo, wypij szklankę wody niegazowanej.",
+                },
+            },
+            "PSA (antygen gruczołu krokowego)": {
+                "earlier": [
+                    "Badanie PSA najlepiej wykonać PRZED badaniem urologicznym per rectum (DRE) lub USG przezodbytniczym – po takim badaniu lub cewnikowaniu należy odczekać termin wskazany przez urologa (zwykle kilka dni do 2 tygodni, a po biopsji prostaty ok. 4–6 tygodni).",
+                    "W trakcie ostrej infekcji dróg moczowych lub zapalenia prostaty wynik PSA bywa przejściowo podwyższony – omów termin z lekarzem.",
+                ],
+                "day_before": [
+                    "Przez pełne 48 godzin przed pobraniem zachowaj wstrzemięźliwość seksualną (bez ejakulacji).",
+                    "Przez 48 godzin unikaj jazdy na rowerze, motocyklu, jazdy konnej oraz intensywnego wysiłku fizycznego uciskającego krocze.",
+                ],
+                "exam_day": [
+                    "Nie musisz być rygorystycznie na czczo (chyba że jednocześnie robisz inne badania krwi), ale lepiej przyjść rano po lekkiej kolacji i wypić szklankę wody.",
+                    "Kolejne kontrolne oznaczenia PSA wykonuj w miarę możliwości w tym samym laboratorium.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Poprzednie wyniki PSA do oceny dynamiki w czasie.",
+                ],
+                "milestones": {
+                    2: "Na 48 godzin przed PSA: bez ejakulacji, bez jazdy na rowerze i bez ciężkiego wysiłku.",
+                    1: "Pamiętaj o dalszym unikaniu jazdy na rowerze i wysiłku uciskającego krocze.",
+                    0: "Dzień badania PSA! Zabierz dokumenty i wcześniejsze wyniki do porównania.",
+                },
+            },
+        },
+    },
+    "MARKERY": {
+        "name": "Markery nowotworowe",
+        "short": "Markery nowotworowe",
+        "icon": "🧪",
+        "accent": "#6366F1",
+        "variants": {
+            "Ogólne (CEA, CA 125, CA 15-3, CA 19-9, AFP, HE4, SCC, NSE)": {
+                "earlier": [
+                    "Odstaw suplementy diety z wysokimi dawkami biotyny (witamina B7) na 48–72 godziny przed pobraniem – może ona zafałszować wyniki oznaczeń immunochemicznych.",
+                    "Przy badaniu CA 125 (i HE4 / ROMA) u kobiet miesiączkujących unikaj pobrania w trakcie miesiączki – krwawienie miesięczne może fizjologicznie podnosić poziom CA 125.",
+                    "Jeśli monitorujesz leczenie, kolejne oznaczenia tego samego markera wykonuj najlepiej w tym samym laboratorium (ta sama metoda analityczna zapewnia porównywalność wyników).",
+                ],
+                "day_before": [
+                    "Przez 24–48 godzin przed pobraniem unikaj alkoholu oraz intensywnego wysiłku fizycznego.",
+                    "Zjedz lekką, nietłustą kolację wieczorem (lipemiczna surowica po tłustym posiłku może zakłócać pomiar).",
+                ],
+                "exam_day": [
+                    "Zgłoś się rano na czczo (8–12 godzin bez jedzenia), wypijając szklankę czystej wody niegazowanej.",
+                    "Przed badaniem nie pal papierosów (palenie tytoniu wpływa m.in. na wyższe wartości CEA – poinformuj o tym lekarza).",
+                    "Pamiętaj: pojedynczy podwyższony wynik markera nie oznacza automatycznie nowotworu (wpływają na niego też stany zapalne) – wynik zawsze interpretuje lekarz.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Poprzednie wyniki markerów (z nazwą laboratorium/metody) do porównania.",
+                ],
+                "milestones": {
+                    3: "Odstaw suplementy z wysoką biotyną na 48–72 h przed badaniem markerów.",
+                    1: "Bez alkoholu i ciężkiego wysiłku fizycznego; zjedz lekką, nietłustą kolację.",
+                    0: "Dzień badania markerów! Rano na czczo, wypij szklankę czystej wody, nie pal przed pobraniem.",
+                },
+            },
+            "PSA (marker prostaty – całkowity / wolny)": {
+                "earlier": [
+                    "Badanie wykonaj przed badaniem per rectum (DRE) lub po przerwie zaleconej przez urologa (po DRE/TRUS zwykle kilka dni–2 tygodnie, po biopsji prostaty ok. 4–6 tygodni).",
+                    "Kolejne oznaczenia kontrolne najlepiej wykonywać w tym samym laboratorium.",
+                ],
+                "day_before": [
+                    "Przez 48 godzin przed pobraniem unikaj współżycia / ejakulacji.",
+                    "Przez 48 godzin nie jeździj na rowerze, motocyklu ani konno i unikaj ciężkich treningów.",
+                ],
+                "exam_day": [
+                    "Zgłoś się rano (najlepiej na czczo, jeśli robisz też inne parametry, albo po lekkim posiłku) i wypij szklankę wody.",
+                    "Zgłoś lekarzowi ewentualne objawy infekcji dróg moczowych.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Wcześniejsze wyniki PSA.",
+                ],
+                "milestones": {
+                    2: "Start 48-godzinnej przerwy od ejakulacji, jazdy na rowerze i intensywnego treningu.",
+                    1: "Kontynuuj unikanie jazdy na rowerze i wysiłku przed jutrzejszym PSA.",
+                    0: "Dzień badania PSA! Zabierz dowód, skierowanie i poprzednie wyniki.",
+                },
+            },
+            "Markery tarczycy (kalcytonina, tyreoglobulina)": {
+                "earlier": [
+                    "Odstaw suplementy z wysokimi dawkami biotyny (witamina B7) na 48–72 godziny przed pobraniem.",
+                    "Przy kontroli tyreoglobuliny (Tg) zazwyczaj oznacza się równocześnie przeciwciała anty-TG; potwierdź z endokrynologiem schemat przyjęcia porannej lewotyroksyny.",
+                ],
+                "day_before": [
+                    "Unikaj alkoholu i intensywnego wysiłku fizycznego przez 24 godziny przed pobraniem.",
+                    "Zjedz lekką kolację ok. 10–12 godzin przed porannym pobraniem.",
+                ],
+                "exam_day": [
+                    "Przyjdź wcześnie rano na czczo (szczególnie ważne dla kalcytoniny), wypij szklankę czystej wody.",
+                    "Nie pal papierosów przed badaniem i odpocznij 10–15 minut przed pobraniem.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Poprzednie wyniki kalcytoniny / tyreoglobuliny oraz listę leków.",
+                ],
+                "milestones": {
+                    3: "Przerwij suplementy z biotyną (48–72 h przed) i potwierdź u lekarza kwestię porannej lewotyroksyny.",
+                    1: "Bez alkoholu i wysiłku; lekka kolacja ok. 10–12 h przed pobraniem.",
+                    0: "Dzień oznaczenia markerów tarczycy! Rano na czczo, czysta woda, bez palenia.",
+                },
+            },
+        },
+    },
+    "GENETYCZNE": {
+        "name": "Badania genetyczne",
+        "short": "Badania genetyczne",
+        "icon": "🧬",
+        "accent": "#0EA5E9",
+        "variants": {
+            "Z krwi żylnej (BRCA1/2, panele onkologiczne, kariotyp, NGS)": {
+                "earlier": [
+                    "Bardzo ważne: jeśli w ciągu ostatnich 2–3 miesięcy miałeś(aś) przetoczenie krwi (transfuzję) lub kiedykolwiek przeszczep szpiku/komórek krwiotwórczych – KONIECZNIE zgłoś to przed pobraniem (DNA dawcy może zafałszować wynik i lekarz może zalecić odczekanie lub pobranie innego materiału).",
+                    "Zbierz informacje o zachorowaniach w rodzinie (rodzice, rodzeństwo, dziadkowie, ciotki/wujkowie – jaki nowotwór/choroba i w jakim wieku wystąpiła) oraz wcześniejsze wyniki histopatologii.",
+                ],
+                "day_before": [
+                    "Nie musisz być na czczo i nie trzeba stosować specjalnej diety – DNA nie zależy od posiłków.",
+                    "Unikaj alkoholu i dobrze się nawadniaj (łatwiejsze pobranie krwi).",
+                ],
+                "exam_day": [
+                    "Zjedz lekkie śniadanie i wypij 1–2 szklanki wody przed wyjściem z domu (chyba że jednocześnie robisz inne badania krwi wymagające bycia na czczo).",
+                    "Przyjmij wszystkie stałe leki normalnie.",
+                    "Na miejscu wypełnisz i podpiszesz formularz świadomej zgody na badanie genetyczne.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie (lub zlecenie badania).",
+                    "Dokumentację medyczną (wypisy, wynik histopatologiczny) oraz notatki o chorobach w rodzinie.",
+                    "Okulary do czytania (do podpisania zgody i ankiety rodzinnej).",
+                ],
+                "milestones": {
+                    7: "Spisz historię chorób/nowotworów w rodzinie (kto, na co i w jakim wieku chorował) i sprawdź, czy nie było niedawnej transfuzji krwi.",
+                    1: "Przygotuj dokumentację medyczną i dowód; pamiętaj, że nie musisz być na czczo.",
+                    0: "Dzień badania genetycznego! Zjedz lekki posiłek, dobrze się nawodnij i zabierz dokumentację.",
+                },
+            },
+            "Z wymazu z policzka / próbki śliny": {
+                "earlier": [
+                    "Sprawdź instrukcję zestawu lub pracowni – jeśli miałeś(aś) przeszczep szpiku, poinformuj o tym genetyka przed wyborem rodzaju próbki.",
+                    "Zbierz dokumentację medyczną i informacje o zachorowaniach w rodzinie.",
+                ],
+                "day_before": [
+                    "Nie wymaga specjalnej diety ani modyfikacji stałych leków.",
+                ],
+                "exam_day": [
+                    "Na minimum 30–60 minut przed pobraniem wymazu lub śliny: nic nie jedz, nie pij (w tym kawy i herbaty), nie żuj gumy, nie myj zębów, nie używaj płynu do płukania ust i nie pal papierosów.",
+                    "Nie nakładaj szminki ani błyszczyka na usta przed pobraniem.",
+                    "Jeśli punkt zaleca, przepłucz usta czystą wodą na ok. 20–30 minut przed pobraniem.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie / formularz zamówienia.",
+                    "Dokumentację medyczną oraz notatki o chorobach w rodzinie.",
+                ],
+                "milestones": {
+                    3: "Przygotuj dokumentację medyczną i spis chorób występujących w rodzinie.",
+                    1: "Sprawdź godzinę pobrania i zaplanuj przerwę od jedzenia/picia na 1 godzinę przed wymazem.",
+                    0: "Dzień badania genetycznego (wymaz)! Przez min. 30–60 min przed pobraniem bez jedzenia, picia, gumy, mycia zębów i palenia.",
+                },
+            },
+        },
+    },
+    "EEG": {
+        "name": "EEG (Elektroencefalografia)",
+        "short": "EEG",
+        "icon": "🧠",
+        "accent": "#3B82F6",
+        "variants": {
+            "Standardowe (w czuwaniu)": {
+                "earlier": [
+                    "Przyjmuj swoje stałe leki (w tym leki przeciwpadaczkowe) dokładnie tak jak dotychczas, chyba że lekarz neurolog wyraźnie zalecił inaczej.",
+                    "Przygotuj pełną listę przyjmowanych leków oraz wcześniejsze opisy EEG lub TK/MR głowy.",
+                ],
+                "day_before": [
+                    "Umyj głowę zwykłym szamponem (wieczorem lub rano w dniu badania) i dokładnie wysusz włosy.",
+                    "NIE nakładaj na włosy żadnych odżywek, masek, lakierów, pianek, żeli, olejków ani wosku – utrudniają one przewodnictwo elektrod.",
+                    "Wyśpij się normalnie; przez 12–24 godziny przed badaniem unikaj alkoholu, napojów energetycznych i dużych ilości kofeiny.",
+                ],
+                "exam_day": [
+                    "Zjedz normalny, lekki posiłek przed badaniem – NIE przychodź na czczo (niski poziom cukru we krwi zniekształca zapis EEG!).",
+                    "Nie pij kawy, mocnej herbaty, coli ani energetyków przed badaniem.",
+                    "Zdejmij kolczyki, spinki i opaski. Po badaniu na włosach zostaną ślady żelu/pasty przewodzącej (zmywają się łatwo zwykłą wodą) – warto zabrać grzebień, gumkę lub czapkę.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Listę wszystkich przyjmowanych leków oraz poprzednie wyniki EEG / MR głowy.",
+                    "Grzebień, gumkę do włosów lub czapkę na powrót (ślady żelu we włosach).",
+                ],
+                "milestones": {
+                    2: "Sprawdź listę leków i przygotuj wcześniejsze opisy EEG / MR głowy.",
+                    1: "Umyj głowę samym szamponem bez odżywki i lakieru; bez alkoholu i energetyków; wyśpij się dobrze.",
+                    0: "Dzień badania EEG! Zjedz lekki posiłek (nie na czczo!), zero kawy/energetyków, czyste włosy bez kosmetyków.",
+                },
+            },
+            "Po deprywacji snu (po nieprzespanej nocy)": {
+                "earlier": [
+                    "Zorganizuj transport powrotny lub osobę towarzyszącą – po nieprzespanej nocy NIE wolno prowadzić samochodu!",
+                    "Upewnij się w pracowni co do dokładnej liczby godzin czuwania (u dorosłych zwykle brak snu przez całą noc przed badaniem; u dzieci schemat ustala neurolog).",
+                    "Stałe leki przyjmuj zgodnie z zaleceniem lekarza prowadzącego.",
+                ],
+                "day_before": [
+                    "Umyj dokładnie głowę samym szamponem i nie używaj żadnych odżywek, olejków, pianek ani lakierów do włosów.",
+                    "W nocy czuwaj zgodnie z instrukcją pracowni – NIE pij w nocy kawy, mocnej herbaty, coli ani napojów energetycznych (zafałszują zapis i utrudnią zaśnięcie podczas badania!).",
+                ],
+                "exam_day": [
+                    "Zjedz lekki posiłek przed badaniem (nie przychodź na czczo!), bez kofeiny i bez drzemek w drodze do pracowni.",
+                    "Załóż wygodne ubranie, żeby łatwiej było zasnąć podczas rejestracji EEG.",
+                    "Po badaniu wróć bezpiecznie z osobą towarzyszącą i odeśpij w domu.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie.",
+                    "Spis leków i poprzednie opisy badań neurologicznych.",
+                    "Grzebień lub czapkę (po badaniu na włosach zostanie zmywalny żel).",
+                ],
+                "milestones": {
+                    3: "Zaplanuj wolny dzień i transport powrotny – po deprywacji snu nie możesz prowadzić auta.",
+                    1: "Umyj głowę bez odżywki/lakieru; przed Tobą noc czuwania BEZ kawy, energetyków i alkoholu.",
+                    0: "Dzień EEG po deprywacji snu! Zjedz lekki posiłek, nie pij kawy, nie zasypiaj po drodze i nie prowadź auta.",
+                },
+            },
+        },
+    },
+    "EMG": {
+        "name": "EMG (Elektromiografia / ENG)",
+        "short": "EMG",
+        "icon": "⚡",
+        "accent": "#F59E0B",
+        "variants": {
+            "Przewodnictwo nerwowe (ENG) i/lub EMG igłowe": {
+                "earlier": [
+                    "Jeśli masz wszczepiony rozrusznik serca, kardiowerter-defibrylator (ICD) lub neurostymulator – zgłoś to pracowni z wyprzedzeniem.",
+                    "Jeśli przyjmujesz leki przeciwkrzepliwe (np. warfaryna, acenokumarol, Eliquis, Xarelto, Pradaxa, heparyna), poinformuj o tym lekarza przed badaniem (ważne zwłaszcza przy EMG igłowym – nigdy nie odstawiaj leków na własną rękę!).",
+                    "W przypadku badania w kierunku miastenii (próba miasteniczna / SFEMG) skonsultuj z neurologiem, czy w dniu badania należy czasowo wstrzymać poranną dawkę leku (np. Mestinonu).",
+                ],
+                "day_before": [
+                    "Nie musisz być na czczo – zaplanuj normalne posiłki i przyjmij stałe leki (chyba że neurolog zalecił inaczej przy próbie miastenicznej).",
+                    "Przygotuj luźne, wygodne ubranie umożliwiające łatwe odsłonięcie badanych kończyn (np. luźne spodnie do podciągnięcia powyżej kolan, bluzka z krótkim rękawem).",
+                ],
+                "exam_day": [
+                    "Umyj dokładnie skórę rąk i nóg, ale w dniu badania NIE smaruj jej żadnym kremem, balsamem, oliwką ani maścią – tłusta warstwa zakłóca przyleganie i przewodnictwo elektrod.",
+                    "Zadbaj o ciepłe dłonie i stopy (w chłodne dni załóż ciepłe rękawiczki i skarpety; przyjdź 15 minut wcześniej, żeby ogrzać ręce/nogi w poczekalni) – wychłodzenie skóry sztucznie spowalnia przewodnictwo nerwowe!",
+                    "Zjedz normalny posiłek przed badaniem i zdejmij biżuterię/zegarek z badanej kończyny.",
+                ],
+                "bring": [
+                    "Dowód osobisty i skierowanie (z dokładnym wskazaniem badanych nerwów/mięśni).",
+                    "Pełną listę przyjmowanych leków (szczególnie przeciwkrzepliwych i neurologicznych).",
+                    "Wcześniejsze wyniki EMG, MR kręgosłupa lub konsultacji neurologicznych.",
+                ],
+                "milestones": {
+                    7: "Sprawdź skierowanie; jeśli masz rozrusznik/ICD, bierzesz leki p/krzepliwe lub masz próbę miasteniczną – potwierdź zalecenia z lekarzem.",
+                    1: "Przygotuj luźne ubranie do odsłonięcia kończyn i pamiętaj: jutro zero kremów i balsamów na skórę!",
+                    0: "Dzień badania EMG! Skóra bez kremu/balsamu, ciepłe ręce i stopy, zjedz normalny posiłek i zabierz listę leków.",
                 },
             },
         },

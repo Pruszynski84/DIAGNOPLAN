@@ -1,13 +1,12 @@
 # DIAGNOPLAN by Pruszyński 2027
 
-Aplikacja pomagająca pacjentom przygotować się do badań diagnostycznych (TK, MR, PET-CT, Scyntygrafia, RTG, USG, Mammografia, Mammografia CESM, Biopsja, Kolonoskopia, Gastroskopia) wraz z odliczaniem i codziennymi przypomnieniami.
+Aplikacja pomagająca pacjentom przygotować się do badań diagnostycznych wraz z odliczaniem i codziennymi przypomnieniami.
 
-## Funkcje
-- Responsywna siatka kafelków z dużymi, wektorowymi logotypami SVG dla każdego badania (`ikony.py`): **2 kafelki w rzędzie na telefonie**, 3 na tablecie, 4 na PC.
-- Kompaktowa, 1-wierszowa nawigacja (*Badania / Terminy / Plan*) także na telefonie.
-- Wyśrodkowane logo z automatycznym dopasowaniem do motywu jasnego i ciemnego (`logo_light.png`, `logo_dark.png`).
-- Wybór motywu: **zgodny z motywem telefonu (domyślny)**, **Jasny** lub **Ciemny**.
-- Harmonogram codziennych przypomnień, checklista i eksport do kalendarza (`.ics`).
+## Zakres badań (16 kafelków)
+- **Obrazowe i medycyna nuklearna:** TK, MR, PET-CT, Scyntygrafia, RTG, USG, Mammografia, Mammografia CESM.
+- **Zabiegowe / endoskopowe:** Biopsja (tarczycy BAC pod kontrolą USG, piersi pod kontrolą MMG oraz MMG z kontrastem), Kolonoskopia, Gastroskopia.
+- **Laboratoryjne i genetyczne:** Badania z krwi (6 rozwijanych kategorii szczegółowego przygotowania), Markery nowotworowe (3 kategorie), Badania genetyczne (krew żylna / wymaz).
+- **Neurofizjologiczne:** EEG (w czuwaniu i po deprywacji snu), EMG (ENG / EMG igłowe).
 
 ## Uruchomienie lokalne
 
