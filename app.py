@@ -20,6 +20,12 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+THEME_OPTIONS = {
+    "auto": "📱 Telefon",
+    "light": "☀️ Jasny",
+    "dark": "🌙 Ciemny",
+}
+
 
 def init_state() -> None:
     if "saved_exams" not in st.session_state:
@@ -28,6 +34,8 @@ def init_state() -> None:
         st.session_state.page = "badania"
     if "selected_exam" not in st.session_state or st.session_state.selected_exam not in EXAMS:
         st.session_state.selected_exam = next(iter(EXAMS))
+    if "theme_mode" not in st.session_state or st.session_state.theme_mode not in THEME_OPTIONS:
+        st.session_state.theme_mode = "auto"
 
 
 def render_header(upcoming: list[dict]) -> None:
@@ -40,6 +48,21 @@ def render_header(upcoming: list[dict]) -> None:
         """,
         unsafe_allow_html=True,
     )
+
+    # Kompaktowy wybór motywu (domyślnie zgodny z motywem telefonu)
+    theme_keys = list(THEME_OPTIONS.keys())
+    selected_theme = st.radio(
+        "Motyw",
+        options=theme_keys,
+        format_func=lambda k: THEME_OPTIONS[k],
+        index=theme_keys.index(st.session_state.theme_mode),
+        horizontal=True,
+        label_visibility="collapsed",
+        key="theme_selector",
+    )
+    if selected_theme != st.session_state.theme_mode:
+        st.session_state.theme_mode = selected_theme
+        st.rerun()
 
     if upcoming:
         nxt = upcoming[0]
@@ -66,8 +89,14 @@ def render_exams_grid() -> None:
     exam_keys = list(EXAMS.keys())
 
     for i in range(0, len(exam_keys), 2):
-        c1, c2 = st.columns(2)
-        for col, key in zip([c1, c2], exam_keys[i : i + 2]):
+        row_keys = exam_keys[i : i + 2]
+        if len(row_keys) == 2:
+            c1, c2 = st.columns(2)
+            cols = [c1, c2]
+        else:
+            cols = [st.container()]
+
+        for col, key in zip(cols, row_keys):
             item = EXAMS[key]
             with col:
                 if st.button(f"{item['icon']} {item['short']}", key=f"tile_{key}", use_container_width=True):
@@ -101,10 +130,11 @@ def render_exam_details() -> None:
     st.markdown(f"### {ex['icon']} {ex['name']}")
     variant_names = list(ex["variants"].keys())
     if len(variant_names) > 1:
+        use_horizontal = all(len(v) <= 22 for v in variant_names)
         selected_variant = st.radio(
-            "Wybierz wariant badania:",
+            "Wybierz rodzaj / wariant badania:",
             variant_names,
-            horizontal=True,
+            horizontal=use_horizontal,
             key=f"var_{ex_key}",
         )
     else:
@@ -192,22 +222,22 @@ def render_my_exams() -> None:
 
         done_cnt = sum(1 for c in entry["checklist"] if c["done"])
         total_cnt = len(entry["checklist"])
-        clinic_html = f"<div style='color:#D1D5DB; font-size:12.5px; margin-top:4px;'>🏥 {entry['clinic']}</div>" if entry.get("clinic") else ""
-        notes_html = f"<div style='color:#9CA3AF; font-size:12px; margin-top:4px;'>📝 {entry['notes']}</div>" if entry.get("notes") else ""
+        clinic_html = f"<div class='card-clinic'>🏥 {entry['clinic']}</div>" if entry.get("clinic") else ""
+        notes_html = f"<div class='card-notes'>📝 {entry['notes']}</div>" if entry.get("notes") else ""
 
         st.markdown(
             f"""
             <div class="oled-card">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                     <strong>{entry['icon']} {entry['exam_short']} • {entry['variant']}</strong>
                     {badge_html}
                 </div>
-                <div style="color:#9CA3AF; font-size:13px; margin-top:6px;">
+                <div class="card-meta">
                     📅 {entry['date']} o godz. {entry['time']} &nbsp;|&nbsp; 🔔 {entry['reminder_time']}/dzień
                 </div>
                 {clinic_html}
                 {notes_html}
-                <div style="color:#60A5FA; font-size:12px; margin-top:8px;">
+                <div class="card-progress">
                     Postęp przygotowania: {done_cnt}/{total_cnt}
                 </div>
             </div>
@@ -271,7 +301,7 @@ def render_reminders_timeline(upcoming: list[dict]) -> None:
         st.markdown(
             f"""
             <div class="{row_cls}">
-                <div class="timeline-day">{day_label}<br><span style="color:#9CA3AF;font-weight:400;">-{d_left} dni</span></div>
+                <div class="timeline-day">{day_label}<br><span>-{d_left} dni</span></div>
                 <div class="timeline-text">{msg}</div>
             </div>
             """,
@@ -285,7 +315,7 @@ def render_reminders_timeline(upcoming: list[dict]) -> None:
 
 
 def render_tab_bar() -> None:
-    st.markdown("<hr style='border-color:#1F2430; margin: 14px 0 10px 0;'>", unsafe_allow_html=True)
+    st.markdown('<hr class="tab-divider">', unsafe_allow_html=True)
     t1, t2, t3 = st.columns(3)
     with t1:
         if st.button(
@@ -318,7 +348,7 @@ def render_tab_bar() -> None:
 
 def main() -> None:
     init_state()
-    st.markdown(get_css(), unsafe_allow_html=True)
+    st.markdown(get_css(st.session_state.theme_mode), unsafe_allow_html=True)
     upcoming = get_upcoming_exams(st.session_state.saved_exams)
 
     render_header(upcoming)

@@ -1,6 +1,11 @@
 # DIAGNOPLAN by Łukasz Pruszynski
 
-Aplikacja pomagająca pacjentom przygotować się do badań diagnostycznych (TK, MR, PET-CT, Scyntygrafia, Kolonoskopia, Gastroskopia, Mammografia, Mammografia CESM, Biopsja pod kontrolą mammografii oraz Biopsja pod kontrolą mammografii z kontrastem) wraz z odliczaniem i codziennymi przypomnieniami.
+Aplikacja pomagająca pacjentom przygotować się do badań diagnostycznych (TK, MR, PET-CT, Scyntygrafia, RTG, USG, Mammografia, Mammografia CESM, Biopsja, Kolonoskopia, Gastroskopia) wraz z odliczaniem i codziennymi przypomnieniami.
+
+## Funkcje
+- Wybór motywu: **zgodny z motywem telefonu (domyślny)**, **Jasny** lub **Ciemny**.
+- Podział badań na warianty (w tym połączona zakładka **Biopsja** z podziałem w środku na biopsję pod kontrolą mammografii oraz z kontrastem).
+- Harmonogram codziennych przypomnień, checklista i eksport do kalendarza (`.ics`).
 
 ## Uruchomienie lokalne
 
@@ -16,11 +21,3 @@ source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
-
-## Struktura projektu
-
-- `.streamlit/config.toml` – ciemny motyw silnika Streamlit.
-- `baza_badan.py` – edycja zaleceń i dodawanie nowych badań/wariantów.
-- `style.py` – modyfikacja wyglądu OLED i responsywnego układu.
-- `logika.py` – zapis danych do JSON, komunikaty i eksport kalendarza `.ics`.
-- `app.py` – układ ekranów i nawigacja.
