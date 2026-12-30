@@ -1,5 +1,6 @@
 import base64
 import html
+import importlib
 import re
 import uuid
 from datetime import date, datetime, time, timedelta
@@ -10,19 +11,47 @@ from baza_badan import EXAMS
 from baza_porownan import COMPARISON_CATEGORIES, RADIOLOGY_COMPARISONS
 from baza_wiedzy import COMMON_RADIOLOGY_GLOSSARY, INTERPRETATION_NOTICE, KNOWLEDGE_BASE
 from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
+import logika as _logika_mod
+if not hasattr(_logika_mod, "analyze_exam_conflicts"):
+    _logika_mod = importlib.reload(_logika_mod)
+
 from logika import (
-    analyze_exam_conflicts,
     build_ics_calendar,
     days_until,
     get_daily_message,
     get_upcoming_exams,
     safe_ics_filename,
 )
+
+
+def _fallback_analyze_exam_conflicts(
+    new_entry: dict,
+    saved_exams: list[dict],
+    exclude_id: str | None = None,
+) -> dict:
+    """Bezpieczny fallback, gdyby na serwerze był wgrany starszy plik logika.py."""
+    return {
+        "has_warnings": False,
+        "has_high": False,
+        "has_contrast_issue": False,
+        "recommend_date_change": False,
+        "same_day_count": 0,
+        "day_summary": [],
+        "warnings": [],
+        "suggested_date": None,
+        "suggested_time": None,
+        "new_duration_label": "30 min",
+    }
+
+
+analyze_exam_conflicts = getattr(_logika_mod, "analyze_exam_conflicts", _fallback_analyze_exam_conflicts)
+
 from pamiec_urzadzenia import (
     init_device_storage_state,
     mark_device_storage_dirty,
     sync_device_storage,
 )
+import style as _style_mod
 from style import get_css
 
 _APP_ICON_PATH = Path(__file__).resolve().parent / "app_icon.png"
@@ -1147,11 +1176,15 @@ def _safe_get_css(
     plan_exams: list[dict] | None,
 ) -> str:
     try:
-        return get_css(theme_mode, active_exam, plan_exams)
+        return _style_mod.get_css(theme_mode, active_exam, plan_exams)
     except TypeError:
-        base_css = get_css(theme_mode, active_exam)
-        extra_css = _build_plan_fallback_css(plan_exams)
-        return base_css + extra_css
+        try:
+            reloaded = importlib.reload(_style_mod)
+            return reloaded.get_css(theme_mode, active_exam, plan_exams)
+        except TypeError:
+            base_css = _style_mod.get_css(theme_mode, active_exam)
+            extra_css = _build_plan_fallback_css(plan_exams)
+            return base_css + extra_css
 
 
 def main() -> None:
