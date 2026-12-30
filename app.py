@@ -112,6 +112,8 @@ def init_state() -> None:
         st.session_state.pending_conflict_report = None
     if "show_about_inline" not in st.session_state:
         st.session_state.show_about_inline = False
+    if "show_author_inline" not in st.session_state:
+        st.session_state.show_author_inline = False
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -1227,18 +1229,58 @@ def _render_about_modal_content() -> None:
     )
 
 
+def _render_author_modal_content() -> None:
+    render_html(
+        """
+        <div class="about-card">
+            <h4>👨‍⚕️ Łukasz Pruszyński</h4>
+            <p>
+                <strong>Łukasz Pruszyński</strong> – elektroradiolog z 20-letnim stażem, zastępca kierownika
+                Zakładu Diagnostyki Obrazowej i kierownik zespołu techników elektroradiologii w Radomskim Centrum Onkologii.
+                Współtworzył tamtejszy zakład i jako jeden z pierwszych w Polsce wdrażał rozwiązania sztucznej inteligencji
+                w codziennej diagnostyce obrazowej (rezonans magnetyczny, PET-CT, mammografia).
+            </p>
+        </div>
+        <div class="about-card">
+            <h4>🏆 Dorobek i rozwój</h4>
+            <p>
+                Zdobywca 1. miejsca w Polsce w plebiscycie Hipokrates 2025 (w 2026 roku zajął 2. miejsce),
+                wyróżniony przez Naczelną Izbę Lekarską (NIL IN) za wdrożenia AI w opiece nad pacjentem
+                oraz finalista czołowej trójki liderów zdrowia Medonet Awards 2026.
+                Jest w trakcie studiów prawniczych ze specjalizacją z prawa medycznego.
+            </p>
+        </div>
+        <div class="about-privacy" style="margin-bottom:4px;">
+            <strong class="about-sec-head">💡 Skąd wziął się DIAGNOPLAN?</strong>
+            DIAGNOPLAN stworzył na podstawie własnej praktyki w pracowni, żeby pacjenci nie musieli szukać
+            przygotowań do badań po przypadkowych stronach w internecie.
+        </div>
+        """
+    )
+
+
 _ABOUT_DIALOG_DECORATOR = getattr(st, "dialog", None) or getattr(st, "experimental_dialog", None)
 
 if _ABOUT_DIALOG_DECORATOR is not None:
 
-    @_ABOUT_DIALOG_DECORATOR("ℹ️ O aplikacji • O autorze")
+    @_ABOUT_DIALOG_DECORATOR("ℹ️ O aplikacji")
     def open_about_dialog() -> None:
         _render_about_modal_content()
+
+    @_ABOUT_DIALOG_DECORATOR("👤 O autorze")
+    def open_author_dialog() -> None:
+        _render_author_modal_content()
 
 else:
 
     def open_about_dialog() -> None:
+        st.session_state.show_author_inline = False
         st.session_state.show_about_inline = not st.session_state.show_about_inline
+        st.rerun()
+
+    def open_author_dialog() -> None:
+        st.session_state.show_about_inline = False
+        st.session_state.show_author_inline = not st.session_state.show_author_inline
         st.rerun()
 
 
@@ -1274,14 +1316,23 @@ def main() -> None:
 
     with st.container():
         render_html('<div class="about-footer-marker"></div>')
-        if st.button("ℹ️ O aplikacji • O autorze", key="about_app_btn"):
+        if st.button("ℹ️ O aplikacji", key="about_app_btn"):
             open_about_dialog()
+        if st.button("👤 O autorze", key="about_author_btn"):
+            open_author_dialog()
 
     if _ABOUT_DIALOG_DECORATOR is None and st.session_state.get("show_about_inline"):
         with st.container(border=True):
             _render_about_modal_content()
             if st.button("Zamknij", key="close_about_inline", use_container_width=True):
                 st.session_state.show_about_inline = False
+                st.rerun()
+
+    if _ABOUT_DIALOG_DECORATOR is None and st.session_state.get("show_author_inline"):
+        with st.container(border=True):
+            _render_author_modal_content()
+            if st.button("Zamknij", key="close_author_inline", use_container_width=True):
+                st.session_state.show_author_inline = False
                 st.rerun()
 
 

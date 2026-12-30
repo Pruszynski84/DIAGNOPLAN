@@ -1742,16 +1742,17 @@ def get_css(
         }}
     }}
 
-    /* Malutki, dyskretny przycisk "O aplikacji • O autorze" na samym dole */
+    /* Malutkie, dyskretne przyciski "O aplikacji" i "O autorze" obok siebie na samym dole */
     {ABOUT_FOOTER_SELECTOR} {{
         display: flex !important;
         flex-direction: row !important;
+        flex-wrap: wrap !important;
         justify-content: center !important;
         align-items: center !important;
         width: 100% !important;
         margin: 8px 0 0 0 !important;
         padding: 0 !important;
-        gap: 0 !important;
+        gap: 8px !important;
     }}
     {ABOUT_FOOTER_SELECTOR} > div:has(.about-footer-marker) {{
         display: none !important;
@@ -1762,7 +1763,8 @@ def get_css(
         margin: 0 !important;
     }}
     {ABOUT_FOOTER_SELECTOR} button,
-    .st-key-about_app_btn button {{
+    .st-key-about_app_btn button,
+    .st-key-about_author_btn button {{
         width: auto !important;
         min-height: 0 !important;
         padding: 4px 12px !important;
@@ -1773,7 +1775,8 @@ def get_css(
         line-height: 1.2 !important;
     }}
     {ABOUT_FOOTER_SELECTOR} button p,
-    .st-key-about_app_btn button p {{
+    .st-key-about_app_btn button p,
+    .st-key-about_author_btn button p {{
         font-size: 11.5px !important;
         font-weight: 600 !important;
         color: var(--text-muted) !important;
@@ -1781,13 +1784,15 @@ def get_css(
         white-space: nowrap !important;
     }}
     {ABOUT_FOOTER_SELECTOR} button:hover,
-    .st-key-about_app_btn button:hover {{
+    .st-key-about_app_btn button:hover,
+    .st-key-about_author_btn button:hover {{
         background: var(--card-bg) !important;
         border-color: var(--accent) !important;
         transform: none !important;
     }}
     {ABOUT_FOOTER_SELECTOR} button:hover p,
-    .st-key-about_app_btn button:hover p {{
+    .st-key-about_app_btn button:hover p,
+    .st-key-about_author_btn button:hover p {{
         color: var(--accent-text) !important;
     }}
 
