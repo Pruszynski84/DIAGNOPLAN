@@ -911,6 +911,89 @@ def render_reminders_timeline(upcoming: list[dict]) -> None:
         st.caption("Wyświetlono najbliższe 14 dni. Pełny zestaw powiadomień pobierzesz plikiem .ics w zakładce Terminy.")
 
 
+def _build_plan_fallback_css(plan_exams: list[dict] | None) -> str:
+    if not plan_exams:
+        return ""
+    sel = (
+        '[data-testid="stVerticalBlock"]:has(.plan-grid-marker)'
+        ':not(:has([data-testid="stVerticalBlock"] .plan-grid-marker))'
+    )
+    icon_rules = []
+    for idx, entry in enumerate(plan_exams):
+        child_idx = idx + 2
+        safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(entry.get("id", "")))
+        uri = get_exam_svg_data_uri(entry.get("exam_key", ""))
+        icon_rules.append(
+            f""".st-key-plan_tile_{idx}_{safe_id} button::before,
+{sel} > div:nth-child({child_idx}) button::before {{
+    background-image: url("{uri}");
+}}"""
+        )
+    joined_icons = "\n".join(icon_rules)
+    return f"""
+<style>
+    {sel} {{
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        align-items: stretch !important;
+        margin: 4px 0 14px 0 !important;
+    }}
+    {sel}:has(.plan-grid-1) {{ grid-template-columns: minmax(0, 260px) !important; }}
+    {sel}:has(.plan-grid-2) {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }}
+    {sel}:has(.plan-grid-3) {{ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }}
+    @media (max-width: 720px) {{
+        {sel}, {sel}:has(.plan-grid-2), {sel}:has(.plan-grid-3) {{
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+        }}
+        {sel}:has(.plan-grid-1) {{ grid-template-columns: 1fr !important; }}
+    }}
+    {sel} > div:has(.plan-grid-marker) {{ display: none !important; }}
+    {sel} > div {{ width: 100% !important; min-width: 0 !important; margin: 0 !important; display: flex !important; }}
+    {sel} [data-testid="stButton"] {{ width: 100% !important; display: flex !important; }}
+    {sel} button {{
+        width: 100% !important; height: 100% !important; min-height: 118px !important;
+        display: flex !important; flex-direction: column !important; align-items: center !important;
+        justify-content: flex-start !important; gap: 7px !important; padding: 12px 8px !important;
+        border-radius: 18px !important; border: 2px solid var(--btn-border) !important; text-align: center !important;
+    }}
+    {sel} button::before {{
+        content: "" !important; display: block !important; width: 46px !important; height: 46px !important;
+        border-radius: 12px !important; background-size: contain !important; background-repeat: no-repeat !important;
+        background-position: center !important; flex-shrink: 0 !important;
+    }}
+    {sel} button p {{ margin: 0 !important; line-height: 1.25 !important; text-align: center !important; }}
+    {sel} button p:first-of-type {{ font-size: 14px !important; font-weight: 700 !important; }}
+    {sel} button p:last-of-type:not(:first-of-type) {{ font-size: 12px !important; font-weight: 600 !important; margin-top: 4px !important; }}
+    {sel} button[kind="primary"], {sel} button[data-testid="stBaseButton-primary"] {{
+        background: var(--accent-grad) !important; border: 2px solid var(--accent) !important;
+    }}
+    {sel} button[kind="primary"] p, {sel} button[data-testid="stBaseButton-primary"] p {{ color: #FFFFFF !important; }}
+    {joined_icons}
+    .plan-selected-bar {{
+        display: flex; align-items: center; gap: 12px; background: var(--card-bg);
+        border: 1.5px solid var(--badge-border); border-radius: 16px; padding: 12px 15px; margin: 0 0 14px 0;
+    }}
+    .plan-selected-title {{ font-size: 14.5px; font-weight: 800; color: var(--text); }}
+    .plan-selected-meta {{ font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }}
+</style>
+"""
+
+
+def _safe_get_css(
+    theme_mode: str,
+    active_exam: str | None,
+    plan_exams: list[dict] | None,
+) -> str:
+    try:
+        return get_css(theme_mode, active_exam, plan_exams)
+    except TypeError:
+        base_css = get_css(theme_mode, active_exam)
+        extra_css = _build_plan_fallback_css(plan_exams)
+        return base_css + extra_css
+
+
 def main() -> None:
     init_state()
     sync_device_storage(set(THEME_OPTIONS.keys()))
@@ -918,7 +1001,7 @@ def main() -> None:
     upcoming = get_upcoming_exams(st.session_state.saved_exams)
     active_exam = st.session_state.selected_exam if st.session_state.page == "szczegoly" else None
     plan_exams = upcoming if st.session_state.page == "przypomnienia" else None
-    st.markdown(get_css(st.session_state.theme_mode, active_exam, plan_exams), unsafe_allow_html=True)
+    st.markdown(_safe_get_css(st.session_state.theme_mode, active_exam, plan_exams), unsafe_allow_html=True)
 
     render_header(upcoming)
 
