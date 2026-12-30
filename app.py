@@ -1,5 +1,6 @@
 import base64
 import html
+import re
 import uuid
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
@@ -73,6 +74,8 @@ def init_state() -> None:
         st.session_state.confirm_delete_id = None
     if "deleted_notice" not in st.session_state:
         st.session_state.deleted_notice = None
+    if "selected_plan_exam_id" not in st.session_state:
+        st.session_state.selected_plan_exam_id = None
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -819,12 +822,63 @@ def render_reminders_timeline(upcoming: list[dict]) -> None:
         )
         return
 
-    labels = [f"{e['exam_short']} ({e['date']})" for e in upcoming]
-    chosen_idx = st.selectbox("Wybierz badanie:", range(len(upcoming)), format_func=lambda i: labels[i])
-    entry = upcoming[chosen_idx]
-    target_date = datetime.strptime(entry["date"], "%Y-%m-%d").date()
+    upcoming_ids = [e["id"] for e in upcoming]
+    if st.session_state.get("selected_plan_exam_id") not in upcoming_ids:
+        st.session_state.selected_plan_exam_id = upcoming_ids[0]
+    active_id = st.session_state.selected_plan_exam_id
 
-    st.caption(f"Codzienne powiadomienia ustawione na godz. {entry['reminder_time']}")
+    if len(upcoming) == 1:
+        section_lbl = "Twoje zaplanowane badanie (1):"
+    else:
+        section_lbl = f"Twoje zaplanowane badania ({len(upcoming)}) — kliknij ikonę, aby przełączyć:"
+    render_html(f'<div class="variant-section-label">{section_lbl}</div>')
+
+    grid_cls = f"plan-grid-{min(len(upcoming), 4)}"
+    with st.container():
+        render_html(f'<div class="plan-grid-marker {grid_cls}"></div>')
+        for idx, item in enumerate(upcoming):
+            is_selected = item["id"] == active_id
+            dt_obj = datetime.strptime(item["date"], "%Y-%m-%d").date()
+            date_pl = dt_obj.strftime("%d.%m.%Y")
+            d_left_tile = days_until(item["date"])
+            if d_left_tile == 0:
+                when_short = "DZIŚ!"
+            elif d_left_tile == 1:
+                when_short = "Jutro!"
+            else:
+                when_short = f"za {d_left_tile} dni"
+            prefix = "✓ " if is_selected else ""
+            btn_label = f"{prefix}**{item['exam_short']}**\n\n📅 {date_pl} • {when_short}"
+            safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(item["id"]))
+            if st.button(
+                btn_label,
+                key=f"plan_tile_{idx}_{safe_id}",
+                type="primary" if is_selected else "secondary",
+                use_container_width=True,
+            ):
+                if not is_selected:
+                    st.session_state.selected_plan_exam_id = item["id"]
+                    st.rerun()
+
+    entry = next((e for e in upcoming if e["id"] == active_id), upcoming[0])
+    target_date = datetime.strptime(entry["date"], "%Y-%m-%d").date()
+    target_date_pl = target_date.strftime("%d.%m.%Y")
+    icon_uri = get_exam_svg_data_uri(entry.get("exam_key", ""))
+    clinic_part = f" &nbsp;|&nbsp; 🏥 {html.escape(entry['clinic'])}" if entry.get("clinic") else ""
+
+    render_html(
+        f"""
+        <div class="plan-selected-bar">
+            <img class="card-exam-icon" src="{icon_uri}" alt="{html.escape(entry['exam_short'])}" />
+            <div>
+                <div class="plan-selected-title">{html.escape(entry['exam_short'])} • {html.escape(entry['variant'])}</div>
+                <div class="plan-selected-meta">
+                    📅 {target_date_pl} o godz. {html.escape(entry['time'])} &nbsp;|&nbsp; 🔔 Przypomnienie codziennie o {html.escape(entry['reminder_time'])}{clinic_part}
+                </div>
+            </div>
+        </div>
+        """
+    )
 
     cur = date.today()
     max_days = 14
@@ -861,9 +915,10 @@ def main() -> None:
     init_state()
     sync_device_storage(set(THEME_OPTIONS.keys()))
 
-    active_exam = st.session_state.selected_exam if st.session_state.page == "szczegoly" else None
-    st.markdown(get_css(st.session_state.theme_mode, active_exam), unsafe_allow_html=True)
     upcoming = get_upcoming_exams(st.session_state.saved_exams)
+    active_exam = st.session_state.selected_exam if st.session_state.page == "szczegoly" else None
+    plan_exams = upcoming if st.session_state.page == "przypomnienia" else None
+    st.markdown(get_css(st.session_state.theme_mode, active_exam, plan_exams), unsafe_allow_html=True)
 
     render_header(upcoming)
 

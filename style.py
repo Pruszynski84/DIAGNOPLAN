@@ -1,3 +1,5 @@
+import re
+
 from baza_badan import EXAMS
 from baza_porownan import COMPARISON_CATEGORIES
 from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
@@ -128,6 +130,11 @@ DELETE_CONFIRM_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .delete-confirm-marker))'
 )
 
+PLAN_GRID_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.plan-grid-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .plan-grid-marker))'
+)
+
 
 def _build_exam_icon_rules() -> str:
     rules = []
@@ -173,7 +180,28 @@ def _build_comp_cat_icon_rules() -> str:
     return "\n".join(rules)
 
 
-def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str:
+def _build_plan_icon_rules(plan_exams: list[dict] | None) -> str:
+    if not plan_exams:
+        return ""
+    rules = []
+    for idx, entry in enumerate(plan_exams):
+        child_idx = idx + 2
+        safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(entry.get("id", "")))
+        uri = get_exam_svg_data_uri(entry.get("exam_key", ""))
+        rules.append(
+            f""".st-key-plan_tile_{idx}_{safe_id} button::before,
+{PLAN_GRID_SELECTOR} > div:nth-child({child_idx}) button::before {{
+    background-image: url("{uri}");
+}}"""
+        )
+    return "\n".join(rules)
+
+
+def get_css(
+    theme_mode: str = "auto",
+    active_exam_key: str | None = None,
+    plan_exams: list[dict] | None = None,
+) -> str:
     if theme_mode == "light":
         theme_block = f":root {{ {LIGHT_VARS} }}"
     elif theme_mode == "dark":
@@ -189,6 +217,7 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
     icon_rules = _build_exam_icon_rules()
     variant_icon_rules = _build_variant_icon_rules(active_exam_key)
     comp_cat_icon_rules = _build_comp_cat_icon_rules()
+    plan_icon_rules = _build_plan_icon_rules(plan_exams)
 
     return f"""
 <style>
@@ -1388,6 +1417,172 @@ def get_css(theme_mode: str = "auto", active_exam_key: str | None = None) -> str
     [data-testid="stDialog"] button[aria-label="Close"] svg {{
         fill: var(--text) !important;
         color: var(--text) !important;
+    }}
+
+    /* ============================================================
+       SIATKA IKON ZAPISANYCH BADAŃ W ZAKŁADCE PLAN
+       ============================================================ */
+    {PLAN_GRID_SELECTOR} {{
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        align-items: stretch !important;
+        margin: 4px 0 14px 0 !important;
+    }}
+    {PLAN_GRID_SELECTOR}:has(.plan-grid-1) {{
+        grid-template-columns: minmax(0, 260px) !important;
+    }}
+    {PLAN_GRID_SELECTOR}:has(.plan-grid-2) {{
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }}
+    {PLAN_GRID_SELECTOR}:has(.plan-grid-3) {{
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }}
+    @media (max-width: 900px) {{
+        {PLAN_GRID_SELECTOR} {{
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }}
+        {PLAN_GRID_SELECTOR}:has(.plan-grid-1) {{
+            grid-template-columns: minmax(0, 260px) !important;
+        }}
+        {PLAN_GRID_SELECTOR}:has(.plan-grid-2) {{
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }}
+    }}
+    @media (max-width: 720px) {{
+        {PLAN_GRID_SELECTOR},
+        {PLAN_GRID_SELECTOR}:has(.plan-grid-2),
+        {PLAN_GRID_SELECTOR}:has(.plan-grid-3) {{
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+        }}
+        {PLAN_GRID_SELECTOR}:has(.plan-grid-1) {{
+            grid-template-columns: 1fr !important;
+        }}
+    }}
+    {PLAN_GRID_SELECTOR} > div:has(.plan-grid-marker) {{
+        display: none !important;
+    }}
+    {PLAN_GRID_SELECTOR} > div {{
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+    }}
+    {PLAN_GRID_SELECTOR} [data-testid="stButton"] {{
+        width: 100% !important;
+        display: flex !important;
+    }}
+    {PLAN_GRID_SELECTOR} button {{
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 122px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 7px !important;
+        padding: 13px 10px !important;
+        border-radius: 18px !important;
+        border: 2px solid var(--btn-border) !important;
+        text-align: center !important;
+    }}
+    {PLAN_GRID_SELECTOR} button::before {{
+        content: "" !important;
+        display: block !important;
+        width: 48px !important;
+        height: 48px !important;
+        border-radius: 13px !important;
+        background-size: contain !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        flex-shrink: 0 !important;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
+    }}
+    {PLAN_GRID_SELECTOR} button [data-testid="stMarkdownContainer"] {{
+        width: 100% !important;
+        text-align: center !important;
+    }}
+    {PLAN_GRID_SELECTOR} button p {{
+        margin: 0 !important;
+        line-height: 1.25 !important;
+        text-align: center !important;
+    }}
+    {PLAN_GRID_SELECTOR} button p:first-of-type {{
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        color: var(--btn-text) !important;
+    }}
+    {PLAN_GRID_SELECTOR} button p:last-of-type:not(:first-of-type) {{
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: var(--accent-text) !important;
+        margin-top: 4px !important;
+    }}
+    {PLAN_GRID_SELECTOR} button[kind="primary"],
+    {PLAN_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] {{
+        background: var(--accent-grad) !important;
+        border: 2px solid var(--accent) !important;
+        box-shadow: 0 10px 24px rgba(15, 144, 133, 0.28) !important;
+    }}
+    {PLAN_GRID_SELECTOR} button[kind="primary"]::before,
+    {PLAN_GRID_SELECTOR} button[data-testid="stBaseButton-primary"]::before {{
+        outline: 2.5px solid rgba(255, 255, 255, 0.65) !important;
+    }}
+    {PLAN_GRID_SELECTOR} button[kind="primary"] p:first-of-type,
+    {PLAN_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] p:first-of-type {{
+        color: #FFFFFF !important;
+    }}
+    {PLAN_GRID_SELECTOR} button[kind="primary"] p:last-of-type:not(:first-of-type),
+    {PLAN_GRID_SELECTOR} button[data-testid="stBaseButton-primary"] p:last-of-type:not(:first-of-type) {{
+        color: rgba(255, 255, 255, 0.94) !important;
+    }}
+    @media (max-width: 720px) {{
+        {PLAN_GRID_SELECTOR} button {{
+            min-height: 112px !important;
+            padding: 11px 7px !important;
+            gap: 6px !important;
+            border-radius: 16px !important;
+        }}
+        {PLAN_GRID_SELECTOR} button::before {{
+            width: 42px !important;
+            height: 42px !important;
+            border-radius: 11px !important;
+        }}
+        {PLAN_GRID_SELECTOR} button p:first-of-type {{
+            font-size: 13px !important;
+        }}
+        {PLAN_GRID_SELECTOR} button p:last-of-type:not(:first-of-type) {{
+            font-size: 11.2px !important;
+        }}
+    }}
+
+    /* Indywidualne ikony SVG dla zapisanych badań w zakładce Plan */
+    {plan_icon_rules}
+
+    /* Karta podsumowania wybranego badania nad osią przypomnień */
+    .plan-selected-bar {{
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--card-bg);
+        border: 1.5px solid var(--badge-border);
+        border-radius: 16px;
+        padding: 12px 15px;
+        margin: 0 0 14px 0;
+        box-shadow: var(--card-shadow);
+    }}
+    .plan-selected-title {{
+        font-size: 14.5px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.25;
+    }}
+    .plan-selected-meta {{
+        font-size: 12.5px;
+        color: var(--text-muted);
+        margin-top: 3px;
+        line-height: 1.35;
     }}
 </style>
 """
