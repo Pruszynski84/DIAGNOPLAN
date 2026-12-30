@@ -1107,7 +1107,13 @@ def render_exam_details() -> None:
                 placeholder="np. Radomskie Centrum Onkologii",
             )
         with col_n:
-            notes = st.text_input("Własne notatki (opcjonalnie)", placeholder="np. nazwa preparatu, tel. do rejestracji")
+            if ex_key == "POZ":
+                notes_label = "Zapisz sobie notatkę, o co chcesz zapytać swojego lekarza"
+                notes_placeholder = "np. przedłużenie recepty, objawy, skierowanie na badania"
+            else:
+                notes_label = "Zapisz sobie notatkę, co chcesz zgłosić personelowi pracowni"
+                notes_placeholder = "np. alergia na kontrast, klaustrofobia, leki, implanty"
+            notes = st.text_input(notes_label, placeholder=notes_placeholder)
 
         if st.form_submit_button("Zapisz termin i włącz przypomnienia", type="primary", use_container_width=True):
             checklist_items = info["earlier"] + info["day_before"] + info["bring"]
