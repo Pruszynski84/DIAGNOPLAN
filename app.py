@@ -167,8 +167,8 @@ def init_state() -> None:
         st.session_state.facilities_exam_filter = "ALL"
     if "manual_city_override" not in st.session_state:
         st.session_state.manual_city_override = ""
-    if "correction_input_rev" not in st.session_state:
-        st.session_state.correction_input_rev = 0
+    if "show_loc_correction_inline" not in st.session_state:
+        st.session_state.show_loc_correction_inline = False
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -399,53 +399,95 @@ def _render_facility_card(
 
 def _clear_manual_city_override(refresh_auto: bool = False) -> None:
     st.session_state.manual_city_override = ""
-    st.session_state.correction_input_rev = int(st.session_state.get("correction_input_rev", 0)) + 1
+    st.session_state.show_loc_correction_inline = False
     if refresh_auto:
         request_device_location()
 
 
-def _render_compact_city_correction_bar(key_prefix: str) -> None:
-    """
-    Kompaktowy, mniejszy pasek ręcznej korekty lokalizacji (pole + mały przycisk Szukaj),
-    używany gdy automatyczna lokalizacja wskaże złe miasto.
-    """
-    rev = int(st.session_state.get("correction_input_rev", 0))
-    current_override = st.session_state.get("manual_city_override", "")
-
-    lbl_txt = (
-        "✏️ Zmień skorygowaną miejscowość:"
-        if current_override
-        else "✏️ Zła lokalizacja? Wpisz właściwe miasto:"
+def _render_location_correction_modal_body(is_inline: bool = False) -> None:
+    render_html(
+        '<div class="loc-modal-desc">'
+        'Wpisz swoją miejscowość (miasto lub wieś w Polsce) i kliknij <strong>Szukaj</strong>, '
+        'a aplikacja od razu dobierze najbliższą placówkę.'
+        '</div>'
     )
-    render_html(f'<div class="geo-correct-label">{lbl_txt}</div>')
 
-    with st.container():
-        render_html('<div class="correction-row-marker"></div>')
-        typed_val = st.text_input(
-            "Korekta miejscowości",
+    current_override = st.session_state.get("manual_city_override", "")
+    form_key = "loc_correction_inline_form" if is_inline else "loc_correction_modal_form"
+    with st.form(form_key, clear_on_submit=False):
+        city_val = st.text_input(
+            "Twoja miejscowość",
             value=current_override,
-            placeholder="np. Radom, Kielce, Płock...",
-            label_visibility="collapsed",
-            key=f"corr_city_in_{key_prefix}_{rev}",
+            placeholder="np. Radom, Kielce, Płock, Lublin, Gliwice...",
         )
-        clicked = st.button(
-            "🔍 Szukaj",
-            key=f"corr_city_btn_{key_prefix}",
-            type="primary",
-            use_container_width=True,
-        )
+        submitted = st.form_submit_button("🔍 Szukaj", type="primary", use_container_width=True)
 
-    cleaned = typed_val.strip()
-    if clicked:
-        if cleaned != current_override:
-            st.session_state.manual_city_override = cleaned
-            st.session_state.correction_input_rev = rev + 1
+    if submitted:
+        cleaned = city_val.strip()
+        if not cleaned:
+            st.warning("Wpisz nazwę swojej miejscowości, aby dobrać najbliższą placówkę.")
+        else:
+            has_direct = bool(search_facilities(city_query=cleaned))
+            nearest_check = find_nearest_facilities(cleaned, exam_key=None, max_cities=1)
+            if has_direct or nearest_check.get("resolved_city"):
+                st.session_state.manual_city_override = cleaned
+                st.session_state.show_loc_correction_inline = False
+                st.rerun()
+            else:
+                st.warning(
+                    f"Nie rozpoznano miejscowości „{cleaned}” na mapie Polski. "
+                    "Sprawdź pisownię lub wpisz najbliższe większe miasto (np. powiatowe)."
+                )
+
+    if current_override:
+        if st.button(
+            "🎯 Wróć do automatycznej lokalizacji",
+            key="loc_modal_reset_auto_inline" if is_inline else "loc_modal_reset_auto",
+            use_container_width=True,
+        ):
+            _clear_manual_city_override(refresh_auto=(st.session_state.get("detected_location") is None))
             st.rerun()
-    elif cleaned != current_override:
-        # Enter w polu tekstowym również natychmiast stosuje korektę
-        st.session_state.manual_city_override = cleaned
-        st.session_state.correction_input_rev = rev + 1
+
+    if is_inline:
+        if st.button("Zamknij", key="loc_modal_close_inline", use_container_width=True):
+            st.session_state.show_loc_correction_inline = False
+            st.rerun()
+
+
+_LOC_DIALOG_DECORATOR = getattr(st, "dialog", None) or getattr(st, "experimental_dialog", None)
+
+if _LOC_DIALOG_DECORATOR is not None:
+
+    @_LOC_DIALOG_DECORATOR("📍 Wpisz swoją lokalizację")
+    def open_location_correction_dialog() -> None:
+        _render_location_correction_modal_body(is_inline=False)
+
+else:
+
+    def open_location_correction_dialog() -> None:
+        st.session_state.show_loc_correction_inline = True
         st.rerun()
+
+
+def _render_location_fix_tile(key_prefix: str) -> None:
+    """
+    Zgrabny kafelek „📍 Błędna lokalizacja? Kliknij”, który otwiera wyskakujące okno
+    do wpisania własnej miejscowości i dobrania najbliższej placówki.
+    """
+    has_manual = bool(st.session_state.get("manual_city_override", "").strip())
+    tile_label = (
+        "✏️ Zmień wpisaną lokalizację"
+        if has_manual
+        else "📍 Błędna lokalizacja? Kliknij"
+    )
+    with st.container():
+        render_html('<div class="location-fix-tile-marker"></div>')
+        if st.button(tile_label, key=f"loc_fix_tile_{key_prefix}"):
+            open_location_correction_dialog()
+
+    if _LOC_DIALOG_DECORATOR is None and st.session_state.get("show_loc_correction_inline"):
+        with st.container(border=True):
+            _render_location_correction_modal_body(is_inline=True)
 
 
 def _render_manual_correction_results(
@@ -467,7 +509,7 @@ def _render_manual_correction_results(
             </div>
             """
         )
-        _render_compact_city_correction_bar(key_prefix=key_prefix)
+        _render_location_fix_tile(key_prefix=key_prefix)
 
         for fac in matches:
             _render_facility_card(fac, highlight_exam=exam_key)
@@ -502,7 +544,7 @@ def _render_manual_correction_results(
             </div>
             """
         )
-        _render_compact_city_correction_bar(key_prefix=key_prefix)
+        _render_location_fix_tile(key_prefix=key_prefix)
 
         for fac in primary:
             _render_facility_card(fac, highlight_exam=exam_key, distance_km=fac.get("distance_km"))
@@ -537,7 +579,7 @@ def _render_manual_correction_results(
         </div>
         """
     )
-    _render_compact_city_correction_bar(key_prefix=key_prefix)
+    _render_location_fix_tile(key_prefix=key_prefix)
     return False
 
 
@@ -569,24 +611,24 @@ def _render_detected_location_suggestion(
                 '<div class="geo-status-pill">⏳ <strong>Automatycznie wykrywam Twoją lokalizację...</strong> '
                 'Za chwilę wyświetlimy najbliższe placówki.</div>'
             )
-            _render_compact_city_correction_bar(key_prefix=key_prefix)
+            _render_location_fix_tile(key_prefix=key_prefix)
             return False
         if loc_status == "failed":
             render_html(
                 '<div class="geo-status-pill warn">⚠️ <strong>Nie udało się automatycznie ustalić lokalizacji</strong> '
-                '(przeglądarka lub blokada reklam mogła ją ograniczyć). Wpisz swoje miasto poniżej:</div>'
+                '(przeglądarka lub blokada reklam mogła ją ograniczyć). Kliknij kafelek poniżej, aby wpisać swoje miasto.</div>'
             )
-            _render_compact_city_correction_bar(key_prefix=key_prefix)
+            _render_location_fix_tile(key_prefix=key_prefix)
             return False
-        _render_compact_city_correction_bar(key_prefix=key_prefix)
+        _render_location_fix_tile(key_prefix=key_prefix)
         return False
 
     if not det.get("in_poland", True):
         render_html(
             '<div class="geo-status-pill warn">🌍 <strong>Wykryto lokalizację spoza Polski</strong> '
-            '(np. aktywny VPN lub iCloud Private Relay). Wpisz swoją miejscowość w Polsce poniżej:</div>'
+            '(np. aktywny VPN lub iCloud Private Relay). Kliknij kafelek poniżej, aby wpisać swoje miasto w Polsce.</div>'
         )
-        _render_compact_city_correction_bar(key_prefix=key_prefix)
+        _render_location_fix_tile(key_prefix=key_prefix)
         return False
 
     res = find_nearest_facilities_by_coords(
@@ -602,7 +644,7 @@ def _render_detected_location_suggestion(
     in_city = bool(res.get("in_city", False))
 
     if not primary:
-        _render_compact_city_correction_bar(key_prefix=key_prefix)
+        _render_location_fix_tile(key_prefix=key_prefix)
         return False
 
     top_fac = primary[0]
@@ -644,7 +686,7 @@ def _render_detected_location_suggestion(
     )
 
     # Kompaktowy pasek korekty tuż pod banerem automatycznej lokalizacji
-    _render_compact_city_correction_bar(key_prefix=key_prefix)
+    _render_location_fix_tile(key_prefix=key_prefix)
 
     for fac in primary:
         _render_facility_card(

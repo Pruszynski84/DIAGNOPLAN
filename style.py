@@ -151,9 +151,9 @@ LOCATE_ROW_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .locate-row-marker))'
 )
 
-CORRECTION_ROW_SELECTOR = (
-    '[data-testid="stVerticalBlock"]:has(.correction-row-marker)'
-    ':not(:has([data-testid="stVerticalBlock"] .correction-row-marker))'
+LOCATION_FIX_TILE_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.location-fix-tile-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .location-fix-tile-marker))'
 )
 
 
@@ -2090,73 +2090,58 @@ def get_css(
         border-left-color: #F59E0B;
     }}
 
-    /* Kompaktowy, mniejszy pasek ręcznej korekty lokalizacji */
-    .geo-correct-label {{
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--text-muted);
-        margin: 2px 0 4px 0;
-        line-height: 1.3;
-    }}
-    {CORRECTION_ROW_SELECTOR} {{
-        display: grid !important;
-        grid-template-columns: minmax(0, 1fr) 92px !important;
-        max-width: 420px !important;
-        gap: 6px !important;
+    /* Kompaktowy kafelek "Błędna lokalizacja? Kliknij" otwierający okno korekty */
+    {LOCATION_FIX_TILE_SELECTOR} {{
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
         align-items: center !important;
-        margin: 0 0 11px 0 !important;
+        gap: 8px !important;
+        margin: -2px 0 12px 0 !important;
     }}
-    {CORRECTION_ROW_SELECTOR} > div:has(.correction-row-marker) {{
+    {LOCATION_FIX_TILE_SELECTOR} > div:has(.location-fix-tile-marker) {{
         display: none !important;
     }}
-    {CORRECTION_ROW_SELECTOR} > div {{
-        width: 100% !important;
-        min-width: 0 !important;
+    {LOCATION_FIX_TILE_SELECTOR} > div,
+    {LOCATION_FIX_TILE_SELECTOR} [data-testid="stButton"] {{
+        width: auto !important;
         margin: 0 !important;
     }}
-    {CORRECTION_ROW_SELECTOR} [data-testid="stTextInput"] {{
-        margin: 0 !important;
+    {LOCATION_FIX_TILE_SELECTOR} button {{
+        width: auto !important;
+        min-height: 0 !important;
+        padding: 7px 14px !important;
+        border-radius: 12px !important;
+        background: var(--card-bg) !important;
+        border: 1.5px dashed var(--accent) !important;
+        box-shadow: 0 2px 8px rgba(15, 144, 133, 0.08) !important;
     }}
-    {CORRECTION_ROW_SELECTOR} [data-testid="stTextInput"] > div {{
-        min-height: 36px !important;
-    }}
-    {CORRECTION_ROW_SELECTOR} [data-testid="stTextInput"] input {{
-        height: 36px !important;
-        min-height: 36px !important;
-        border-radius: 10px !important;
-        padding: 0 11px !important;
-        font-size: 13px !important;
-        line-height: 36px !important;
-    }}
-    {CORRECTION_ROW_SELECTOR} [data-testid="stButton"],
-    {CORRECTION_ROW_SELECTOR} button {{
-        width: 100% !important;
-        margin: 0 !important;
-    }}
-    {CORRECTION_ROW_SELECTOR} button {{
-        height: 36px !important;
-        min-height: 36px !important;
-        padding: 0 10px !important;
-        border-radius: 10px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-    }}
-    {CORRECTION_ROW_SELECTOR} button p {{
-        font-size: 12.5px !important;
+    {LOCATION_FIX_TILE_SELECTOR} button p {{
+        font-size: 12.6px !important;
         font-weight: 700 !important;
-        white-space: nowrap !important;
+        color: var(--accent-text) !important;
         margin: 0 !important;
+        white-space: nowrap !important;
+    }}
+    {LOCATION_FIX_TILE_SELECTOR} button:hover {{
+        background: var(--accent-soft-bg) !important;
+        border-style: solid !important;
+        border-color: var(--accent) !important;
     }}
     @media (max-width: 720px) {{
-        {CORRECTION_ROW_SELECTOR} {{
-            max-width: 100% !important;
-            grid-template-columns: minmax(0, 1fr) 86px !important;
-            gap: 6px !important;
+        {LOCATION_FIX_TILE_SELECTOR} button {{
+            padding: 7px 12px !important;
         }}
-        {CORRECTION_ROW_SELECTOR} button p {{
+        {LOCATION_FIX_TILE_SELECTOR} button p {{
             font-size: 12px !important;
+            white-space: normal !important;
         }}
+    }}
+    .loc-modal-desc {{
+        font-size: 13.5px;
+        color: var(--text-soft);
+        line-height: 1.48;
+        margin: 0 0 12px 0;
     }}
     .geo-banner.manual {{
         border-left-color: var(--accent);
