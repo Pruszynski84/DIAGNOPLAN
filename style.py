@@ -145,6 +145,16 @@ ABOUT_FOOTER_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .about-footer-marker))'
 )
 
+SEARCH_ROW_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.search-row-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .search-row-marker))'
+)
+
+LOCATE_ROW_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.locate-row-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .locate-row-marker))'
+)
+
 
 def _build_exam_icon_rules() -> str:
     rules = []
@@ -1981,6 +1991,179 @@ def get_css(
     }}
     .facility-cities-hint strong {{
         color: var(--text-soft);
+    }}
+
+    /* Wiersz wyszukiwania miejscowości: pole tekstowe + kafelek SZUKAJ zawsze obok siebie */
+    {SEARCH_ROW_SELECTOR} {{
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 132px !important;
+        gap: 9px !important;
+        align-items: center !important;
+        margin: 4px 0 10px 0 !important;
+    }}
+    {SEARCH_ROW_SELECTOR} > div:has(.search-row-marker) {{
+        display: none !important;
+    }}
+    {SEARCH_ROW_SELECTOR} > div {{
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }}
+    {SEARCH_ROW_SELECTOR} [data-testid="stTextInput"] {{
+        margin: 0 !important;
+    }}
+    {SEARCH_ROW_SELECTOR} [data-testid="stTextInput"] input {{
+        height: 46px !important;
+        min-height: 46px !important;
+        border-radius: 14px !important;
+        padding: 0 14px !important;
+        font-size: 14.5px !important;
+    }}
+    {SEARCH_ROW_SELECTOR} [data-testid="stButton"],
+    {SEARCH_ROW_SELECTOR} button {{
+        width: 100% !important;
+        margin: 0 !important;
+    }}
+    {SEARCH_ROW_SELECTOR} button {{
+        height: 46px !important;
+        min-height: 46px !important;
+        padding: 0 12px !important;
+        border-radius: 14px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }}
+    {SEARCH_ROW_SELECTOR} button p {{
+        font-size: 13.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.4px !important;
+        white-space: nowrap !important;
+        margin: 0 !important;
+    }}
+    @media (max-width: 720px) {{
+        {SEARCH_ROW_SELECTOR} {{
+            grid-template-columns: minmax(0, 1fr) 108px !important;
+            gap: 7px !important;
+        }}
+        {SEARCH_ROW_SELECTOR} [data-testid="stTextInput"] input,
+        {SEARCH_ROW_SELECTOR} button {{
+            height: 44px !important;
+            min-height: 44px !important;
+        }}
+        {SEARCH_ROW_SELECTOR} button p {{
+            font-size: 12.5px !important;
+        }}
+    }}
+
+    /* Baner sugestii najbliższej placówki */
+    .nearest-banner {{
+        background: var(--accent-soft-bg);
+        border: 1.5px solid var(--accent);
+        border-left: 5px solid var(--accent);
+        border-radius: 16px;
+        padding: 13px 15px;
+        margin: 6px 0 12px 0;
+        color: var(--text);
+        font-size: 13.3px;
+        line-height: 1.48;
+    }}
+    .nearest-banner strong {{
+        color: var(--accent-text);
+    }}
+    .nearest-subhead {{
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.35px;
+        margin: 14px 0 8px 0;
+    }}
+    .dist-badge {{
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        background: var(--urgent-bg);
+        color: var(--urgent-text);
+        border: 1px solid var(--urgent-border);
+        white-space: nowrap;
+    }}
+
+    /* Kompaktowy wiersz pod polem miasta: "🎯 Wykryj moją lokalizację" + opcjonalne "✕ Wyczyść" */
+    {LOCATE_ROW_SELECTOR} {{
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: -2px 0 10px 0 !important;
+    }}
+    {LOCATE_ROW_SELECTOR} > div:has(.locate-row-marker) {{
+        display: none !important;
+    }}
+    {LOCATE_ROW_SELECTOR} > div,
+    {LOCATE_ROW_SELECTOR} [data-testid="stButton"] {{
+        width: auto !important;
+        margin: 0 !important;
+    }}
+    {LOCATE_ROW_SELECTOR} button {{
+        width: auto !important;
+        min-height: 0 !important;
+        padding: 7px 13px !important;
+        border-radius: 12px !important;
+        background: var(--card-bg) !important;
+        border: 1.5px solid var(--badge-border) !important;
+        box-shadow: none !important;
+    }}
+    {LOCATE_ROW_SELECTOR} button p {{
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        color: var(--accent-text) !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }}
+    {LOCATE_ROW_SELECTOR} button:hover {{
+        background: var(--btn-hover) !important;
+        border-color: var(--accent) !important;
+    }}
+    .geo-status-pill {{
+        background: var(--card-bg);
+        border: 1px dashed var(--badge-border);
+        border-radius: 13px;
+        padding: 9px 13px;
+        margin: 0 0 10px 0;
+        font-size: 12.8px;
+        color: var(--text-soft);
+        line-height: 1.42;
+    }}
+    .geo-status-pill.warn {{
+        background: var(--urgent-bg);
+        border-color: var(--urgent-border);
+        color: var(--urgent-text);
+    }}
+    .geo-banner {{
+        background: var(--badge-bg);
+        border: 1.5px solid var(--badge-border);
+        border-left: 5px solid var(--accent);
+        border-radius: 15px;
+        padding: 12px 15px;
+        margin: 4px 0 11px 0;
+        font-size: 13.1px;
+        line-height: 1.46;
+        color: var(--text-soft);
+    }}
+    .geo-banner strong {{
+        color: var(--text);
+    }}
+    .geo-banner .geo-head {{
+        font-size: 13.8px;
+        font-weight: 800;
+        color: var(--accent-text);
+        margin-bottom: 3px;
+    }}
+    .geo-banner.approx {{
+        border-left-color: #F59E0B;
     }}
 </style>
 """
