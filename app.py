@@ -240,8 +240,9 @@ def render_header(upcoming: list[dict]) -> None:
 
     # Górna nawigacja:
     # Rząd 1: Badania | Terminy | Plan (3 równe kolumny)
-    # Rząd 2: Baza wiedzy o badaniach
-    # Rząd 3: Baza porównań radiologicznych
+    # Rząd 2: Gdzie wykonać badanie (placówki)
+    # Rząd 3: Baza wiedzy o badaniach
+    # Rząd 4: Baza porównań radiologicznych
     with st.container():
         render_html('<div class="nav-grid-marker"></div>')
         if st.button(
@@ -273,6 +274,15 @@ def render_header(upcoming: list[dict]) -> None:
             st.rerun()
 
         if st.button(
+            "📍 Gdzie wykonać badanie (placówki)",
+            key="nav_placowki",
+            type="primary" if st.session_state.page == "placowki" else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = "placowki"
+            st.rerun()
+
+        if st.button(
             "📚 Baza wiedzy o badaniach",
             key="nav_wiedza",
             type="primary" if st.session_state.page in ("wiedza", "wiedza_szczegoly") else "secondary",
@@ -288,15 +298,6 @@ def render_header(upcoming: list[dict]) -> None:
             use_container_width=True,
         ):
             st.session_state.page = "porownania"
-            st.rerun()
-
-        if st.button(
-            "📍 Gdzie wykonać badanie (placówki)",
-            key="nav_placowki",
-            type="primary" if st.session_state.page == "placowki" else "secondary",
-            use_container_width=True,
-        ):
-            st.session_state.page = "placowki"
             st.rerun()
 
     render_html('<hr class="nav-divider">')
