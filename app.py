@@ -946,6 +946,235 @@ else:
         st.rerun()
 
 
+def build_poz_declaration_pdf() -> bytes:
+    """Generuje czytelny wzór deklaracji wyboru POZ (NFZ) w formacie PDF do pobrania i wypełnienia."""
+    try:
+        import io
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import mm
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+        font_reg = "Helvetica"
+        font_bld = "Helvetica-Bold"
+        for cand in (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+            "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        ):
+            if Path(cand).exists():
+                try:
+                    pdfmetrics.registerFont(TTFont("DPFont", cand))
+                    font_reg = "DPFont"
+                except Exception:
+                    pass
+                break
+        for cand in (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+            "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+        ):
+            if Path(cand).exists():
+                try:
+                    pdfmetrics.registerFont(TTFont("DPFontBold", cand))
+                    font_bld = "DPFontBold"
+                except Exception:
+                    pass
+                break
+
+        buf = io.BytesIO()
+        doc = SimpleDocTemplate(
+            buf,
+            pagesize=A4,
+            leftMargin=16 * mm,
+            rightMargin=16 * mm,
+            topMargin=15 * mm,
+            bottomMargin=15 * mm,
+            title="Wzór deklaracji wyboru POZ - DIAGNOPLAN",
+        )
+
+        title_style = ParagraphStyle(
+            "TitlePOZ",
+            fontName=font_bld,
+            fontSize=15,
+            leading=19,
+            textColor=colors.HexColor("#0F2840"),
+            spaceAfter=3,
+        )
+        sub_style = ParagraphStyle(
+            "SubPOZ",
+            fontName=font_reg,
+            fontSize=9,
+            leading=12,
+            textColor=colors.HexColor("#475569"),
+            spaceAfter=10,
+        )
+        sec_style = ParagraphStyle(
+            "SecPOZ",
+            fontName=font_bld,
+            fontSize=10.5,
+            leading=14,
+            textColor=colors.HexColor("#0F766E"),
+            spaceBefore=8,
+            spaceAfter=4,
+        )
+        cell_lbl = ParagraphStyle(
+            "LblPOZ",
+            fontName=font_bld,
+            fontSize=8.5,
+            leading=11,
+            textColor=colors.HexColor("#334155"),
+        )
+        cell_val = ParagraphStyle(
+            "ValPOZ",
+            fontName=font_reg,
+            fontSize=9,
+            leading=13,
+            textColor=colors.HexColor("#0F172A"),
+        )
+        note_style = ParagraphStyle(
+            "NotePOZ",
+            fontName=font_reg,
+            fontSize=8,
+            leading=11,
+            textColor=colors.HexColor("#475569"),
+        )
+
+        story = [
+            Paragraph("WZÓR DEKLARACJI WYBORU POZ (PODSTAWOWA OPIEKA ZDROWOTNA)", title_style),
+            Paragraph(
+                "Dokument pomocniczy do wypełnienia i złożenia w wybranej placówce POZ (NFZ) — DIAGNOPLAN",
+                sub_style,
+            ),
+            Paragraph("1. Rodzaj deklaracji (zaznacz X)", sec_style),
+        ]
+
+        kind_data = [
+            [
+                Paragraph("[  ]  Lekarz POZ", cell_val),
+                Paragraph("[  ]  Pielęgniarka POZ", cell_val),
+                Paragraph("[  ]  Położna POZ", cell_val),
+            ],
+            [
+                Paragraph("[  ]  Wybór pierwszy", cell_val),
+                Paragraph("[  ]  Zmiana wyboru", cell_val),
+                Paragraph("Data: ____.____.202__ r.", cell_val),
+            ],
+        ]
+        kind_tbl = Table(kind_data, colWidths=[60 * mm, 60 * mm, 58 * mm])
+        kind_tbl.setStyle(TableStyle([
+            ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#CBD5E1")),
+            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ]))
+        story.append(kind_tbl)
+
+        story.append(Paragraph("2. Dane świadczeniobiorcy (pacjenta)", sec_style))
+        patient_data = [
+            [Paragraph("Nazwisko i imię (imiona)", cell_lbl), Paragraph("", cell_val)],
+            [Paragraph("Numer PESEL (lub data urodzenia i seria/nr dokumentu)", cell_lbl), Paragraph("", cell_val)],
+            [Paragraph("Adres zamieszkania (ulica, nr domu/lokalu, kod, miejscowość)", cell_lbl), Paragraph("", cell_val)],
+            [Paragraph("Telefon kontaktowy / e-mail (opcjonalnie)", cell_lbl), Paragraph("", cell_val)],
+            [Paragraph("Przedstawiciel ustawowy / opiekun (jeśli dotyczy)", cell_lbl), Paragraph("", cell_val)],
+        ]
+        pt_tbl = Table(patient_data, colWidths=[68 * mm, 110 * mm])
+        pt_tbl.setStyle(TableStyle([
+            ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#CBD5E1")),
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F1F5F9")),
+            ("TOPPADDING", (0, 0), (-1, -1), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ]))
+        story.append(pt_tbl)
+
+        story.append(Paragraph("3. Wybór świadczeniodawcy i osoby udzielającej świadczeń", sec_style))
+        provider_data = [
+            [Paragraph("Nazwa placówki POZ", cell_lbl), Paragraph("np. Radomskie Centrum Rodziny / Centrum Medyczne POLMED", cell_val)],
+            [Paragraph("Adres placówki POZ", cell_lbl), Paragraph("", cell_val)],
+            [Paragraph("Imię i nazwisko lekarza / pielęgniarki / położnej POZ", cell_lbl), Paragraph("", cell_val)],
+        ]
+        pr_tbl = Table(provider_data, colWidths=[68 * mm, 110 * mm])
+        pr_tbl.setStyle(TableStyle([
+            ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#CBD5E1")),
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F1F5F9")),
+            ("TOPPADDING", (0, 0), (-1, -1), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ]))
+        story.append(pr_tbl)
+
+        story.append(Spacer(1, 6))
+        story.append(
+            Paragraph(
+                "Oświadczam, że powyższe dane są zgodne ze stanem faktycznym oraz że zapoznałem(-am) się z informacją "
+                "o przetwarzaniu danych osobowych (RODO) udostępnioną przez świadczeniodawcę.",
+                note_style,
+            )
+        )
+        story.append(Spacer(1, 14))
+
+        sig_data = [
+            [".................................................................", "................................................................."],
+            [Paragraph("Miejscowość i data", cell_lbl), Paragraph("Czytelny podpis pacjenta lub opiekuna", cell_lbl)],
+        ]
+        sig_tbl = Table(sig_data, colWidths=[89 * mm, 89 * mm])
+        sig_tbl.setStyle(TableStyle([
+            ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+            ("ALIGN", (0, 1), (-1, 1), "CENTER"),
+            ("TOPPADDING", (0, 0), (-1, -1), 2),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ]))
+        story.append(sig_tbl)
+
+        story.append(Spacer(1, 10))
+        story.append(
+            Paragraph(
+                "Wskazówka: deklarację POZ w ramach NFZ możesz też złożyć elektronicznie przez Internetowe Konto Pacjenta (IKP / pacjent.gov.pl). "
+                "Wzór ma charakter pomocniczy; ostateczny formularz przyjmuje rejestracja wybranej placówki.",
+                note_style,
+            )
+        )
+
+        doc.build(story)
+        return buf.getvalue()
+    except Exception:
+        lines = [
+            "WZOR DEKLARACJI WYBORU POZ (NFZ) - DIAGNOPLAN",
+            "Rodzaj: [ ] Lekarz POZ   [ ] Pielegniarka POZ   [ ] Polozna POZ",
+            "Imie i nazwisko: ________________________________________",
+            "PESEL: __________________________________________________",
+            "Adres: __________________________________________________",
+            "Placowka POZ: ___________________________________________",
+            "Lekarz / pielegniarka / polozna: ________________________",
+            "Data i podpis: __________________________________________",
+        ]
+        esc = "\n".join(f"({ln}) Tj T*" for ln in lines)
+        stream = f"BT /F1 11 Tf 45 780 Td 18 TL {esc} ET".encode("latin-1", errors="replace")
+        objs = [
+            b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+            b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+            b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n",
+            f"4 0 obj << /Length {len(stream)} >> stream\n".encode("ascii") + stream + b"\nendstream endobj\n",
+            b"5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+        ]
+        out = bytearray(b"%PDF-1.4\n")
+        offsets = [0]
+        for obj in objs:
+            offsets.append(len(out))
+            out.extend(obj)
+        xref_pos = len(out)
+        out.extend(f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode("ascii"))
+        for off in offsets[1:]:
+            out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+        out.extend(f"trailer << /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("ascii"))
+        return bytes(out)
+
+
 def render_exam_details() -> None:
     ex_key = st.session_state.selected_exam
     ex = EXAMS[ex_key]
@@ -972,6 +1201,21 @@ def render_exam_details() -> None:
     )
 
     render_referral_box(ex_key)
+
+    if ex_key == "POZ":
+        with st.container(border=True):
+            st.markdown("**📄 Wzór deklaracji wyboru POZ (do pobrania)**")
+            st.caption(
+                "Pobierz gotowy wzór deklaracji w formacie PDF, aby wydrukować go lub wypełnić przed wizytą w placówce POZ."
+            )
+            st.download_button(
+                label="⬇️ Pobierz wzór deklaracji POZ (PDF)",
+                data=build_poz_declaration_pdf(),
+                file_name="wzor_deklaracji_POZ.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+                key="download_poz_declaration_pdf",
+            )
 
     variant_names = list(ex["variants"].keys())
     state_var_key = f"selected_variant_{ex_key}"
