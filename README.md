@@ -1,15 +1,12 @@
 # DIAGNOPLAN by Pruszyński 2027
 
-Aplikacja pomagająca pacjentom przygotować się do 16 kategorii badań diagnostycznych wraz z odliczaniem, codziennymi przypomnieniami, kontrolą kolizji terminów, bazą wiedzy oraz bazą porównań radiologicznych.
+Aplikacja pomagająca pacjentom przygotować się do 16 kategorii badań diagnostycznych wraz z odliczaniem, codziennymi przypomnieniami, kontrolą kolizji terminów, wyszukiwarką placówek, bazą wiedzy oraz bazą porównań radiologicznych.
 
 ## Najważniejsze funkcje
-- **Inteligentna kontrola kolizji terminów (dla wszystkich 16 badań / 36 wariantów):**
-  - wykrywa podwójny kontrast (jod+jod, jod+gadolin, gadolin+gadolin) tego samego dnia lub w odstępie < 48 godz., wyjaśnia ryzyko dla nerek i proponuje bezpieczną zmianę terminu,
-  - wykrywa nakładające się badania oraz zbyt krótki odstęp (< 45 min po uwzględnieniu czasu pobytu w pracowni),
-  - wykrywa kolizje kliniczne: dwa badania izotopowe (PET/scyntygrafia), kontrast jodowy przed scyntygrafią tarczycy, OGTT z PET-CT 18F-FDG, sedację / deprywację snu z innymi badaniami, sprzeczne przygotowanie (na czczo vs posiłek), biopsję przed obrazowaniem piersi oraz badania krwi po kontraście,
-  - zawsze ostrzega przy kilku badaniach tego samego dnia i pyta o świadome potwierdzenie zapisu.
-- **Prywatny zapis w pamięci urządzenia (`pamiec_urzadzenia.py`):** wizyty, checklista i motyw zapisują się wyłącznie w `localStorage` przeglądarki użytkownika.
-- **Bezpieczne usuwanie badania:** okno z komunikatem *„Odwołaj wizytę w placówce — nie blokuj innym terminu!”*.
+- **📍 Gdzie wykonać badanie (`baza_placowek.py`):** wyszukiwarka placówek po miejscowości (bez wrażliwości na polskie znaki) obejmująca **Radomskie Centrum Onkologii**, 12 pracowni **POLMED Diagnostyka** oraz **Centra Medyczne POLMED**, z bezpośrednimi linkami do stron placówek, numerami rejestracji i możliwością szybkiego wpisania placówki do formularza terminu.
+- **Inteligentna kontrola kolizji terminów:** wykrywanie kolizji kontrastu (< 48 h), nakładających się godzin, badań izotopowych, sedacji oraz sprzecznych przygotowań dla wszystkich 16 badań.
+- **Prywatny zapis w pamięci urządzenia (`pamiec_urzadzenia.py`):** wizyty układane chronologicznie datami w `localStorage` przeglądarki użytkownika.
+- **Baza wiedzy o badaniach & Baza porównań radiologicznych:** opisy 16 badań, wymóg skierowania, 34 porównania radiologiczne oraz informacje o aplikacji, autorze i prawach autorskich.
 
 ## Uruchomienie lokalne
 

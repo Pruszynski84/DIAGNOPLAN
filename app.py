@@ -9,10 +9,11 @@ import streamlit as st
 
 from baza_badan import EXAMS
 from baza_porownan import COMPARISON_CATEGORIES, RADIOLOGY_COMPARISONS
+from baza_placowek import FACILITIES, get_available_cities, search_facilities
 from baza_wiedzy import COMMON_RADIOLOGY_GLOSSARY, INTERPRETATION_NOTICE, KNOWLEDGE_BASE
 from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
 import logika as _logika_mod
-if not hasattr(_logika_mod, "analyze_exam_conflicts"):
+if not hasattr(_logika_mod, "analyze_exam_conflicts") or not hasattr(_logika_mod, "sort_exams_by_date"):
     _logika_mod = importlib.reload(_logika_mod)
 
 from logika import (
@@ -44,7 +45,16 @@ def _fallback_analyze_exam_conflicts(
     }
 
 
+def _fallback_sort_exams_by_date(saved_exams: list[dict]) -> list[dict]:
+    upcoming = [e for e in saved_exams if days_until(e["date"]) >= 0]
+    past = [e for e in saved_exams if days_until(e["date"]) < 0]
+    return sorted(upcoming, key=lambda x: (x["date"], x["time"])) + sorted(
+        past, key=lambda x: (x["date"], x["time"]), reverse=True
+    )
+
+
 analyze_exam_conflicts = getattr(_logika_mod, "analyze_exam_conflicts", _fallback_analyze_exam_conflicts)
+sort_exams_by_date = getattr(_logika_mod, "sort_exams_by_date", _fallback_sort_exams_by_date)
 
 from pamiec_urzadzenia import (
     init_device_storage_state,
@@ -116,6 +126,10 @@ def init_state() -> None:
         st.session_state.show_author_inline = False
     if "show_legal_inline" not in st.session_state:
         st.session_state.show_legal_inline = False
+    if "facilities_city_query" not in st.session_state:
+        st.session_state.facilities_city_query = ""
+    if "facilities_exam_filter" not in st.session_state:
+        st.session_state.facilities_exam_filter = "ALL"
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -248,6 +262,15 @@ def render_header(upcoming: list[dict]) -> None:
             st.session_state.page = "porownania"
             st.rerun()
 
+        if st.button(
+            "📍 Gdzie wykonać badanie (placówki)",
+            key="nav_placowki",
+            type="primary" if st.session_state.page == "placowki" else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = "placowki"
+            st.rerun()
+
     render_html('<hr class="nav-divider">')
 
     if upcoming:
@@ -267,6 +290,137 @@ def render_header(upcoming: list[dict]) -> None:
             </div>
             """
         )
+
+
+def _render_facility_card(fac: dict, highlight_exam: str | None = None) -> None:
+    card_cls = "facility-card rco" if fac["id"] == "rco_radom" else "facility-card"
+    phone_digits = re.sub(r"[^0-9+]", "", fac.get("phone", ""))
+    phone_html = (
+        f'<a href="tel:{html.escape(phone_digits)}">{html.escape(fac["phone"])}</a>'
+        if phone_digits
+        else html.escape(fac.get("phone", ""))
+    )
+
+    exam_tags = []
+    for ek in fac.get("exams", []):
+        if ek in EXAMS:
+            lbl = EXAMS[ek]["short"]
+            if highlight_exam and ek == highlight_exam:
+                exam_tags.insert(0, f'<span class="facility-tag" style="border-color:var(--accent); font-weight:800;">✓ {html.escape(lbl)}</span>')
+            else:
+                exam_tags.append(f'<span class="facility-tag">{html.escape(lbl)}</span>')
+
+    sec_link_html = ""
+    if fac.get("secondary_url"):
+        sec_label = fac.get("secondary_label") or "Więcej informacji"
+        sec_link_html = (
+            f'<a class="facility-link-btn secondary" href="{html.escape(fac["secondary_url"], quote=True)}" '
+            f'target="_blank" rel="noopener noreferrer">📋 {html.escape(sec_label)} ↗</a>'
+        )
+
+    note_html = (
+        f'<div class="facility-note">{html.escape(fac["note"])}</div>'
+        if fac.get("note")
+        else ""
+    )
+
+    render_html(
+        f"""
+        <div class="{card_cls}">
+            <div class="facility-head">
+                <div class="facility-name">🏥 {html.escape(fac['name'])}</div>
+                <span class="badge">{html.escape(fac['group_badge'])}</span>
+            </div>
+            <div class="facility-meta">
+                📍 <strong>{html.escape(fac['city'])}</strong> — {html.escape(fac['address'])}
+            </div>
+            <div class="facility-meta">
+                📞 Rejestracja: {phone_html} &nbsp;|&nbsp; 🕒 {html.escape(fac['hours'])}
+            </div>
+            {note_html}
+            <div class="facility-tags">{"".join(exam_tags)}</div>
+            <div class="facility-links">
+                <a class="facility-link-btn" href="{html.escape(fac['url'], quote=True)}" target="_blank" rel="noopener noreferrer">
+                    🌐 {html.escape(fac['url_label'])} ↗
+                </a>
+                {sec_link_html}
+            </div>
+        </div>
+        """
+    )
+
+
+def render_facilities_finder() -> None:
+    st.markdown("#### 📍 Gdzie wykonać badanie?")
+    st.caption(
+        "Wpisz nazwę miejscowości, aby sprawdzić, w której placówce z naszej bazy (Radomskie Centrum Onkologii, "
+        "POLMED Diagnostyka oraz Centra Medyczne POLMED) możesz wykonać badania i przejść od razu na jej stronę."
+    )
+
+    col_city, col_exam = st.columns([3, 2])
+    with col_city:
+        city_query = st.text_input(
+            "Miejscowość",
+            value=st.session_state.facilities_city_query,
+            placeholder="Wpisz miejscowość, np. Radom, Płock, Warszawa, Gdańsk, Gorzów...",
+            key="fac_page_city_input",
+        )
+        st.session_state.facilities_city_query = city_query
+
+    exam_keys = ["ALL"] + list(EXAMS.keys())
+    cur_exam_filter = st.session_state.facilities_exam_filter
+    if cur_exam_filter not in exam_keys:
+        cur_exam_filter = "ALL"
+    with col_exam:
+        chosen_exam = st.selectbox(
+            "Filtruj po badaniu (opcjonalnie)",
+            exam_keys,
+            index=exam_keys.index(cur_exam_filter),
+            format_func=lambda k: "Wszystkie badania" if k == "ALL" else EXAMS[k]["short"],
+            key="fac_page_exam_select",
+        )
+        st.session_state.facilities_exam_filter = chosen_exam
+
+    exam_filter_val = None if chosen_exam == "ALL" else chosen_exam
+    avail_cities = get_available_cities(exam_filter_val)
+
+    if avail_cities:
+        render_html(
+            f'<div class="facility-cities-hint"><strong>Miejscowości w bazie ({len(avail_cities)}):</strong> '
+            f'{html.escape(", ".join(avail_cities))}</div>'
+        )
+    else:
+        render_html(
+            '<div class="oled-card">Dla wybranego badania nie ma jeszcze przypisanej placówki w lokalnej bazie. '
+            'Sprawdź aktualną dostępność na stronach <a href="https://onkologiaradom.pl/" target="_blank" rel="noopener noreferrer">onkologiaradom.pl</a> '
+            'lub <a href="https://polmed.pl/placowki/?typ=diagnostics" target="_blank" rel="noopener noreferrer">polmed.pl/placowki</a>.</div>'
+        )
+        return
+
+    matches = search_facilities(city_query=city_query, exam_key=exam_filter_val)
+
+    if not matches:
+        exam_txt = f" wykonującej badanie <strong>{html.escape(EXAMS[exam_filter_val]['short'])}</strong>" if exam_filter_val else ""
+        render_html(
+            f"""
+            <div class="oled-card">
+                <h4>Brak placówki dla miejscowości „{html.escape(city_query.strip())}”</h4>
+                <p style="margin:0 0 8px 0; color:var(--text-soft) !important;">
+                    W naszej bazie nie znaleziono placówki{exam_txt} w tej miejscowości.
+                    Sprawdź listę dostępnych miast powyżej lub wyczyść pole wyszukiwania.
+                </p>
+                <div class="facility-links" style="margin-top:8px;">
+                    <a class="facility-link-btn" href="https://polmed.pl/placowki/?typ=diagnostics" target="_blank" rel="noopener noreferrer">🌐 Wszystkie placówki POLMED ↗</a>
+                    <a class="facility-link-btn secondary" href="https://onkologiaradom.pl/" target="_blank" rel="noopener noreferrer">🏥 Radomskie Centrum Onkologii ↗</a>
+                </div>
+            </div>
+            """
+        )
+        return
+
+    st.caption(f"Znalezione placówki: {len(matches)}")
+    for fac in matches:
+        _render_facility_card(fac, highlight_exam=exam_filter_val)
 
 
 def render_exams_grid() -> None:
@@ -296,6 +450,7 @@ def render_exams_grid() -> None:
 
 def _commit_new_exam(entry: dict) -> None:
     st.session_state.saved_exams.append(entry)
+    st.session_state.saved_exams = sort_exams_by_date(st.session_state.saved_exams)
     st.session_state.deleted_notice = None
     st.session_state.confirm_delete_id = None
     st.session_state.pending_exam_entry = None
@@ -526,7 +681,56 @@ def render_exam_details() -> None:
         """
     )
 
+    # Wyszukiwarka placówek wykonujących TO konkretne badanie po miejscowości
+    st.markdown(f"#### 📍 Gdzie wykonać badanie {ex['short']}?")
+    avail_for_exam = get_available_cities(ex_key)
+    if avail_for_exam:
+        render_html(
+            f'<div class="facility-cities-hint">Wpisz swoją miejscowość, aby zobaczyć placówki i link do strony. '
+            f'<strong>Dostępne miejscowości w bazie dla {html.escape(ex["short"])}:</strong> '
+            f'{html.escape(", ".join(avail_for_exam))}</div>'
+        )
+        city_input_exam = st.text_input(
+            "Wpisz miejscowość",
+            placeholder=f"np. {avail_for_exam[0]}" + (f", {avail_for_exam[1]}" if len(avail_for_exam) > 1 else ""),
+            key=f"exam_city_lookup_{ex_key}",
+            label_visibility="collapsed",
+        ).strip()
+
+        if city_input_exam:
+            found_facs = search_facilities(city_query=city_input_exam, exam_key=ex_key)
+            if not found_facs:
+                render_html(
+                    f"""
+                    <div class="oled-card">
+                        Brak placówki w bazie dla <strong>{html.escape(ex['short'])}</strong> w miejscowości
+                        <strong>„{html.escape(city_input_exam)}”</strong>.
+                        Sprawdź listę dostępnych miejscowości powyżej albo przejdź do pełnej listy:
+                        <div class="facility-links" style="margin-top:8px;">
+                            <a class="facility-link-btn" href="https://polmed.pl/placowki/?typ=diagnostics" target="_blank" rel="noopener noreferrer">🌐 Placówki POLMED ↗</a>
+                            <a class="facility-link-btn secondary" href="https://onkologiaradom.pl/" target="_blank" rel="noopener noreferrer">🏥 Radomskie Centrum Onkologii ↗</a>
+                        </div>
+                    </div>
+                    """
+                )
+            else:
+                for fac in found_facs:
+                    _render_facility_card(fac, highlight_exam=ex_key)
+                    if st.button(
+                        f"➕ Wybierz „{fac['name']}” do formularza poniżej",
+                        key=f"pick_fac_{ex_key}_{fac['id']}",
+                        use_container_width=True,
+                    ):
+                        st.session_state[f"prefill_clinic_{ex_key}"] = fac["name"]
+                        st.rerun()
+    else:
+        render_html(
+            f'<div class="facility-cities-hint">Dla badania <strong>{html.escape(ex["short"])}</strong> nie ma jeszcze przypisanej pracowni w bazie – '
+            f'możesz sprawdzić aktualną ofertę w zakładce <strong>📍 Gdzie wykonać badanie</strong> lub wpisać swoją pracownię ręcznie poniżej.</div>'
+        )
+
     st.markdown("#### 📅 Ustaw termin i codzienne przypomnienia")
+    prefilled_clinic = st.session_state.get(f"prefill_clinic_{ex_key}", "")
     with st.form("add_exam_form"):
         col_d, col_t, col_r = st.columns(3)
         with col_d:
@@ -538,7 +742,11 @@ def render_exam_details() -> None:
 
         col_c, col_n = st.columns(2)
         with col_c:
-            clinic = st.text_input("Pracownia / szpital (opcjonalnie)", placeholder="np. Zakład Diagnostyki Obrazowej")
+            clinic = st.text_input(
+                "Pracownia / szpital (opcjonalnie)",
+                value=prefilled_clinic,
+                placeholder="np. Radomskie Centrum Onkologii",
+            )
         with col_n:
             notes = st.text_input("Własne notatki (opcjonalnie)", placeholder="np. nazwa preparatu, tel. do rejestracji")
 
@@ -912,8 +1120,16 @@ def render_my_exams() -> None:
         )
         return
 
-    for entry in st.session_state.saved_exams:
+    ordered_exams = sort_exams_by_date(st.session_state.saved_exams)
+    has_upcoming = any(days_until(e["date"]) >= 0 for e in ordered_exams)
+    past_header_shown = False
+
+    for entry in ordered_exams:
         d_left = days_until(entry["date"])
+        if d_left < 0 and has_upcoming and not past_header_shown:
+            past_header_shown = True
+            render_html('<hr class="nav-divider">')
+            st.markdown("##### Zakończone badania")
         if d_left < 0:
             badge_html = '<span class="badge badge-done">Zakończone</span>'
         elif d_left == 0:
@@ -985,8 +1201,11 @@ def render_my_exams() -> None:
                 key=f"ics_{entry['id']}",
             )
 
-        # Checklista zawsze rozwinięta od razu po zapisaniu badania
-        with st.expander(f"✅ Checklista przygotowania ({entry['exam_short']} – {entry['date']})", expanded=True):
+        # Checklista zawsze rozwinięta dla zaplanowanych badań (zakończone z przeszłości domyślnie zwinięte)
+        with st.expander(
+            f"✅ Checklista przygotowania ({entry['exam_short']} – {entry['date']})",
+            expanded=(d_left >= 0),
+        ):
             changed = False
             for c_idx, item in enumerate(checklist):
                 val = st.checkbox(item["text"], value=item["done"], key=f"chk_{entry['id']}_{c_idx}")
@@ -1351,6 +1570,8 @@ def main() -> None:
         render_knowledge_base_detail()
     elif st.session_state.page == "porownania":
         render_comparisons_base()
+    elif st.session_state.page == "placowki":
+        render_facilities_finder()
     elif st.session_state.page == "moje":
         render_my_exams()
     elif st.session_state.page == "przypomnienia":

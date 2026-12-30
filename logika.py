@@ -42,7 +42,7 @@ def sanitize_exams_list(data: object) -> list[dict]:
         except ValueError:
             continue
         valid.append(clean_item)
-    return valid
+    return sort_exams_by_date(valid)
 
 
 def days_until(date_str: str) -> int:
@@ -50,9 +50,22 @@ def days_until(date_str: str) -> int:
     return (target - date.today()).days
 
 
+def sort_exams_by_date(saved_exams: list[dict]) -> list[dict]:
+    """
+    Sortuje zapisane badania chronologicznie:
+    - nadchodzące (od dziś w przód): od najbliższego terminu (data + godzina) do najpóźniejszego,
+    - zakończone (z przeszłości): poniżej nadchodzących, od ostatnio zakończonego.
+    """
+    upcoming = [e for e in saved_exams if days_until(e["date"]) >= 0]
+    past = [e for e in saved_exams if days_until(e["date"]) < 0]
+    upcoming_sorted = sorted(upcoming, key=lambda x: (x["date"], x["time"]))
+    past_sorted = sorted(past, key=lambda x: (x["date"], x["time"]), reverse=True)
+    return upcoming_sorted + past_sorted
+
+
 def get_upcoming_exams(saved_exams: list[dict]) -> list[dict]:
     upcoming = [e for e in saved_exams if days_until(e["date"]) >= 0]
-    return sorted(upcoming, key=lambda x: f"{x['date']} {x['time']}")
+    return sorted(upcoming, key=lambda x: (x["date"], x["time"]))
 
 
 def get_daily_message(exam_key: str, variant_name: str, days_left: int) -> tuple[str, bool]:

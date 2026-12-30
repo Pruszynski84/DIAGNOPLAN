@@ -391,10 +391,13 @@ def get_css(
     }}
     {NAV_GRID_SELECTOR} > div:nth-child(5),
     {NAV_GRID_SELECTOR} > div:nth-child(6),
+    {NAV_GRID_SELECTOR} > div:nth-child(7),
     {NAV_GRID_SELECTOR} > div.st-key-nav_wiedza,
     {NAV_GRID_SELECTOR} > div:has(.st-key-nav_wiedza),
     {NAV_GRID_SELECTOR} > div.st-key-nav_porownania,
-    {NAV_GRID_SELECTOR} > div:has(.st-key-nav_porownania) {{
+    {NAV_GRID_SELECTOR} > div:has(.st-key-nav_porownania),
+    {NAV_GRID_SELECTOR} > div.st-key-nav_placowki,
+    {NAV_GRID_SELECTOR} > div:has(.st-key-nav_placowki) {{
         grid-column: 1 / -1 !important;
     }}
     {NAV_GRID_SELECTOR} [data-testid="stButton"],
@@ -1869,6 +1872,115 @@ def get_css(
         font-weight: 800;
         color: var(--disclaimer-text);
         margin-bottom: 4px;
+    }}
+
+    /* ============================================================
+       WYSZUKIWARKA PLACÓWEK ("GDZIE WYKONAĆ BADANIE")
+       ============================================================ */
+    .facility-card {{
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 18px;
+        padding: 15px 17px;
+        margin: 0 0 10px 0;
+        box-shadow: var(--card-shadow);
+    }}
+    .facility-card.rco {{
+        border-color: var(--accent);
+        border-left: 4px solid var(--accent);
+    }}
+    .facility-head {{
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+    }}
+    .facility-name {{
+        font-size: 15.5px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.3;
+    }}
+    .facility-meta {{
+        font-size: 13px;
+        color: var(--text-soft);
+        line-height: 1.48;
+        margin-top: 3px;
+    }}
+    .facility-meta a {{
+        color: var(--accent-text);
+        font-weight: 700;
+        text-decoration: none;
+    }}
+    .facility-meta a:hover {{
+        text-decoration: underline;
+    }}
+    .facility-note {{
+        font-size: 12.5px;
+        color: var(--text-muted);
+        line-height: 1.42;
+        margin-top: 6px;
+    }}
+    .facility-tags {{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 9px;
+    }}
+    .facility-tag {{
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: var(--badge-bg);
+        color: var(--badge-text);
+        border: 1px solid var(--badge-border);
+    }}
+    .facility-links {{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 11px;
+    }}
+    .facility-link-btn {{
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 12px;
+        background: var(--accent-grad);
+        color: #FFFFFF !important;
+        text-decoration: none !important;
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(15, 144, 133, 0.22);
+        transition: transform 0.15s ease, opacity 0.15s ease;
+    }}
+    .facility-link-btn:hover {{
+        opacity: 0.94;
+        transform: translateY(-1px);
+    }}
+    .facility-link-btn.secondary {{
+        background: var(--btn-bg);
+        color: var(--btn-text) !important;
+        border: 1px solid var(--btn-border);
+        box-shadow: none;
+    }}
+    .facility-link-btn.secondary:hover {{
+        border-color: var(--accent);
+        background: var(--btn-hover);
+    }}
+    .facility-cities-hint {{
+        font-size: 12.5px;
+        color: var(--text-muted);
+        line-height: 1.45;
+        margin: 4px 0 10px 0;
+    }}
+    .facility-cities-hint strong {{
+        color: var(--text-soft);
     }}
 </style>
 """
