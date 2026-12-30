@@ -114,6 +114,8 @@ def init_state() -> None:
         st.session_state.show_about_inline = False
     if "show_author_inline" not in st.session_state:
         st.session_state.show_author_inline = False
+    if "show_legal_inline" not in st.session_state:
+        st.session_state.show_legal_inline = False
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -1259,6 +1261,38 @@ def _render_author_modal_content() -> None:
     )
 
 
+def _render_legal_modal_content() -> None:
+    render_html(
+        """
+        <div class="about-card">
+            <h4>© Prawa autorskie i własność intelektualna</h4>
+            <p>
+                <strong>© 2026–2027 Łukasz Pruszyński. Wszelkie prawa zastrzeżone.</strong><br>
+                Aplikacja <strong>DIAGNOPLAN</strong>, jej nazwa, logotyp, identyfikacja wizualna, kod źródłowy,
+                układ interfejsu, autorska koncepcja realizacyjna oraz wszystkie opracowania merytoryczne
+                (instrukcje przygotowania, Baza wiedzy o badaniach, Baza porównań radiologicznych i system kontroli kolizji)
+                stanowią własność intelektualną autora – <strong>Łukasza Pruszyńskiego</strong>.
+            </p>
+        </div>
+        <div class="about-card">
+            <h4>⚖️ Podstawa ochrony prawnej</h4>
+            <ul>
+                <li><strong>Ustawa z dnia 4 lutego 1994 r. o prawie autorskim i prawach pokrewnych</strong> – obejmuje ochroną aplikację jako program komputerowy (art. 74), strukturę i układ ekranów, teksty, opracowania oraz grafiki i ikony.</li>
+                <li><strong>Ustawa z dnia 16 kwietnia 1993 r. o zwalczaniu nieuczciwej konkurencji</strong> – chroni nazwę <strong>DIAGNOPLAN</strong>, oznaczenie projektu oraz oryginalną koncepcję wdrożeniową przed bezprawnym kopiowaniem i naśladownictwem mogącym wprowadzać w błąd co do pochodzenia narzędzia.</li>
+                <li><strong>Ustawa z dnia 23 kwietnia 1964 r. – Kodeks cywilny</strong> – w zakresie ochrony dóbr osobistych oraz prawa do autorstwa projektu.</li>
+            </ul>
+        </div>
+        <div class="about-note" style="margin-bottom:4px;">
+            <strong class="about-sec-head">🚫 Zakaz kopiowania i używania bez zgody</strong>
+            Z aplikacji można korzystać bezpłatnie wyłącznie na własny użytek osobisty. Kopiowanie, powielanie,
+            modyfikowanie, rozpowszechnianie w całości lub we fragmentach, wykorzystywanie komercyjne lub instytucjonalne
+            oraz posługiwanie się nazwą i logo <strong>DIAGNOPLAN</strong> bez uprzedniej pisemnej zgody autora jest zabronione
+            i może skutkować odpowiedzialnością cywilną oraz karną przewidzianą w obowiązujących przepisach prawa.
+        </div>
+        """
+    )
+
+
 _ABOUT_DIALOG_DECORATOR = getattr(st, "dialog", None) or getattr(st, "experimental_dialog", None)
 
 if _ABOUT_DIALOG_DECORATOR is not None:
@@ -1271,16 +1305,28 @@ if _ABOUT_DIALOG_DECORATOR is not None:
     def open_author_dialog() -> None:
         _render_author_modal_content()
 
+    @_ABOUT_DIALOG_DECORATOR("⚖️ Prawa autorskie i zastrzeżenia")
+    def open_legal_dialog() -> None:
+        _render_legal_modal_content()
+
 else:
 
     def open_about_dialog() -> None:
         st.session_state.show_author_inline = False
+        st.session_state.show_legal_inline = False
         st.session_state.show_about_inline = not st.session_state.show_about_inline
         st.rerun()
 
     def open_author_dialog() -> None:
         st.session_state.show_about_inline = False
+        st.session_state.show_legal_inline = False
         st.session_state.show_author_inline = not st.session_state.show_author_inline
+        st.rerun()
+
+    def open_legal_dialog() -> None:
+        st.session_state.show_about_inline = False
+        st.session_state.show_author_inline = False
+        st.session_state.show_legal_inline = not st.session_state.show_legal_inline
         st.rerun()
 
 
@@ -1320,6 +1366,8 @@ def main() -> None:
             open_about_dialog()
         if st.button("👤 O autorze", key="about_author_btn"):
             open_author_dialog()
+        if st.button("⚖️ Prawa autorskie", key="about_legal_btn"):
+            open_legal_dialog()
 
     if _ABOUT_DIALOG_DECORATOR is None and st.session_state.get("show_about_inline"):
         with st.container(border=True):
@@ -1333,6 +1381,13 @@ def main() -> None:
             _render_author_modal_content()
             if st.button("Zamknij", key="close_author_inline", use_container_width=True):
                 st.session_state.show_author_inline = False
+                st.rerun()
+
+    if _ABOUT_DIALOG_DECORATOR is None and st.session_state.get("show_legal_inline"):
+        with st.container(border=True):
+            _render_legal_modal_content()
+            if st.button("Zamknij", key="close_legal_inline", use_container_width=True):
+                st.session_state.show_legal_inline = False
                 st.rerun()
 
 

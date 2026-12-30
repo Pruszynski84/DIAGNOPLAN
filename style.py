@@ -1764,7 +1764,8 @@ def get_css(
     }}
     {ABOUT_FOOTER_SELECTOR} button,
     .st-key-about_app_btn button,
-    .st-key-about_author_btn button {{
+    .st-key-about_author_btn button,
+    .st-key-about_legal_btn button {{
         width: auto !important;
         min-height: 0 !important;
         padding: 4px 12px !important;
@@ -1776,7 +1777,8 @@ def get_css(
     }}
     {ABOUT_FOOTER_SELECTOR} button p,
     .st-key-about_app_btn button p,
-    .st-key-about_author_btn button p {{
+    .st-key-about_author_btn button p,
+    .st-key-about_legal_btn button p {{
         font-size: 11.5px !important;
         font-weight: 600 !important;
         color: var(--text-muted) !important;
@@ -1785,14 +1787,16 @@ def get_css(
     }}
     {ABOUT_FOOTER_SELECTOR} button:hover,
     .st-key-about_app_btn button:hover,
-    .st-key-about_author_btn button:hover {{
+    .st-key-about_author_btn button:hover,
+    .st-key-about_legal_btn button:hover {{
         background: var(--card-bg) !important;
         border-color: var(--accent) !important;
         transform: none !important;
     }}
     {ABOUT_FOOTER_SELECTOR} button:hover p,
     .st-key-about_app_btn button:hover p,
-    .st-key-about_author_btn button:hover p {{
+    .st-key-about_author_btn button:hover p,
+    .st-key-about_legal_btn button:hover p {{
         color: var(--accent-text) !important;
     }}
 
