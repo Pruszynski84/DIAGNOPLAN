@@ -140,6 +140,11 @@ CONFLICT_ACTIONS_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .conflict-actions-marker))'
 )
 
+ABOUT_FOOTER_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.about-footer-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .about-footer-marker))'
+)
+
 
 def _build_exam_icon_rules() -> str:
     rules = []
@@ -271,11 +276,13 @@ def get_css(
         color: var(--text-muted) !important;
     }}
 
-    /* Logo zawsze wyśrodkowane u góry aplikacji */
+    /* Logo zawsze wyśrodkowane u góry aplikacji wraz z krótkim opisem */
     .logo-header {{
         display: flex;
+        flex-direction: column;
         justify-content: center;
         align-items: center;
+        text-align: center;
         width: 100%;
         padding: 4px 0 10px 0;
         margin: 0 auto;
@@ -293,12 +300,28 @@ def get_css(
     .logo-dark {{
         display: var(--logo-dark-display);
     }}
+    .logo-tagline {{
+        max-width: 560px;
+        margin: 8px auto 2px auto;
+        font-size: 13.5px;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--text-muted);
+        text-align: center;
+        text-wrap: balance;
+    }}
     @media (max-width: 720px) {{
         .logo-header {{
             padding: 2px 0 8px 0;
         }}
         .logo-img {{
             max-width: 230px;
+        }}
+        .logo-tagline {{
+            max-width: 330px;
+            margin: 6px auto 2px auto;
+            font-size: 12.5px;
+            line-height: 1.38;
         }}
     }}
 
@@ -1717,6 +1740,126 @@ def get_css(
         .card-conflict-note.high {{
             color: #F87171;
         }}
+    }}
+
+    /* Malutki, dyskretny przycisk "O aplikacji • O autorze" na samym dole */
+    {ABOUT_FOOTER_SELECTOR} {{
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: center !important;
+        align-items: center !important;
+        width: 100% !important;
+        margin: 8px 0 0 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+    }}
+    {ABOUT_FOOTER_SELECTOR} > div:has(.about-footer-marker) {{
+        display: none !important;
+    }}
+    {ABOUT_FOOTER_SELECTOR} > div,
+    {ABOUT_FOOTER_SELECTOR} [data-testid="stButton"] {{
+        width: auto !important;
+        margin: 0 !important;
+    }}
+    {ABOUT_FOOTER_SELECTOR} button,
+    .st-key-about_app_btn button {{
+        width: auto !important;
+        min-height: 0 !important;
+        padding: 4px 12px !important;
+        border-radius: 999px !important;
+        background: transparent !important;
+        border: 1px solid var(--card-border) !important;
+        box-shadow: none !important;
+        line-height: 1.2 !important;
+    }}
+    {ABOUT_FOOTER_SELECTOR} button p,
+    .st-key-about_app_btn button p {{
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        color: var(--text-muted) !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+    }}
+    {ABOUT_FOOTER_SELECTOR} button:hover,
+    .st-key-about_app_btn button:hover {{
+        background: var(--card-bg) !important;
+        border-color: var(--accent) !important;
+        transform: none !important;
+    }}
+    {ABOUT_FOOTER_SELECTOR} button:hover p,
+    .st-key-about_app_btn button:hover p {{
+        color: var(--accent-text) !important;
+    }}
+
+    /* Sekcje wewnątrz okna "O aplikacji • O autorze" */
+    .about-card {{
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 15px;
+        padding: 13px 15px;
+        margin: 0 0 10px 0;
+        color: var(--text-soft);
+        font-size: 13.3px;
+        line-height: 1.5;
+    }}
+    .about-card h4 {{
+        margin: 0 0 6px 0;
+        font-size: 14.5px;
+        font-weight: 800;
+        color: var(--text) !important;
+    }}
+    .about-card p {{
+        margin: 0;
+        color: var(--text-soft) !important;
+    }}
+    .about-card ul {{
+        margin: 4px 0 0 0;
+        padding-left: 18px;
+    }}
+    .about-card li {{
+        margin-bottom: 6px;
+        color: var(--text-soft) !important;
+    }}
+    .about-card li:last-child {{
+        margin-bottom: 0;
+    }}
+    .about-card strong {{
+        color: var(--text);
+    }}
+    .about-privacy {{
+        background: var(--badge-bg);
+        border: 1px solid var(--badge-border);
+        border-radius: 15px;
+        padding: 12px 15px;
+        margin: 0 0 10px 0;
+        font-size: 13.2px;
+        line-height: 1.48;
+        color: var(--text-soft);
+    }}
+    .about-privacy strong.about-sec-head {{
+        display: block;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--accent-text);
+        margin-bottom: 4px;
+    }}
+    .about-note {{
+        background: var(--disclaimer-bg);
+        border: 1px solid var(--disclaimer-border);
+        border-left: 4px solid var(--disclaimer-border);
+        border-radius: 14px;
+        padding: 12px 15px;
+        margin: 0 0 4px 0;
+        font-size: 13px;
+        line-height: 1.48;
+        color: var(--disclaimer-text);
+    }}
+    .about-note strong.about-sec-head {{
+        display: block;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--disclaimer-text);
+        margin-bottom: 4px;
     }}
 </style>
 """

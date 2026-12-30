@@ -110,6 +110,8 @@ def init_state() -> None:
         st.session_state.pending_exam_entry = None
     if "pending_conflict_report" not in st.session_state:
         st.session_state.pending_conflict_report = None
+    if "show_about_inline" not in st.session_state:
+        st.session_state.show_about_inline = False
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -139,6 +141,9 @@ def render_doctor_notice() -> None:
     )
 
 
+APP_TAGLINE = "Przewodnik pacjenta przed badaniami — przygotowanie krok po kroku, terminy i słownik opisów."
+
+
 def render_logo() -> None:
     light_b64 = _load_logo_b64("logo_light.png")
     dark_b64 = _load_logo_b64("logo_dark.png")
@@ -149,19 +154,21 @@ def render_logo() -> None:
             <div class="logo-header">
                 <img class="logo-img logo-light" src="data:image/png;base64,{light_b64}" alt="DIAGNOPLAN by Pruszyński 2027" />
                 <img class="logo-img logo-dark" src="data:image/png;base64,{dark_b64}" alt="DIAGNOPLAN by Pruszyński 2027" />
+                <div class="logo-tagline">{html.escape(APP_TAGLINE)}</div>
             </div>
             """
         )
     else:
         render_html(
-            """
-            <div class="logo-header" style="flex-direction:column; text-align:center;">
+            f"""
+            <div class="logo-header">
                 <div style="font-size:28px; font-weight:800; letter-spacing:0.6px;">
                     DIAGNO<span style="color:var(--accent);">PLAN</span>
                 </div>
                 <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">
                     by Pruszyński 2027
                 </div>
+                <div class="logo-tagline">{html.escape(APP_TAGLINE)}</div>
             </div>
             """
         )
@@ -1187,6 +1194,54 @@ def _safe_get_css(
             return base_css + extra_css
 
 
+def _render_about_modal_content() -> None:
+    render_html(
+        """
+        <div class="about-card">
+            <h4>🩺 Czym jest DIAGNOPLAN?</h4>
+            <p>
+                To bezpłatne narzędzie dla pacjentów, które pomaga spokojnie i dobrze przygotować się do badań diagnostycznych —
+                od tomografii, rezonansu, PET-CT, mammografii i USG, po biopsje, endoskopię, badania krwi, EEG czy EMG.
+                Zamiast szukać sprzecznych informacji w internecie, masz w jednym miejscu konkretny plan działania.
+            </p>
+        </div>
+        <div class="about-card">
+            <h4>✅ W czym pomaga aplikacja:</h4>
+            <ul>
+                <li><strong>Przygotowanie krok po kroku:</strong> wiesz, co załatwić kilka dni wcześniej, jak przygotować się dzień przed i co zabrać do pracowni, a każdy punkt możesz odhaczyć na checkliście.</li>
+                <li><strong>Pilnowanie terminów i bezpieczeństwa:</strong> przypomnienia możesz wrzucić jednym kliknięciem do kalendarza w telefonie, a przy zapisywaniu kilku badań aplikacja ostrzeże przed kolizją (np. dwoma badaniami z kontrastem w krótkim odstępie).</li>
+                <li><strong>Zrozumienie badania i wyniku:</strong> w Bazie wiedzy sprawdzisz, na czym polega badanie i czy potrzebujesz skierowania, a w Bazie porównań radiologicznych rozszyfrujesz określenia z opisów (jak <em>mleczna szyba</em> czy <em>plaster miodu</em>).</li>
+            </ul>
+        </div>
+        <div class="about-privacy">
+            <strong class="about-sec-head">🔒 Twoja prywatność:</strong>
+            Aplikacja nie wymaga konta ani logowania. Zapisane terminy i notatki przechowywane są wyłącznie w pamięci Twojego telefonu lub komputera — nikt inny ich nie widzi.
+        </div>
+        <div class="about-note">
+            <strong class="about-sec-head">👨‍⚕️ Ważna uwaga:</strong>
+            Projekt powstał z wieloletniej praktyki w diagnostyce obrazowej (<em>by Łukasz Pruszyński</em>).
+            Ma charakter organizacyjno-edukacyjny — nie zastępuje konsultacji medycznej.
+            O przyjmowaniu leków, ostatecznym przygotowaniu i interpretacji wyniku zawsze decyduje lekarz oraz zalecenia Twojej pracowni.
+        </div>
+        """
+    )
+
+
+_ABOUT_DIALOG_DECORATOR = getattr(st, "dialog", None) or getattr(st, "experimental_dialog", None)
+
+if _ABOUT_DIALOG_DECORATOR is not None:
+
+    @_ABOUT_DIALOG_DECORATOR("ℹ️ O aplikacji • O autorze")
+    def open_about_dialog() -> None:
+        _render_about_modal_content()
+
+else:
+
+    def open_about_dialog() -> None:
+        st.session_state.show_about_inline = not st.session_state.show_about_inline
+        st.rerun()
+
+
 def main() -> None:
     init_state()
     sync_device_storage(set(THEME_OPTIONS.keys()))
@@ -1216,6 +1271,18 @@ def main() -> None:
     render_html(
         '<div class="app-footer">DIAGNOPLAN by Pruszyński 2027 • Dane zapisywane wyłącznie w pamięci Twojego urządzenia • Za interpretację wyników zawsze odpowiada lekarz kierujący</div>'
     )
+
+    with st.container():
+        render_html('<div class="about-footer-marker"></div>')
+        if st.button("ℹ️ O aplikacji • O autorze", key="about_app_btn"):
+            open_about_dialog()
+
+    if _ABOUT_DIALOG_DECORATOR is None and st.session_state.get("show_about_inline"):
+        with st.container(border=True):
+            _render_about_modal_content()
+            if st.button("Zamknij", key="close_about_inline", use_container_width=True):
+                st.session_state.show_about_inline = False
+                st.rerun()
 
 
 if __name__ == "__main__":
