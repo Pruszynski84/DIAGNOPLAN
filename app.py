@@ -11,6 +11,7 @@ from baza_porownan import COMPARISON_CATEGORIES, RADIOLOGY_COMPARISONS
 from baza_wiedzy import COMMON_RADIOLOGY_GLOSSARY, INTERPRETATION_NOTICE, KNOWLEDGE_BASE
 from ikony import get_exam_svg_data_uri, get_variant_svg_data_uri
 from logika import (
+    analyze_exam_conflicts,
     build_ics_calendar,
     days_until,
     get_daily_message,
@@ -76,6 +77,10 @@ def init_state() -> None:
         st.session_state.deleted_notice = None
     if "selected_plan_exam_id" not in st.session_state:
         st.session_state.selected_plan_exam_id = None
+    if "pending_exam_entry" not in st.session_state:
+        st.session_state.pending_exam_entry = None
+    if "pending_conflict_report" not in st.session_state:
+        st.session_state.pending_conflict_report = None
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -249,6 +254,143 @@ def render_exams_grid() -> None:
     )
 
 
+def _commit_new_exam(entry: dict) -> None:
+    st.session_state.saved_exams.append(entry)
+    st.session_state.deleted_notice = None
+    st.session_state.confirm_delete_id = None
+    st.session_state.pending_exam_entry = None
+    st.session_state.pending_conflict_report = None
+    mark_device_storage_dirty()
+    st.session_state.page = "moje"
+
+
+def _render_conflict_dialog_body() -> None:
+    entry = st.session_state.get("pending_exam_entry")
+    report = st.session_state.get("pending_conflict_report")
+    if not entry or not report:
+        return
+
+    dt_new = datetime.strptime(entry["date"], "%Y-%m-%d").date()
+    date_pl = dt_new.strftime("%d.%m.%Y")
+
+    # Podsumowanie już zapisanych badań w tym dniu (jeśli są)
+    if report["day_summary"]:
+        rows_html = []
+        for item in report["day_summary"]:
+            contrast_tag = " • 💧 kontrast" if item["has_contrast"] else ""
+            rows_html.append(
+                f'<div class="conflict-day-item">'
+                f'<span><strong>{html.escape(item["exam_short"])}</strong> ({html.escape(item["variant"])}{contrast_tag})</span>'
+                f'<span>🕒 {html.escape(item["time"])}–{html.escape(item["end_time"])}</span>'
+                f'</div>'
+            )
+        render_html(
+            f"""
+            <div class="conflict-day-box">
+                <div class="conflict-day-title">📅 Już zapisane badania w dniu {date_pl}</div>
+                {"".join(rows_html)}
+                <div class="conflict-day-item" style="color:var(--accent-text);">
+                    <span><strong>+ Nowe: {html.escape(entry['exam_short'])}</strong> ({html.escape(entry['variant'])})</span>
+                    <span>🕒 {html.escape(entry['time'])} (ok. {html.escape(report['new_duration_label'])})</span>
+                </div>
+            </div>
+            """
+        )
+
+    # Lista wykrytych kolizji i ostrzeżeń
+    for w in report["warnings"]:
+        sev_cls = "high" if w["severity"] == "high" else "medium"
+        ico = "🚨" if w["severity"] == "high" else "⚠️"
+        sug_html = (
+            f'<div class="conflict-card-sug">💡 {html.escape(w["suggestion"])}</div>'
+            if w.get("suggestion")
+            else ""
+        )
+        render_html(
+            f"""
+            <div class="conflict-card {sev_cls}">
+                <div class="conflict-card-title">{ico} {html.escape(w['title'])}</div>
+                <div class="conflict-card-reason">{html.escape(w['reason'])}</div>
+                {sug_html}
+            </div>
+            """
+        )
+
+    if report["has_contrast_issue"]:
+        q_txt = "Zalecamy zmianę terminu ze względu na bezpieczeństwo nerek. Co chcesz zrobić?"
+    elif report["has_high"]:
+        q_txt = "Wykryto istotną kolizję terminu lub przygotowania. Co chcesz zrobić?"
+    else:
+        q_txt = "Czy na pewno chcesz zapisać kolejne badanie w tym samym dniu?"
+    render_html(f'<div class="conflict-question">{q_txt}</div>')
+
+    with st.container():
+        render_html('<div class="conflict-actions-marker"></div>')
+
+        # Opcja 1: Bezpieczna godzina tego samego dnia (tylko gdy to czysta kolizja czasowa bez przeciwwskazań do łączenia w tym dniu)
+        if report.get("suggested_time"):
+            sug_t = report["suggested_time"]
+            if st.button(
+                f"🕒 Zapisz tego samego dnia ({date_pl}) o bezpiecznej godz. {sug_t}",
+                key="conflict_accept_same_day_time",
+                type="primary",
+                use_container_width=True,
+            ):
+                updated = dict(entry)
+                updated["time"] = sug_t
+                _commit_new_exam(updated)
+                st.rerun()
+
+        # Opcja 2: Sugerowany inny wolny dzień (np. +2 dni przy kontraście/izotopie)
+        if report.get("suggested_date"):
+            sug_d_str = report["suggested_date"]
+            sug_d_pl = datetime.strptime(sug_d_str, "%Y-%m-%d").strftime("%d.%m.%Y")
+            btn_type = "primary" if not report.get("suggested_time") else "secondary"
+            if st.button(
+                f"📅 Zmień termin na sugerowany: {sug_d_pl} o godz. {entry['time']}",
+                key="conflict_accept_new_date",
+                type=btn_type,
+                use_container_width=True,
+            ):
+                updated = dict(entry)
+                updated["date"] = sug_d_str
+                _commit_new_exam(updated)
+                st.rerun()
+
+        # Opcja 3: Wróć do formularza i zmień ręcznie
+        if st.button(
+            "✏️ Wróć i wybierz inną datę / godzinę ręcznie",
+            key="conflict_cancel_back",
+            use_container_width=True,
+        ):
+            st.session_state.pending_exam_entry = None
+            st.session_state.pending_conflict_report = None
+            st.rerun()
+
+        # Opcja 4: Zapisz mimo ostrzeżenia
+        if st.button(
+            "⚠️ Mimo ostrzeżenia, zapisz wybrany termin",
+            key="conflict_force_save",
+            use_container_width=True,
+        ):
+            _commit_new_exam(dict(entry))
+            st.rerun()
+
+
+_CONFLICT_DIALOG_DECORATOR = getattr(st, "dialog", None) or getattr(st, "experimental_dialog", None)
+
+if _CONFLICT_DIALOG_DECORATOR is not None:
+
+    @_CONFLICT_DIALOG_DECORATOR("⚠️ Sprawdź termin — wykryto kolizję lub kilka badań")
+    def open_conflict_dialog() -> None:
+        _render_conflict_dialog_body()
+
+else:
+
+    def open_conflict_dialog() -> None:
+        st.rerun()
+
+
 def render_exam_details() -> None:
     ex_key = st.session_state.selected_exam
     ex = EXAMS[ex_key]
@@ -376,12 +518,19 @@ def render_exam_details() -> None:
                 "notes": notes.strip(),
                 "checklist": [{"text": t, "done": False} for t in checklist_items],
             }
-            st.session_state.saved_exams.append(new_entry)
-            st.session_state.deleted_notice = None
-            st.session_state.confirm_delete_id = None
-            mark_device_storage_dirty()
-            st.session_state.page = "moje"
-            st.rerun()
+            conflict_report = analyze_exam_conflicts(new_entry, st.session_state.saved_exams)
+            if conflict_report["has_warnings"]:
+                st.session_state.pending_exam_entry = new_entry
+                st.session_state.pending_conflict_report = conflict_report
+                open_conflict_dialog()
+            else:
+                _commit_new_exam(new_entry)
+                st.rerun()
+
+    # Fallback inline (gdyby środowisko nie wspierało okien dialogowych)
+    if _CONFLICT_DIALOG_DECORATOR is None and st.session_state.get("pending_exam_entry"):
+        with st.container(border=True):
+            _render_conflict_dialog_body()
 
 
 def render_knowledge_base_home() -> None:
@@ -746,6 +895,16 @@ def render_my_exams() -> None:
         ref_txt = kb.get("referral_short", "")
         ref_html = f"<div class='card-notes'>📄 {html.escape(ref_txt)}</div>" if ref_txt else ""
 
+        card_conflict = analyze_exam_conflicts(entry, st.session_state.saved_exams, exclude_id=entry["id"])
+        conflict_note_html = ""
+        if d_left >= 0 and card_conflict["has_warnings"]:
+            real_issues = [w for w in card_conflict["warnings"] if w["category"] != "multi_day"]
+            if real_issues:
+                top_w = sorted(real_issues, key=lambda x: 0 if x["severity"] == "high" else 1)[0]
+                c_cls = "card-conflict-note high" if top_w["severity"] == "high" else "card-conflict-note"
+                ico = "🚨" if top_w["severity"] == "high" else "⚠️"
+                conflict_note_html = f"<div class='{c_cls}'>{ico} <strong>Uwaga na kolizję:</strong> {html.escape(top_w['title'])}</div>"
+
         pct = int(round((done_cnt / total_cnt) * 100)) if total_cnt else 0
         render_html(
             f"""
@@ -763,6 +922,7 @@ def render_my_exams() -> None:
                 {ref_html}
                 {clinic_html}
                 {notes_html}
+                {conflict_note_html}
                 <div class="card-progress">
                     Postęp przygotowania: {done_cnt}/{total_cnt} ({pct}%)
                 </div>
@@ -911,6 +1071,89 @@ def render_reminders_timeline(upcoming: list[dict]) -> None:
         st.caption("Wyświetlono najbliższe 14 dni. Pełny zestaw powiadomień pobierzesz plikiem .ics w zakładce Terminy.")
 
 
+def _build_plan_fallback_css(plan_exams: list[dict] | None) -> str:
+    if not plan_exams:
+        return ""
+    sel = (
+        '[data-testid="stVerticalBlock"]:has(.plan-grid-marker)'
+        ':not(:has([data-testid="stVerticalBlock"] .plan-grid-marker))'
+    )
+    icon_rules = []
+    for idx, entry in enumerate(plan_exams):
+        child_idx = idx + 2
+        safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(entry.get("id", "")))
+        uri = get_exam_svg_data_uri(entry.get("exam_key", ""))
+        icon_rules.append(
+            f""".st-key-plan_tile_{idx}_{safe_id} button::before,
+{sel} > div:nth-child({child_idx}) button::before {{
+    background-image: url("{uri}");
+}}"""
+        )
+    joined_icons = "\n".join(icon_rules)
+    return f"""
+<style>
+    {sel} {{
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        align-items: stretch !important;
+        margin: 4px 0 14px 0 !important;
+    }}
+    {sel}:has(.plan-grid-1) {{ grid-template-columns: minmax(0, 260px) !important; }}
+    {sel}:has(.plan-grid-2) {{ grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }}
+    {sel}:has(.plan-grid-3) {{ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }}
+    @media (max-width: 720px) {{
+        {sel}, {sel}:has(.plan-grid-2), {sel}:has(.plan-grid-3) {{
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+        }}
+        {sel}:has(.plan-grid-1) {{ grid-template-columns: 1fr !important; }}
+    }}
+    {sel} > div:has(.plan-grid-marker) {{ display: none !important; }}
+    {sel} > div {{ width: 100% !important; min-width: 0 !important; margin: 0 !important; display: flex !important; }}
+    {sel} [data-testid="stButton"] {{ width: 100% !important; display: flex !important; }}
+    {sel} button {{
+        width: 100% !important; height: 100% !important; min-height: 118px !important;
+        display: flex !important; flex-direction: column !important; align-items: center !important;
+        justify-content: flex-start !important; gap: 7px !important; padding: 12px 8px !important;
+        border-radius: 18px !important; border: 2px solid var(--btn-border) !important; text-align: center !important;
+    }}
+    {sel} button::before {{
+        content: "" !important; display: block !important; width: 46px !important; height: 46px !important;
+        border-radius: 12px !important; background-size: contain !important; background-repeat: no-repeat !important;
+        background-position: center !important; flex-shrink: 0 !important;
+    }}
+    {sel} button p {{ margin: 0 !important; line-height: 1.25 !important; text-align: center !important; }}
+    {sel} button p:first-of-type {{ font-size: 14px !important; font-weight: 700 !important; }}
+    {sel} button p:last-of-type:not(:first-of-type) {{ font-size: 12px !important; font-weight: 600 !important; margin-top: 4px !important; }}
+    {sel} button[kind="primary"], {sel} button[data-testid="stBaseButton-primary"] {{
+        background: var(--accent-grad) !important; border: 2px solid var(--accent) !important;
+    }}
+    {sel} button[kind="primary"] p, {sel} button[data-testid="stBaseButton-primary"] p {{ color: #FFFFFF !important; }}
+    {joined_icons}
+    .plan-selected-bar {{
+        display: flex; align-items: center; gap: 12px; background: var(--card-bg);
+        border: 1.5px solid var(--badge-border); border-radius: 16px; padding: 12px 15px; margin: 0 0 14px 0;
+    }}
+    .plan-selected-title {{ font-size: 14.5px; font-weight: 800; color: var(--text); }}
+    .plan-selected-meta {{ font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }}
+</style>
+"""
+
+
+def _safe_get_css(
+    theme_mode: str,
+    active_exam: str | None,
+    plan_exams: list[dict] | None,
+) -> str:
+    try:
+        return get_css(theme_mode, active_exam, plan_exams)
+    except TypeError:
+        base_css = get_css(theme_mode, active_exam)
+        extra_css = _build_plan_fallback_css(plan_exams)
+        return base_css + extra_css
+
+
 def main() -> None:
     init_state()
     sync_device_storage(set(THEME_OPTIONS.keys()))
@@ -918,7 +1161,7 @@ def main() -> None:
     upcoming = get_upcoming_exams(st.session_state.saved_exams)
     active_exam = st.session_state.selected_exam if st.session_state.page == "szczegoly" else None
     plan_exams = upcoming if st.session_state.page == "przypomnienia" else None
-    st.markdown(get_css(st.session_state.theme_mode, active_exam, plan_exams), unsafe_allow_html=True)
+    st.markdown(_safe_get_css(st.session_state.theme_mode, active_exam, plan_exams), unsafe_allow_html=True)
 
     render_header(upcoming)
 

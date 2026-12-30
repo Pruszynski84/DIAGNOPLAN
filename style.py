@@ -135,6 +135,11 @@ PLAN_GRID_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .plan-grid-marker))'
 )
 
+CONFLICT_ACTIONS_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.conflict-actions-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .conflict-actions-marker))'
+)
+
 
 def _build_exam_icon_rules() -> str:
     rules = []
@@ -1583,6 +1588,135 @@ def get_css(
         color: var(--text-muted);
         margin-top: 3px;
         line-height: 1.35;
+    }}
+
+    /* ============================================================
+       OSTRZEŻENIA O KOLIZJACH TERMINÓW I KONTRAŚCIE
+       ============================================================ */
+    .conflict-day-box {{
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        padding: 11px 14px;
+        margin: 0 0 10px 0;
+        font-size: 13px;
+        color: var(--text-soft);
+    }}
+    .conflict-day-title {{
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }}
+    .conflict-day-item {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 0;
+        border-top: 1px solid var(--hr-color);
+        flex-wrap: wrap;
+    }}
+    .conflict-day-item:first-of-type {{
+        border-top: none;
+        padding-top: 2px;
+    }}
+    .conflict-day-item strong {{
+        color: var(--text);
+    }}
+    .conflict-card {{
+        border-radius: 15px;
+        padding: 12px 14px;
+        margin: 0 0 10px 0;
+        line-height: 1.45;
+    }}
+    .conflict-card.high {{
+        background: rgba(239, 68, 68, 0.10);
+        border: 1.5px solid #EF4444;
+        border-left: 5px solid #DC2626;
+    }}
+    .conflict-card.medium {{
+        background: var(--urgent-bg);
+        border: 1.5px solid var(--urgent-border);
+        border-left: 5px solid #F59E0B;
+    }}
+    .conflict-card-title {{
+        font-size: 14px;
+        font-weight: 800;
+        margin-bottom: 5px;
+        color: var(--text);
+    }}
+    .conflict-card.high .conflict-card-title {{
+        color: #DC2626;
+    }}
+    @media (prefers-color-scheme: dark) {{
+        .conflict-card.high .conflict-card-title {{
+            color: #F87171;
+        }}
+    }}
+    .conflict-card-reason {{
+        font-size: 13px;
+        color: var(--text-soft);
+    }}
+    .conflict-card-sug {{
+        font-size: 12.6px;
+        font-weight: 700;
+        color: var(--text);
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px dashed var(--hr-color);
+    }}
+    .conflict-question {{
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text);
+        margin: 10px 0 8px 0;
+        text-align: center;
+    }}
+    {CONFLICT_ACTIONS_SELECTOR} {{
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        margin: 4px 0 4px 0 !important;
+    }}
+    {CONFLICT_ACTIONS_SELECTOR} > div:has(.conflict-actions-marker) {{
+        display: none !important;
+    }}
+    div[class*="st-key-conflict_force_save"] button {{
+        border-color: rgba(239, 68, 68, 0.5) !important;
+    }}
+    div[class*="st-key-conflict_force_save"] button p {{
+        color: #DC2626 !important;
+        font-weight: 700 !important;
+    }}
+    @media (prefers-color-scheme: dark) {{
+        div[class*="st-key-conflict_force_save"] button p {{
+            color: #F87171 !important;
+        }}
+    }}
+
+    /* Zwarty pasek ostrzeżenia na karcie zapisanego terminu (gdy pacjent zapisał mimo kolizji) */
+    .card-conflict-note {{
+        margin-top: 8px;
+        padding: 8px 11px;
+        border-radius: 10px;
+        font-size: 12.2px;
+        line-height: 1.4;
+        background: var(--urgent-bg);
+        border: 1px solid var(--urgent-border);
+        color: var(--urgent-text);
+    }}
+    .card-conflict-note.high {{
+        background: rgba(239, 68, 68, 0.11);
+        border-color: rgba(239, 68, 68, 0.45);
+        color: #DC2626;
+    }}
+    @media (prefers-color-scheme: dark) {{
+        .card-conflict-note.high {{
+            color: #F87171;
+        }}
     }}
 </style>
 """
