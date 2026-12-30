@@ -151,6 +151,11 @@ LOCATE_ROW_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .locate-row-marker))'
 )
 
+CORRECTION_ROW_SELECTOR = (
+    '[data-testid="stVerticalBlock"]:has(.correction-row-marker)'
+    ':not(:has([data-testid="stVerticalBlock"] .correction-row-marker))'
+)
+
 
 def _build_exam_icon_rules() -> str:
     rules = []
@@ -2083,6 +2088,79 @@ def get_css(
     }}
     .geo-banner.approx {{
         border-left-color: #F59E0B;
+    }}
+
+    /* Kompaktowy, mniejszy pasek ręcznej korekty lokalizacji */
+    .geo-correct-label {{
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin: 2px 0 4px 0;
+        line-height: 1.3;
+    }}
+    {CORRECTION_ROW_SELECTOR} {{
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 92px !important;
+        max-width: 420px !important;
+        gap: 6px !important;
+        align-items: center !important;
+        margin: 0 0 11px 0 !important;
+    }}
+    {CORRECTION_ROW_SELECTOR} > div:has(.correction-row-marker) {{
+        display: none !important;
+    }}
+    {CORRECTION_ROW_SELECTOR} > div {{
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }}
+    {CORRECTION_ROW_SELECTOR} [data-testid="stTextInput"] {{
+        margin: 0 !important;
+    }}
+    {CORRECTION_ROW_SELECTOR} [data-testid="stTextInput"] > div {{
+        min-height: 36px !important;
+    }}
+    {CORRECTION_ROW_SELECTOR} [data-testid="stTextInput"] input {{
+        height: 36px !important;
+        min-height: 36px !important;
+        border-radius: 10px !important;
+        padding: 0 11px !important;
+        font-size: 13px !important;
+        line-height: 36px !important;
+    }}
+    {CORRECTION_ROW_SELECTOR} [data-testid="stButton"],
+    {CORRECTION_ROW_SELECTOR} button {{
+        width: 100% !important;
+        margin: 0 !important;
+    }}
+    {CORRECTION_ROW_SELECTOR} button {{
+        height: 36px !important;
+        min-height: 36px !important;
+        padding: 0 10px !important;
+        border-radius: 10px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }}
+    {CORRECTION_ROW_SELECTOR} button p {{
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+        margin: 0 !important;
+    }}
+    @media (max-width: 720px) {{
+        {CORRECTION_ROW_SELECTOR} {{
+            max-width: 100% !important;
+            grid-template-columns: minmax(0, 1fr) 86px !important;
+            gap: 6px !important;
+        }}
+        {CORRECTION_ROW_SELECTOR} button p {{
+            font-size: 12px !important;
+        }}
+    }}
+    .geo-banner.manual {{
+        border-left-color: var(--accent);
+        background: var(--accent-soft-bg);
     }}
 </style>
 """

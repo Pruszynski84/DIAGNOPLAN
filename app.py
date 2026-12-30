@@ -10,10 +10,16 @@ import streamlit as st
 from baza_badan import EXAMS
 from baza_porownan import COMPARISON_CATEGORIES, RADIOLOGY_COMPARISONS
 import baza_placowek as _placowki_mod
-if not hasattr(_placowki_mod, "find_nearest_facilities_by_coords"):
+if not hasattr(_placowki_mod, "find_nearest_facilities_by_coords") or not hasattr(
+    _placowki_mod, "find_nearest_facilities"
+):
     _placowki_mod = importlib.reload(_placowki_mod)
 
 from baza_placowek import FACILITIES, get_available_cities, search_facilities
+
+
+def _fallback_find_nearest_facilities(city_query: str, exam_key: str | None = None, max_cities: int = 3) -> dict:
+    return {"resolved_city": None, "nearest_primary": [], "nearest_other": []}
 
 
 def _fallback_find_nearest_facilities_by_coords(
@@ -26,6 +32,7 @@ def _fallback_find_nearest_facilities_by_coords(
     return {"resolved_city": location_label or None, "nearest_primary": [], "nearest_other": [], "in_city": False}
 
 
+find_nearest_facilities = getattr(_placowki_mod, "find_nearest_facilities", _fallback_find_nearest_facilities)
 find_nearest_facilities_by_coords = getattr(
     _placowki_mod, "find_nearest_facilities_by_coords", _fallback_find_nearest_facilities_by_coords
 )
@@ -158,6 +165,10 @@ def init_state() -> None:
         st.session_state.show_legal_inline = False
     if "facilities_exam_filter" not in st.session_state:
         st.session_state.facilities_exam_filter = "ALL"
+    if "manual_city_override" not in st.session_state:
+        st.session_state.manual_city_override = ""
+    if "correction_input_rev" not in st.session_state:
+        st.session_state.correction_input_rev = 0
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -386,15 +397,169 @@ def _render_facility_card(
     )
 
 
+def _clear_manual_city_override(refresh_auto: bool = False) -> None:
+    st.session_state.manual_city_override = ""
+    st.session_state.correction_input_rev = int(st.session_state.get("correction_input_rev", 0)) + 1
+    if refresh_auto:
+        request_device_location()
+
+
+def _render_compact_city_correction_bar(key_prefix: str) -> None:
+    """
+    Kompaktowy, mniejszy pasek ręcznej korekty lokalizacji (pole + mały przycisk Szukaj),
+    używany gdy automatyczna lokalizacja wskaże złe miasto.
+    """
+    rev = int(st.session_state.get("correction_input_rev", 0))
+    current_override = st.session_state.get("manual_city_override", "")
+
+    lbl_txt = (
+        "✏️ Zmień skorygowaną miejscowość:"
+        if current_override
+        else "✏️ Zła lokalizacja? Wpisz właściwe miasto:"
+    )
+    render_html(f'<div class="geo-correct-label">{lbl_txt}</div>')
+
+    with st.container():
+        render_html('<div class="correction-row-marker"></div>')
+        typed_val = st.text_input(
+            "Korekta miejscowości",
+            value=current_override,
+            placeholder="np. Radom, Kielce, Płock...",
+            label_visibility="collapsed",
+            key=f"corr_city_in_{key_prefix}_{rev}",
+        )
+        clicked = st.button(
+            "🔍 Szukaj",
+            key=f"corr_city_btn_{key_prefix}",
+            type="primary",
+            use_container_width=True,
+        )
+
+    cleaned = typed_val.strip()
+    if clicked:
+        if cleaned != current_override:
+            st.session_state.manual_city_override = cleaned
+            st.session_state.correction_input_rev = rev + 1
+            st.rerun()
+    elif cleaned != current_override:
+        # Enter w polu tekstowym również natychmiast stosuje korektę
+        st.session_state.manual_city_override = cleaned
+        st.session_state.correction_input_rev = rev + 1
+        st.rerun()
+
+
+def _render_manual_correction_results(
+    city_query: str,
+    exam_key: str | None = None,
+    allow_pick_for_exam: str | None = None,
+    key_prefix: str = "page",
+) -> bool:
+    """Wyświetla placówki dla ręcznie skorygowanej miejscowości (lub najbliższą placówkę z odległością w km)."""
+    exam_txt = f" dla badania <strong>{html.escape(EXAMS[exam_key]['short'])}</strong>" if exam_key else ""
+    matches = search_facilities(city_query=city_query, exam_key=exam_key)
+
+    if matches:
+        render_html(
+            f"""
+            <div class="geo-banner manual">
+                <div class="geo-head">✏️ Korekta lokalizacji: {html.escape(city_query)}</div>
+                <div>Pokazujemy placówki{exam_txt} w wybranej miejscowości ({len(matches)}).</div>
+            </div>
+            """
+        )
+        _render_compact_city_correction_bar(key_prefix=key_prefix)
+
+        for fac in matches:
+            _render_facility_card(fac, highlight_exam=exam_key)
+            if allow_pick_for_exam:
+                if st.button(
+                    f"➕ Wybierz „{fac['name']}” do formularza poniżej",
+                    key=f"pick_man_ex_{allow_pick_for_exam}_{fac['id']}",
+                    use_container_width=True,
+                ):
+                    st.session_state[f"prefill_clinic_{allow_pick_for_exam}"] = fac["name"]
+                    st.rerun()
+        return True
+
+    # Brak placówki w dokładnie tym mieście -> znajdź najbliższą na mapie Polski
+    nearest_res = find_nearest_facilities(city_query, exam_key=exam_key, max_cities=3)
+    resolved_city = nearest_res.get("resolved_city")
+    primary = nearest_res.get("nearest_primary", [])
+    others = nearest_res.get("nearest_other", [])
+
+    if resolved_city and primary:
+        top_fac = primary[0]
+        dist_km = top_fac.get("distance_km", 0)
+        dist_txt = f"ok. {dist_km} km w linii prostej" if dist_km > 0 else "w bezpośrednim sąsiedztwie"
+        render_html(
+            f"""
+            <div class="geo-banner manual">
+                <div class="geo-head">✏️ Korekta lokalizacji: {html.escape(resolved_city)}</div>
+                <div>
+                    Nie mamy placówki{exam_txt} w tej miejscowości — najbliżej znajduje się
+                    <strong>{html.escape(top_fac['city'])}</strong> ({dist_txt}).
+                </div>
+            </div>
+            """
+        )
+        _render_compact_city_correction_bar(key_prefix=key_prefix)
+
+        for fac in primary:
+            _render_facility_card(fac, highlight_exam=exam_key, distance_km=fac.get("distance_km"))
+            if allow_pick_for_exam:
+                if st.button(
+                    f"➕ Wybierz „{fac['name']}” do formularza poniżej",
+                    key=f"pick_man_near_p_{allow_pick_for_exam}_{fac['id']}",
+                    use_container_width=True,
+                ):
+                    st.session_state[f"prefill_clinic_{allow_pick_for_exam}"] = fac["name"]
+                    st.rerun()
+
+        if others:
+            render_html('<div class="nearest-subhead">Kolejne najbliższe lokalizacje w bazie:</div>')
+            for fac in others:
+                _render_facility_card(fac, highlight_exam=exam_key, distance_km=fac.get("distance_km"))
+                if allow_pick_for_exam:
+                    if st.button(
+                        f"➕ Wybierz „{fac['name']}” do formularza poniżej",
+                        key=f"pick_man_near_o_{allow_pick_for_exam}_{fac['id']}",
+                        use_container_width=True,
+                    ):
+                        st.session_state[f"prefill_clinic_{allow_pick_for_exam}"] = fac["name"]
+                        st.rerun()
+        return True
+
+    render_html(
+        f"""
+        <div class="geo-status-pill warn">
+            ⚠️ <strong>Nie rozpoznano miejscowości „{html.escape(city_query)}”</strong> — sprawdź pisownię
+            lub wpisz najbliższe większe miasto (np. miasto powiatowe).
+        </div>
+        """
+    )
+    _render_compact_city_correction_bar(key_prefix=key_prefix)
+    return False
+
+
 def _render_detected_location_suggestion(
     exam_key: str | None = None,
     allow_pick_for_exam: str | None = None,
     key_prefix: str = "page",
 ) -> bool:
     """
-    Wyświetla automatycznie wykrytą lokalizację (GPS lub sieć IP) oraz najbliższe placówki.
-    Zwraca True, jeśli udało się wyświetlić wynik dla wykrytej lokalizacji.
+    Wyświetla automatycznie wykrytą lokalizację (GPS lub sieć IP) wraz z kompaktowym paskiem korekty,
+    albo wynik ręcznej korekty, jeśli użytkownik poprawił miasto.
+    Zwraca True, jeśli udało się wyświetlić dopasowane placówki.
     """
+    manual_city = st.session_state.get("manual_city_override", "").strip()
+    if manual_city:
+        return _render_manual_correction_results(
+            city_query=manual_city,
+            exam_key=exam_key,
+            allow_pick_for_exam=allow_pick_for_exam,
+            key_prefix=key_prefix,
+        )
+
     loc_status = st.session_state.get("locate_status", "pending")
     det = st.session_state.get("detected_location")
 
@@ -404,21 +569,24 @@ def _render_detected_location_suggestion(
                 '<div class="geo-status-pill">⏳ <strong>Automatycznie wykrywam Twoją lokalizację...</strong> '
                 'Za chwilę wyświetlimy najbliższe placówki.</div>'
             )
+            _render_compact_city_correction_bar(key_prefix=key_prefix)
             return False
         if loc_status == "failed":
             render_html(
                 '<div class="geo-status-pill warn">⚠️ <strong>Nie udało się automatycznie ustalić lokalizacji</strong> '
-                '(przeglądarka lub blokada reklam mogła ją ograniczyć). Kliknij <strong>Odśwież lokalizację</strong> '
-                'albo sprawdź listę placówek poniżej.</div>'
+                '(przeglądarka lub blokada reklam mogła ją ograniczyć). Wpisz swoje miasto poniżej:</div>'
             )
+            _render_compact_city_correction_bar(key_prefix=key_prefix)
+            return False
+        _render_compact_city_correction_bar(key_prefix=key_prefix)
         return False
 
     if not det.get("in_poland", True):
         render_html(
             '<div class="geo-status-pill warn">🌍 <strong>Wykryto lokalizację spoza Polski</strong> '
-            '(np. aktywny VPN lub iCloud Private Relay). Wyłącz VPN i kliknij <strong>Odśwież lokalizację</strong> '
-            'albo sprawdź pełną listę placówek poniżej.</div>'
+            '(np. aktywny VPN lub iCloud Private Relay). Wpisz swoją miejscowość w Polsce poniżej:</div>'
         )
+        _render_compact_city_correction_bar(key_prefix=key_prefix)
         return False
 
     res = find_nearest_facilities_by_coords(
@@ -434,6 +602,7 @@ def _render_detected_location_suggestion(
     in_city = bool(res.get("in_city", False))
 
     if not primary:
+        _render_compact_city_correction_bar(key_prefix=key_prefix)
         return False
 
     top_fac = primary[0]
@@ -473,6 +642,9 @@ def _render_detected_location_suggestion(
         </div>
         """
     )
+
+    # Kompaktowy pasek korekty tuż pod banerem automatycznej lokalizacji
+    _render_compact_city_correction_bar(key_prefix=key_prefix)
 
     for fac in primary:
         _render_facility_card(
@@ -530,9 +702,14 @@ def render_facilities_finder() -> None:
 
     with st.container():
         render_html('<div class="locate-row-marker"></div>')
-        if st.button("🔄 Odśwież lokalizację", key="fac_page_locate_btn"):
-            request_device_location()
-            st.rerun()
+        if st.session_state.get("manual_city_override"):
+            if st.button("🎯 Wróć do automatycznej lokalizacji", key="fac_page_back_auto_btn"):
+                _clear_manual_city_override(refresh_auto=(st.session_state.get("detected_location") is None))
+                st.rerun()
+        else:
+            if st.button("🔄 Odśwież lokalizację", key="fac_page_locate_btn"):
+                _clear_manual_city_override(refresh_auto=True)
+                st.rerun()
 
     if avail_cities:
         render_html(
@@ -833,9 +1010,14 @@ def render_exam_details() -> None:
         )
         with st.container():
             render_html('<div class="locate-row-marker"></div>')
-            if st.button("🔄 Odśwież lokalizację", key=f"exam_locate_btn_{ex_key}"):
-                request_device_location()
-                st.rerun()
+            if st.session_state.get("manual_city_override"):
+                if st.button("🎯 Wróć do automatycznej lokalizacji", key=f"exam_back_auto_btn_{ex_key}"):
+                    _clear_manual_city_override(refresh_auto=(st.session_state.get("detected_location") is None))
+                    st.rerun()
+            else:
+                if st.button("🔄 Odśwież lokalizację", key=f"exam_locate_btn_{ex_key}"):
+                    _clear_manual_city_override(refresh_auto=True)
+                    st.rerun()
 
         shown_geo_exam = _render_detected_location_suggestion(
             exam_key=ex_key,
