@@ -606,4 +606,39 @@ KNOWLEDGE_BASE = {
             ("Zapis wysiłkowy prawidłowy / neurogenny / miogenny", "Ocena pracy mięśnia podczas napinania pomagająca odróżnić przyczynę nerwową od pierwotnie mięśniowej."),
         ],
     },
+    "POZ": {
+        "referral_short": "Skierowanie NIE jest wymagane (bezpłatnie na NFZ po złożeniu deklaracji POZ)",
+        "referral_level": "optional",
+        "referral_details": (
+            "Do lekarza rodzinnego, pielęgniarki i położnej Podstawowej Opieki Zdrowotnej (POZ) skierowanie nie jest potrzebne. "
+            "Aby korzystać z bezpłatnych świadczeń w ramach NFZ w wybranej placówce (np. POLMED POZ lub Radomskie Centrum Rodziny), "
+            "wystarczy złożyć deklarację wyboru POZ w rejestracji placówki lub online przez Internetowe Konto Pacjenta (IKP)."
+        ),
+        "what_is_it": (
+            "Podstawowa Opieka Zdrowotna (POZ) to pierwszy kontakt pacjenta z systemem ochrony zdrowia — "
+            "kompleksowa opieka lekarza rodzinnego (internisty / pediatry), pielęgniarki POZ i położnej POZ w ramach NFZ. "
+            "W placówkach takich jak Centra Medyczne POLMED (świadczące usługi POZ) oraz Radomskie Centrum Rodziny "
+            "pacjent uzyskuje w jednym miejscu zarówno bieżącą opiekę lekarską i profilaktykę, jak i ścieżkę diagnostyczną "
+            "do dalszych badań oraz poradni specjalistycznych."
+        ),
+        "why_done": [
+            "Konsultacje lekarza rodzinnego, internisty i pediatry (wizyty stacjonarne oraz teleporady w ramach NFZ).",
+            "Wystawianie e-recept (w tym kontynuacja leczenia przewlekłego), e-skierowań na badania diagnostyczne i do poradni specjalistycznych oraz e-zwolnień (L4).",
+            "Badania diagnostyczne z koszyka POZ (m.in. badania laboratoryjne krwi i moczu, EKG, USG, RTG) oraz diagnostyka i leczenie chorób przewlekłych w ramach opieki koordynowanej (zależnie od zakresu danej placówki).",
+            "Opieka pielęgniarki POZ: szczepienia ochronne, zastrzyki (iniekcje), opatrunki, zdejmowanie szwów, pomiary ciśnienia i glikemii oraz wizyty środowiskowe.",
+            "Opieka położnej POZ: edukacja przedporodowa, opieka nad kobietą w ciąży i połogu, wizyty patronażowe noworodka oraz profilaktyka ginekologiczna.",
+            "Bilanse zdrowia dzieci, młodzieży i dorosłych, kwalifikacje do szczepień oraz udział w bezpłatnych programach profilaktycznych NFZ.",
+        ],
+        "contraindications": [
+            "POZ nie zastępuje pomocy ratunkowej w stanach nagłego zagrożenia życia (np. silny ból w klatce piersiowej, nagła duszność, objawy udaru, rozległy uraz) – w takich sytuacjach natychmiast dzwoń pod 112 / 999 lub jedź na SOR.",
+            "Poza godzinami pracy poradni POZ (wieczorem, w nocy, w weekendy i święta) przy nagłym zachorowaniu korzystaj z Nocnej i Świątecznej Opieki Zdrowotnej (NiŚOZ).",
+        ],
+        "glossary": {
+            "Deklaracja POZ": "Bezpłatny dokument wyboru lekarza, pielęgniarki i położnej POZ w ramach NFZ – można go złożyć w rejestracji placówki lub przez IKP.",
+            "IKP (Internetowe Konto Pacjenta)": "Bezpłatny serwis państwowy (pacjent.gov.pl), w którym sprawdzisz aktywną deklarację POZ, e-recepty, e-skierowania i historię wizyt.",
+            "Opieka koordynowana w POZ": "Rozszerzony model opieki nad pacjentami z chorobami przewlekłymi (np. kardiologicznymi, diabetologicznymi, endokrynologicznymi, pulmonologicznymi) obejmujący dodatkowe badania i konsultacje.",
+            "Koszyk badań POZ": "Zestaw badań laboratoryjnych i obrazowych (m.in. krew, mocz, EKG, USG, RTG), na które lekarz rodzinny może wystawić bezpłatne skierowanie w ramach NFZ.",
+            "Bilans zdrowia": "Okresowe badanie profilaktyczne pozwalające wcześnie wykryć czynniki ryzyka i choroby przewlekłe u dzieci oraz dorosłych.",
+        },
+    },
 }

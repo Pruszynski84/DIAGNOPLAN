@@ -239,6 +239,19 @@ EXAM_SVGS = {
       <path d="M12 21C14.5 18 17.5 16 21 15" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M52 43C49.5 46 46.5 48 43 49" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round"/>
     </svg>""",
+    "POZ": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="g_poz" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0EA5A4"/>
+          <stop offset="100%" stop-color="#0F766E"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#g_poz)"/>
+      <path d="M18 17V27C18 33.5 22.8 38.5 29 38.5C35.2 38.5 40 33.5 40 27V17" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M15 17H21M37 17H43" stroke="#CCFBF1" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M29 38.5V43.5C29 48.2 32.8 52 37.5 52C42.2 52 46 48.2 46 43.5V39" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="46" cy="34.5" r="5" fill="#99F6E4" stroke="#FFFFFF" stroke-width="2.6"/>
+    </svg>""",
 }
 
 DEFAULT_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
@@ -705,6 +718,45 @@ VARIANT_SVGS = {
       <circle cx="32" cy="46" r="6" fill="#FEF3C7"/>
     </svg>""",
 
+
+    "poz_doctor": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="vg_pdoc" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0EA5A4"/>
+          <stop offset="100%" stop-color="#0F766E"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#vg_pdoc)"/>
+      <circle cx="32" cy="22" r="8.5" fill="#FFFFFF"/>
+      <path d="M16 49C16 40.5 23 35 32 35C41 35 48 40.5 48 49" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+      <path d="M32 39V47M28 43H36" stroke="#99F6E4" stroke-width="3" stroke-linecap="round"/>
+    </svg>""",
+
+    "poz_decl": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="vg_pdec" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2563EB"/>
+          <stop offset="100%" stop-color="#1E40AF"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#vg_pdec)"/>
+      <rect x="17" y="13" width="30" height="38" rx="5" fill="rgba(255,255,255,0.18)" stroke="#FFFFFF" stroke-width="3"/>
+      <path d="M23 23H41M23 31H37M23 39H33" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+      <path d="M36 41L40 45L48 36" stroke="#93C5FD" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>""",
+
+    "poz_nurse": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="vg_pnur" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#10B981"/>
+          <stop offset="100%" stop-color="#047857"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#vg_pnur)"/>
+      <rect x="15" y="19" width="34" height="28" rx="6" fill="rgba(255,255,255,0.18)" stroke="#FFFFFF" stroke-width="3"/>
+      <path d="M25 19V15C25 13.5 26.2 12.5 27.5 12.5H36.5C37.8 12.5 39 13.5 39 15V19" stroke="#FFFFFF" stroke-width="3"/>
+      <path d="M32 26V40M25 33H39" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    </svg>""",
 }
 
 

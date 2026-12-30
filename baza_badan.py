@@ -1127,4 +1127,95 @@ EXAMS = {
             },
         },
     },
+    "POZ": {
+        "name": "Wizyta w POZ (Podstawowa Opieka Zdrowotna)",
+        "short": "Wizyta w POZ",
+        "icon": "🩺",
+        "accent": "#0F9085",
+        "variants": {
+            "Konsultacja lekarska (lekarz rodzinny / internista / pediatra)": {
+                "card_title": "Konsultacja lekarska POZ",
+                "card_desc": "Lekarz rodzinny, internista lub pediatra (NFZ)",
+                "icon_id": "poz_doctor",
+                "earlier": [
+                    "Upewnij się, że masz złożoną aktywną deklarację POZ w wybranej placówce (np. POLMED lub Radomskie Centrum Rodziny) – możesz to sprawdzić w Internetowym Koncie Pacjenta (IKP).",
+                    "Spisz na kartce lub w telefonie listę wszystkich przyjmowanych na stałe leków wraz z dawkami oraz ewentualne uczulenia.",
+                    "Jeśli przychodzisz z wynikami badań (krew, USG, RTG, TK, MR) lub wypisem ze szpitala, przygotuj je w jednej teczce.",
+                ],
+                "day_before": [
+                    "Zapisz główne objawy (od kiedy trwają, co je nasila, jaka była temperatura lub ciśnienie) oraz pytania do lekarza, aby o niczym nie zapomnieć.",
+                    "Jeśli wizyta dotyczy przedłużenia recept, sprawdź nazwy leków i liczbę potrzebnych opakowań.",
+                ],
+                "exam_day": [
+                    "Zabierz dokument tożsamości ze zdjęciem (lub mObywatel) i przyjdź 10 minut przed godziną wizyty.",
+                    "Na wizycie możesz uzyskać m.in. konsultację lekarską, e-receptę, e-skierowanie na badania lub do specjalisty, e-zwolnienie (L4) oraz plan diagnostyki z koszyka POZ.",
+                ],
+                "bring": [
+                    "Dowód osobisty / mObywatel (dla dziecka: numer PESEL i książeczka zdrowia dziecka).",
+                    "Lista aktualnie przyjmowanych leków i dawek.",
+                    "Dotychczasowe wyniki badań, karty informacyjne ze szpitala oraz dzienniczek pomiarów ciśnienia lub glikemii (jeśli prowadzisz).",
+                ],
+                "milestones": {
+                    3: "Sprawdź w IKP, czy masz aktywną deklarację POZ i przygotuj listę przyjmowanych leków.",
+                    1: "Spakuj wyniki badań, wypisy ze szpitala i spisz pytania do lekarza rodzinnego.",
+                    0: "Dziś wizyta w POZ! Zabierz dowód osobisty / mObywatel, listę leków i wyniki badań.",
+                },
+            },
+            "Złożenie deklaracji POZ / pierwsza wizyta": {
+                "card_title": "Deklaracja POZ (NFZ)",
+                "card_desc": "Zapis do lekarza, pielęgniarki i położnej POZ",
+                "icon_id": "poz_decl",
+                "earlier": [
+                    "Wybierz placówkę POZ (np. Centrum Medyczne POLMED z usługami POZ lub Radomskie Centrum Rodziny w Radomiu).",
+                    "Deklarację wyboru lekarza, pielęgniarki i położnej POZ możesz złożyć bezpłatnie w rejestracji placówki lub online przez Internetowe Konto Pacjenta (IKP / pacjent.gov.pl).",
+                    "W ramach NFZ przysługuje bezpłatna zmiana lekarza, pielęgniarki i położnej POZ do 2 razy w roku kalendarzowym (a w razie przeprowadzki również częściej).",
+                ],
+                "day_before": [
+                    "Przygotuj numer PESEL (swój lub dziecka) oraz aktualny adres zamieszkania i numer telefonu do kontaktu.",
+                    "Zbierz najważniejszą dokumentację medyczną z poprzedniej przychodni (choroby przewlekłe, lista leków, przebyte operacje).",
+                ],
+                "exam_day": [
+                    "Zgłoś się do rejestracji 15 minut wcześniej, aby wypełnić i podpisać deklarację POZ (jeśli nie była złożona przez IKP).",
+                    "Po złożeniu deklaracji możesz korzystać z bezpłatnych świadczeń POZ w ramach NFZ: wizyt lekarskich, badań z koszyka POZ, szczepień, opieki pielęgniarskiej i położniczej.",
+                ],
+                "bring": [
+                    "Dowód osobisty / mObywatel oraz numer PESEL.",
+                    "Dla dziecka: książeczka zdrowia dziecka i karta szczepień (jeśli posiadasz).",
+                    "Lista leków stałych i najważniejsze wypisy / wyniki badań.",
+                ],
+                "milestones": {
+                    3: "Możesz złożyć deklarację POZ online przez IKP lub przygotować dane do złożenia w rejestracji.",
+                    1: "Przygotuj dokument tożsamości, listę leków i najważniejszą dokumentację medyczną.",
+                    0: "Dziś pierwsza wizyta / zapis do POZ! Przyjdź 15 minut wcześniej z dowodem osobistym.",
+                },
+            },
+            "Pielęgniarka / położna POZ (szczepienia, zabiegi, bilans)": {
+                "card_title": "Pielęgniarka / położna POZ",
+                "card_desc": "Szczepienia, iniekcje, opatrunki, patronaż, bilans",
+                "icon_id": "poz_nurse",
+                "earlier": [
+                    "Jeśli zgłaszasz się na zastrzyk, zdjęcie szwów lub zmianę opatrunku – upewnij się, że masz zlecenie lekarskie oraz ewentualny przepisany preparat.",
+                    "Przed szczepieniem ochronnym sprawdź, czy wymagana jest wcześniejsza kwalifikacja lekarska w tym samym dniu.",
+                    "W przypadku opieki położnej POZ (ciąża, połóg, wizyta patronażowa noworodka) potwierdź termin i miejsce wizyty (gabinet lub dom).",
+                ],
+                "day_before": [
+                    "Zaobserwuj, czy nie masz gorączki lub objawów ostrej infekcji (szczególnie przed planowanym szczepieniem).",
+                    "Przygotuj książeczkę szczepień / książeczkę zdrowia dziecka lub kartę ciąży.",
+                ],
+                "exam_day": [
+                    "Załóż wygodne ubranie z łatwym dostępem do ramienia (szczepienie, pomiar ciśnienia) lub miejsca zabiegu.",
+                    "Po szczepieniu zaplanuj ok. 15–30 minut spokojnego odpoczynku w poczekalni zgodnie z zaleceniem personelu.",
+                ],
+                "bring": [
+                    "Dowód osobisty / mObywatel.",
+                    "Zlecenie lekarskie (na iniekcje, opatrunki lub zabiegi) oraz lek/szczepionkę, jeśli została zakupiona w aptece.",
+                    "Książeczka zdrowia dziecka / karta szczepień lub karta ciąży (gdy dotyczy).",
+                ],
+                "milestones": {
+                    1: "Sprawdź, czy masz zlecenie lekarskie, książeczkę szczepień i brak objawów infekcji.",
+                    0: "Dziś wizyta w gabinecie pielęgniarki / położnej POZ! Zabierz dokument tożsamości i zlecenie.",
+                },
+            },
+        },
+    },
 }

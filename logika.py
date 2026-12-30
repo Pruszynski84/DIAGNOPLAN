@@ -300,6 +300,8 @@ def get_exam_schedule_profile(exam_key: str, variant: str) -> dict:
         })
     elif exam_key == "EMG":
         profile.update({"duration_min": 45, "eat_before": True})
+    elif exam_key == "POZ":
+        profile.update({"duration_min": 30})
 
     return profile
 

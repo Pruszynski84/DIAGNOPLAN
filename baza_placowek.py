@@ -47,6 +47,28 @@ FACILITIES = [
             "Zakład Diagnostyki Laboratoryjnej i Punkt Pobrań."
         ),
     },
+    {
+        "id": "rcr_radom",
+        "name": "Radomskie Centrum Rodziny (POZ)",
+        "group": "Radomskie Centrum Rodziny",
+        "group_badge": "POZ • NFZ",
+        "city": "Radom",
+        "lat": 51.4027,
+        "lon": 21.1471,
+        "address": "ul. Uniwersytecka 6A, 26-600 Radom",
+        "phone": "48 377 90 20",
+        "hours": "Rejestracja telefoniczna oraz ePortal Pacjenta",
+        "url": "https://onkologiaradom.pl/",
+        "url_label": "Strona Radomskiego Centrum Rodziny",
+        "secondary_url": "https://onkologiaradom.pl/kontakt/",
+        "secondary_label": "Kontakt i rejestracja",
+        "exams": ["POZ", "BADANIA_KRWI", "USG"],
+        "note": (
+            "Podstawowa Opieka Zdrowotna (POZ) w ramach NFZ: lekarz rodzinny, internista, pediatra, "
+            "pielęgniarka i położna POZ, e-recepty, e-skierowania, e-zwolnienia (L4), szczepienia ochronne, "
+            "bilanse zdrowia oraz badania z koszyka POZ."
+        ),
+    },
     # ============================================================
     # POLMED DIAGNOSTYKA (12 PRACOWNI DIAGNOSTYKI OBRAZOWEJ)
     # ============================================================
@@ -291,7 +313,7 @@ FACILITIES = [
         "id": "cm_gdansk_startowa",
         "name": "Centrum Medyczne POLMED Gdańsk Startowa",
         "group": "Centrum Medyczne POLMED",
-        "group_badge": "POLMED",
+        "group_badge": "POLMED • POZ (NFZ)",
         "city": "Gdańsk",
         "lat": 54.3520,
         "lon": 18.6466,
@@ -300,10 +322,10 @@ FACILITIES = [
         "hours": "Pon–Pt 07:00–20:00",
         "url": "https://polmed.pl/placowki/?typ=diagnostics",
         "url_label": "Strona placówek POLMED",
-        "secondary_url": "",
-        "secondary_label": "",
-        "exams": ["USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
-        "note": "Badania laboratoryjne (krew, markery, genetyczne), USG oraz usługi w ramach POZ.",
+        "secondary_url": "https://epolmed.pl/",
+        "secondary_label": "ePOLMED / Deklaracja POZ",
+        "exams": ["POZ", "USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
+        "note": "Usługi POZ w ramach NFZ (lekarz rodzinny, internista, pediatra, pielęgniarka i położna POZ, e-recepty, e-skierowania, szczepienia, badania z koszyka POZ) oraz badania laboratoryjne i USG.",
     },
     {
         "id": "cm_gdynia",
@@ -327,7 +349,7 @@ FACILITIES = [
         "id": "cm_katowice",
         "name": "Centrum Medyczne POLMED Katowice",
         "group": "Centrum Medyczne POLMED",
-        "group_badge": "POLMED",
+        "group_badge": "POLMED • POZ (NFZ)",
         "city": "Katowice",
         "lat": 50.2649,
         "lon": 19.0238,
@@ -336,16 +358,16 @@ FACILITIES = [
         "hours": "Pon–Czw 07:30–20:00, Pt 07:30–19:00",
         "url": "https://polmed.pl/placowki/?typ=diagnostics",
         "url_label": "Strona placówek POLMED",
-        "secondary_url": "",
-        "secondary_label": "",
-        "exams": ["USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
-        "note": "Badania laboratoryjne (krew, markery, genetyczne), USG oraz usługi w ramach POZ.",
+        "secondary_url": "https://epolmed.pl/",
+        "secondary_label": "ePOLMED / Deklaracja POZ",
+        "exams": ["POZ", "USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
+        "note": "Usługi POZ w ramach NFZ (lekarz rodzinny, internista, pediatra, pielęgniarka i położna POZ, e-recepty, e-skierowania, szczepienia, badania z koszyka POZ) oraz badania laboratoryjne i USG.",
     },
     {
         "id": "cm_krakow",
         "name": "Centrum Medyczne POLMED Kraków",
         "group": "Centrum Medyczne POLMED",
-        "group_badge": "POLMED",
+        "group_badge": "POLMED • POZ (NFZ)",
         "city": "Kraków",
         "lat": 50.0647,
         "lon": 19.9450,
@@ -354,10 +376,10 @@ FACILITIES = [
         "hours": "Pon–Pt 07:30–20:00",
         "url": "https://polmed.pl/placowki/?typ=diagnostics",
         "url_label": "Strona placówek POLMED",
-        "secondary_url": "",
-        "secondary_label": "",
-        "exams": ["USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
-        "note": "Badania laboratoryjne (krew, markery, genetyczne), USG oraz usługi w ramach POZ.",
+        "secondary_url": "https://epolmed.pl/",
+        "secondary_label": "ePOLMED / Deklaracja POZ",
+        "exams": ["POZ", "USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
+        "note": "Usługi POZ w ramach NFZ (lekarz rodzinny, internista, pediatra, pielęgniarka i położna POZ, e-recepty, e-skierowania, szczepienia, badania z koszyka POZ) oraz badania laboratoryjne i USG.",
     },
     {
         "id": "cm_olsztyn",
@@ -381,7 +403,7 @@ FACILITIES = [
         "id": "cm_poznan",
         "name": "Centrum Medyczne POLMED Poznań",
         "group": "Centrum Medyczne POLMED",
-        "group_badge": "POLMED",
+        "group_badge": "POLMED • POZ (NFZ)",
         "city": "Poznań",
         "lat": 52.4064,
         "lon": 16.9252,
@@ -390,16 +412,16 @@ FACILITIES = [
         "hours": "Pon–Czw 07:30–20:00, Pt 07:30–19:00",
         "url": "https://polmed.pl/placowki/?typ=diagnostics",
         "url_label": "Strona placówek POLMED",
-        "secondary_url": "",
-        "secondary_label": "",
-        "exams": ["USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
-        "note": "Badania laboratoryjne (krew, markery, genetyczne), USG oraz usługi w ramach POZ.",
+        "secondary_url": "https://epolmed.pl/",
+        "secondary_label": "ePOLMED / Deklaracja POZ",
+        "exams": ["POZ", "USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
+        "note": "Usługi POZ w ramach NFZ (lekarz rodzinny, internista, pediatra, pielęgniarka i położna POZ, e-recepty, e-skierowania, szczepienia, badania z koszyka POZ) oraz badania laboratoryjne i USG.",
     },
     {
         "id": "cm_slupsk",
         "name": "Centrum Medyczne POLMED Słupsk",
         "group": "Centrum Medyczne POLMED",
-        "group_badge": "POLMED",
+        "group_badge": "POLMED • POZ (NFZ)",
         "city": "Słupsk",
         "lat": 54.4641,
         "lon": 17.0285,
@@ -408,10 +430,10 @@ FACILITIES = [
         "hours": "Pon–Pt 07:00–19:00",
         "url": "https://polmed.pl/placowki/?typ=diagnostics",
         "url_label": "Strona placówek POLMED",
-        "secondary_url": "",
-        "secondary_label": "",
-        "exams": ["USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
-        "note": "Badania laboratoryjne (krew, markery, genetyczne), USG oraz usługi w ramach POZ.",
+        "secondary_url": "https://epolmed.pl/",
+        "secondary_label": "ePOLMED / Deklaracja POZ",
+        "exams": ["POZ", "USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
+        "note": "Usługi POZ w ramach NFZ (lekarz rodzinny, internista, pediatra, pielęgniarka i położna POZ, e-recepty, e-skierowania, szczepienia, badania z koszyka POZ) oraz badania laboratoryjne i USG.",
     },
     {
         "id": "cm_sosnowiec",
@@ -435,7 +457,7 @@ FACILITIES = [
         "id": "cm_starogard_kopernika",
         "name": "Centrum Medyczne POLMED Starogard Gdański",
         "group": "Centrum Medyczne POLMED",
-        "group_badge": "POLMED",
+        "group_badge": "POLMED • POZ (NFZ)",
         "city": "Starogard Gdański",
         "lat": 53.9675,
         "lon": 18.5262,
@@ -444,10 +466,10 @@ FACILITIES = [
         "hours": "Pon–Pt 07:00–19:00, Sob 07:00–09:00",
         "url": "https://polmed.pl/placowki/?typ=diagnostics",
         "url_label": "Strona placówek POLMED",
-        "secondary_url": "",
-        "secondary_label": "",
-        "exams": ["USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
-        "note": "Badania laboratoryjne (krew, markery, genetyczne), USG oraz usługi w ramach POZ.",
+        "secondary_url": "https://epolmed.pl/",
+        "secondary_label": "ePOLMED / Deklaracja POZ",
+        "exams": ["POZ", "USG", "BADANIA_KRWI", "MARKERY", "GENETYCZNE"],
+        "note": "Usługi POZ w ramach NFZ (lekarz rodzinny, internista, pediatra, pielęgniarka i położna POZ, e-recepty, e-skierowania, szczepienia, badania z koszyka POZ) oraz badania laboratoryjne i USG.",
     },
     {
         "id": "cm_starogard_hallera",
@@ -1041,6 +1063,7 @@ def search_facilities(city_query: str = "", exam_key: str | None = None) -> list
 
     group_order = {
         "Radomskie Centrum Onkologii": 0,
+        "Radomskie Centrum Rodziny": 0,
         "POLMED Diagnostyka": 1,
         "Centrum Medyczne POLMED": 2,
     }
@@ -1070,6 +1093,7 @@ def find_nearest_facilities(
     resolved_name, lat, lon = geo
     group_order = {
         "Radomskie Centrum Onkologii": 0,
+        "Radomskie Centrum Rodziny": 0,
         "POLMED Diagnostyka": 1,
         "Centrum Medyczne POLMED": 2,
     }
@@ -1218,6 +1242,7 @@ def find_nearest_facilities_by_coords(
     resolved_name = resolve_city_from_coords(lat, lon, hint_city=location_label)
     group_order = {
         "Radomskie Centrum Onkologii": 0,
+        "Radomskie Centrum Rodziny": 0,
         "POLMED Diagnostyka": 1,
         "Centrum Medyczne POLMED": 2,
     }
