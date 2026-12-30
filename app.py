@@ -10,16 +10,10 @@ import streamlit as st
 from baza_badan import EXAMS
 from baza_porownan import COMPARISON_CATEGORIES, RADIOLOGY_COMPARISONS
 import baza_placowek as _placowki_mod
-if not hasattr(_placowki_mod, "find_nearest_facilities") or not hasattr(
-    _placowki_mod, "find_nearest_facilities_by_coords"
-):
+if not hasattr(_placowki_mod, "find_nearest_facilities_by_coords"):
     _placowki_mod = importlib.reload(_placowki_mod)
 
 from baza_placowek import FACILITIES, get_available_cities, search_facilities
-
-
-def _fallback_find_nearest_facilities(city_query: str, exam_key: str | None = None, max_cities: int = 3) -> dict:
-    return {"resolved_city": None, "nearest_primary": [], "nearest_other": []}
 
 
 def _fallback_find_nearest_facilities_by_coords(
@@ -32,7 +26,6 @@ def _fallback_find_nearest_facilities_by_coords(
     return {"resolved_city": location_label or None, "nearest_primary": [], "nearest_other": [], "in_city": False}
 
 
-find_nearest_facilities = getattr(_placowki_mod, "find_nearest_facilities", _fallback_find_nearest_facilities)
 find_nearest_facilities_by_coords = getattr(
     _placowki_mod, "find_nearest_facilities_by_coords", _fallback_find_nearest_facilities_by_coords
 )
@@ -163,14 +156,8 @@ def init_state() -> None:
         st.session_state.show_author_inline = False
     if "show_legal_inline" not in st.session_state:
         st.session_state.show_legal_inline = False
-    if "facilities_city_query" not in st.session_state:
-        st.session_state.facilities_city_query = ""
     if "facilities_exam_filter" not in st.session_state:
         st.session_state.facilities_exam_filter = "ALL"
-    if "city_input_rev" not in st.session_state:
-        st.session_state.city_input_rev = 0
-    if "exam_city_queries" not in st.session_state:
-        st.session_state.exam_city_queries = {}
 
 
 def render_referral_box(exam_key: str) -> None:
@@ -398,27 +385,6 @@ def _render_facility_card(
     )
 
 
-def _apply_city_across_searchers(city_name: str) -> None:
-    clean = (city_name or "").strip()
-    st.session_state.facilities_city_query = clean
-    st.session_state.exam_city_queries = {}
-    st.session_state.city_input_rev = int(st.session_state.get("city_input_rev", 0)) + 1
-
-
-def _get_detected_city_label(exam_key: str | None = None) -> str:
-    det = st.session_state.get("detected_location")
-    if not det or not det.get("in_poland", True):
-        return ""
-    res = find_nearest_facilities_by_coords(
-        det["lat"],
-        det["lon"],
-        exam_key=exam_key,
-        location_label=det.get("city", ""),
-        max_cities=1,
-    )
-    return str(res.get("resolved_city") or "").strip()
-
-
 def _render_detected_location_suggestion(
     exam_key: str | None = None,
     allow_pick_for_exam: str | None = None,
@@ -435,20 +401,22 @@ def _render_detected_location_suggestion(
         if loc_status == "pending":
             render_html(
                 '<div class="geo-status-pill">⏳ <strong>Automatycznie wykrywam Twoją lokalizację...</strong> '
-                'Za chwilę podpowiemy najbliższą placówkę (możesz też wpisać dowolne miasto powyżej).</div>'
+                'Za chwilę wyświetlimy najbliższe placówki.</div>'
             )
             return False
         if loc_status == "failed":
             render_html(
                 '<div class="geo-status-pill warn">⚠️ <strong>Nie udało się automatycznie ustalić lokalizacji</strong> '
-                '(przeglądarka lub blokada reklam mogła ją ograniczyć). Wpisz swoją miejscowość powyżej i kliknij <strong>SZUKAJ</strong>.</div>'
+                '(przeglądarka lub blokada reklam mogła ją ograniczyć). Kliknij <strong>Odśwież lokalizację</strong> '
+                'albo sprawdź listę placówek poniżej.</div>'
             )
         return False
 
     if not det.get("in_poland", True):
         render_html(
             '<div class="geo-status-pill warn">🌍 <strong>Wykryto lokalizację spoza Polski</strong> '
-            '(np. aktywny VPN lub iCloud Private Relay). Wpisz swoją miejscowość w Polsce powyżej i kliknij <strong>SZUKAJ</strong>.</div>'
+            '(np. aktywny VPN lub iCloud Private Relay). Wyłącz VPN i kliknij <strong>Odśwież lokalizację</strong> '
+            'albo sprawdź pełną listę placówek poniżej.</div>'
         )
         return False
 
@@ -475,28 +443,24 @@ def _render_detected_location_suggestion(
     if is_gps:
         head = f"🎯 Automatycznie wykryto lokalizację (GPS): {html.escape(resolved_city)}"
         if in_city:
-            body = (
-                f"W Twoim mieście (<strong>{html.escape(top_fac['city'])}</strong>) znajduje się placówka{exam_txt}. "
-                "Chcesz sprawdzić inne miasto? Wpisz je w polu powyżej i kliknij <strong>SZUKAJ</strong>."
-            )
+            body = f"W Twoim mieście (<strong>{html.escape(top_fac['city'])}</strong>) znajduje się placówka{exam_txt}."
         else:
             body = (
                 f"Najbliższa placówka{exam_txt} znajduje się w mieście <strong>{html.escape(top_fac['city'])}</strong> "
-                f"(ok. {dist_km} km w linii prostej). Możesz też wpisać dowolną inną miejscowość powyżej."
+                f"(ok. {dist_km} km w linii prostej)."
             )
         banner_cls = "geo-banner"
     else:
         head = f"📡 Automatycznie wykryto lokalizację: {html.escape(resolved_city)}"
         if in_city:
             body = (
-                f"Sugerujemy placówkę{exam_txt} w mieście <strong>{html.escape(top_fac['city'])}</strong> "
-                "(lokalizacja orientacyjna z sieci — przy LTE/5G może wskazywać węzeł operatora; "
-                "jeśli to inne miasto, wpisz swoje powyżej i kliknij <strong>SZUKAJ</strong>)."
+                f"Na podstawie wykrytej lokalizacji sieciowej proponujemy placówkę{exam_txt} "
+                f"w mieście <strong>{html.escape(top_fac['city'])}</strong>."
             )
         else:
             body = (
-                f"Najbliższa placówka{exam_txt} znajduje się w mieście <strong>{html.escape(top_fac['city'])}</strong> "
-                f"(ok. {dist_km} km; lokalizacja orientacyjna z sieci — wpisz swoje miasto powyżej, jeśli się nie zgadza)."
+                f"Najbliższa placówka{exam_txt} względem wykrytej lokalizacji znajduje się w mieście "
+                f"<strong>{html.escape(top_fac['city'])}</strong> (ok. {dist_km} km w linii prostej)."
             )
         banner_cls = "geo-banner approx"
 
@@ -540,117 +504,12 @@ def _render_detected_location_suggestion(
     return True
 
 
-def _render_nearest_suggestion_block(
-    city_query: str,
-    exam_key: str | None = None,
-    allow_pick_for_exam: str | None = None,
-) -> None:
-    nearest_res = find_nearest_facilities(city_query, exam_key=exam_key, max_cities=3)
-    resolved_city = nearest_res.get("resolved_city")
-    primary = nearest_res.get("nearest_primary", [])
-    others = nearest_res.get("nearest_other", [])
-    exam_txt = f" wykonującej badanie <strong>{html.escape(EXAMS[exam_key]['short'])}</strong>" if exam_key else ""
-
-    if resolved_city and primary:
-        top_fac = primary[0]
-        dist_km = top_fac.get("distance_km", 0)
-        dist_txt = f"ok. {dist_km} km w linii prostej" if dist_km > 0 else "w bezpośrednim sąsiedztwie"
-        render_html(
-            f"""
-            <div class="nearest-banner">
-                <strong>📍 Nie mamy placówki{exam_txt} w miejscowości „{html.escape(resolved_city)}” — proponujemy najbliższą:</strong><br>
-                Najbliżej znajduje się miasto <strong>{html.escape(top_fac['city'])}</strong> ({dist_txt}).
-                Poniżej znajdziesz bezpośredni link do strony placówki i numer rejestracji.
-            </div>
-            """
-        )
-
-        for fac in primary:
-            _render_facility_card(fac, highlight_exam=exam_key, distance_km=fac.get("distance_km"))
-            if allow_pick_for_exam:
-                if st.button(
-                    f"➕ Wybierz „{fac['name']}” do formularza poniżej",
-                    key=f"pick_near_prim_{allow_pick_for_exam}_{fac['id']}",
-                    use_container_width=True,
-                ):
-                    st.session_state[f"prefill_clinic_{allow_pick_for_exam}"] = fac["name"]
-                    st.rerun()
-
-        if others:
-            render_html('<div class="nearest-subhead">Kolejne najbliższe lokalizacje w bazie:</div>')
-            for fac in others:
-                _render_facility_card(fac, highlight_exam=exam_key, distance_km=fac.get("distance_km"))
-                if allow_pick_for_exam:
-                    if st.button(
-                        f"➕ Wybierz „{fac['name']}” do formularza poniżej",
-                        key=f"pick_near_oth_{allow_pick_for_exam}_{fac['id']}",
-                        use_container_width=True,
-                    ):
-                        st.session_state[f"prefill_clinic_{allow_pick_for_exam}"] = fac["name"]
-                        st.rerun()
-        return
-
-    render_html(
-        f"""
-        <div class="oled-card">
-            <h4>Nie znaleziono placówki dla „{html.escape(city_query.strip())}”</h4>
-            <p style="margin:0 0 8px 0; color:var(--text-soft) !important;">
-                Nie znaleźliśmy placówki{exam_txt} w tej miejscowości ani nie udało się rozpoznać jej położenia na mapie Polski.
-                Sprawdź pisownię, wpisz pobliskie większe miasto powiatowe lub wybierz jedną z miejscowości z listy powyżej.
-            </p>
-            <div class="facility-links" style="margin-top:8px;">
-                <a class="facility-link-btn" href="https://polmed.pl/placowki/?typ=diagnostics" target="_blank" rel="noopener noreferrer">🌐 Wszystkie placówki POLMED ↗</a>
-                <a class="facility-link-btn secondary" href="https://onkologiaradom.pl/" target="_blank" rel="noopener noreferrer">🏥 Radomskie Centrum Onkologii ↗</a>
-            </div>
-        </div>
-        """
-    )
-
-
 def render_facilities_finder() -> None:
     st.markdown("#### 📍 Gdzie wykonać badanie?")
     st.caption(
-        "Aplikacja automatycznie wykrywa Twoją lokalizację i podpowiada najbliższą placówkę. "
-        "Możesz też w każdej chwili wpisać dowolną inną miejscowość i kliknąć SZUKAJ."
+        "Aplikacja automatycznie wykrywa Twoją lokalizację i dobiera najbliższe placówki "
+        "(Radomskie Centrum Onkologii, POLMED Diagnostyka oraz Centra Medyczne POLMED)."
     )
-
-    rev = int(st.session_state.get("city_input_rev", 0))
-    det_city_hint = _get_detected_city_label(None)
-    placeholder_txt = (
-        f"Wykryto: {det_city_hint} — lub wpisz inne miasto..."
-        if det_city_hint
-        else "Wpisz miasto lub miejscowość, np. Radom, Kielce, Płock, Lublin..."
-    )
-
-    # Wiersz 1: Pole miejscowości + kafelek SZUKAJ zawsze obok siebie
-    with st.container():
-        render_html('<div class="search-row-marker"></div>')
-        city_input = st.text_input(
-            "Miejscowość",
-            value=st.session_state.facilities_city_query,
-            placeholder=placeholder_txt,
-            label_visibility="collapsed",
-            key=f"fac_page_city_input_{rev}",
-        )
-        st.button("🔍 SZUKAJ", key="fac_page_search_btn", type="primary", use_container_width=True)
-
-    city_query = city_input.strip()
-    if city_query != st.session_state.facilities_city_query:
-        st.session_state.facilities_city_query = city_query
-
-    # Dyskretny wiersz pomocniczy: powrót do automatycznej lokalizacji lub jej odświeżenie
-    with st.container():
-        render_html('<div class="locate-row-marker"></div>')
-        if city_query:
-            if st.button("🎯 Wróć do automatycznej lokalizacji", key="fac_page_clear_city_btn"):
-                _apply_city_across_searchers("")
-                if st.session_state.get("detected_location") is None:
-                    request_device_location()
-                st.rerun()
-        else:
-            if st.button("🔄 Odśwież lokalizację", key="fac_page_locate_btn"):
-                request_device_location()
-                st.rerun()
 
     exam_keys = ["ALL"] + list(EXAMS.keys())
     cur_exam_filter = st.session_state.facilities_exam_filter
@@ -668,6 +527,12 @@ def render_facilities_finder() -> None:
     exam_filter_val = None if chosen_exam == "ALL" else chosen_exam
     avail_cities = get_available_cities(exam_filter_val)
 
+    with st.container():
+        render_html('<div class="locate-row-marker"></div>')
+        if st.button("🔄 Odśwież lokalizację", key="fac_page_locate_btn"):
+            request_device_location()
+            st.rerun()
+
     if avail_cities:
         render_html(
             f'<div class="facility-cities-hint"><strong>Miejscowości w bazie ({len(avail_cities)}):</strong> '
@@ -681,18 +546,6 @@ def render_facilities_finder() -> None:
         )
         return
 
-    # 1. Ręcznie wpisana miejscowość ma pierwszeństwo
-    if city_query:
-        matches = search_facilities(city_query=city_query, exam_key=exam_filter_val)
-        if not matches:
-            _render_nearest_suggestion_block(city_query=city_query, exam_key=exam_filter_val)
-            return
-        st.caption(f"Znalezione placówki dla „{city_query}”: {len(matches)}")
-        for fac in matches:
-            _render_facility_card(fac, highlight_exam=exam_filter_val)
-        return
-
-    # 2. Domyślnie: automatycznie wykryta lokalizacja + najbliższa placówka
     shown_geo = _render_detected_location_suggestion(
         exam_key=exam_filter_val,
         allow_pick_for_exam=None,
@@ -968,80 +821,42 @@ def render_exam_details() -> None:
         """
     )
 
-    # Wyszukiwarka placówek wykonujących TO konkretne badanie po miejscowości
+    # Automatyczne wyszukiwanie najbliższych placówek wykonujących TO konkretne badanie
     st.markdown(f"#### 📍 Gdzie wykonać badanie {ex['short']}?")
     avail_for_exam = get_available_cities(ex_key)
     if avail_for_exam:
         render_html(
-            f'<div class="facility-cities-hint">Wpisz swoją miejscowość, aby zobaczyć placówki i link do strony. '
+            f'<div class="facility-cities-hint">Placówki dobierane są automatycznie na podstawie Twojej lokalizacji. '
             f'<strong>Dostępne miejscowości w bazie dla {html.escape(ex["short"])}:</strong> '
             f'{html.escape(", ".join(avail_for_exam))}</div>'
         )
-        rev_ex = int(st.session_state.get("city_input_rev", 0))
-        default_exam_city = st.session_state.exam_city_queries.get(ex_key, "")
-        det_ex_hint = _get_detected_city_label(ex_key)
-        ex_placeholder = (
-            f"Wykryto: {det_ex_hint} — lub wpisz inne miasto..."
-            if det_ex_hint
-            else f"Wpisz miasto, np. {avail_for_exam[0]}" + (f", {avail_for_exam[1]}" if len(avail_for_exam) > 1 else "") + ", Kielce..."
-        )
-        with st.container():
-            render_html('<div class="search-row-marker"></div>')
-            city_input_exam_raw = st.text_input(
-                "Wpisz miejscowość",
-                value=default_exam_city,
-                placeholder=ex_placeholder,
-                key=f"exam_city_lookup_{ex_key}_{rev_ex}",
-                label_visibility="collapsed",
-            )
-            st.button(
-                "🔍 SZUKAJ",
-                key=f"exam_city_search_btn_{ex_key}",
-                type="primary",
-                use_container_width=True,
-            )
-
-        city_input_exam = city_input_exam_raw.strip()
-        st.session_state.exam_city_queries[ex_key] = city_input_exam
-
         with st.container():
             render_html('<div class="locate-row-marker"></div>')
-            if city_input_exam:
-                if st.button("🎯 Wróć do automatycznej lokalizacji", key=f"exam_clear_city_btn_{ex_key}"):
-                    st.session_state.exam_city_queries[ex_key] = ""
-                    st.session_state.city_input_rev = int(st.session_state.get("city_input_rev", 0)) + 1
-                    if st.session_state.get("detected_location") is None:
-                        request_device_location()
-                    st.rerun()
-            else:
-                if st.button("🔄 Odśwież lokalizację", key=f"exam_locate_btn_{ex_key}"):
-                    request_device_location()
-                    st.rerun()
+            if st.button("🔄 Odśwież lokalizację", key=f"exam_locate_btn_{ex_key}"):
+                request_device_location()
+                st.rerun()
 
-        if city_input_exam:
-            found_facs = search_facilities(city_query=city_input_exam, exam_key=ex_key)
-            if not found_facs:
-                _render_nearest_suggestion_block(
-                    city_query=city_input_exam,
-                    exam_key=ex_key,
-                    allow_pick_for_exam=ex_key,
-                )
-            else:
-                for fac in found_facs:
+        shown_geo_exam = _render_detected_location_suggestion(
+            exam_key=ex_key,
+            allow_pick_for_exam=ex_key,
+            key_prefix=f"exam_{ex_key}",
+        )
+
+        all_for_exam = search_facilities(city_query="", exam_key=ex_key)
+        if all_for_exam and (not shown_geo_exam or len(all_for_exam) > 1):
+            with st.expander(
+                f"📋 Pokaż wszystkie placówki dla {ex['short']} ({len(all_for_exam)})",
+                expanded=False,
+            ):
+                for fac in all_for_exam:
                     _render_facility_card(fac, highlight_exam=ex_key)
                     if st.button(
                         f"➕ Wybierz „{fac['name']}” do formularza poniżej",
-                        key=f"pick_fac_{ex_key}_{fac['id']}",
+                        key=f"pick_all_{ex_key}_{fac['id']}",
                         use_container_width=True,
                     ):
                         st.session_state[f"prefill_clinic_{ex_key}"] = fac["name"]
                         st.rerun()
-        else:
-            _render_detected_location_suggestion(
-                exam_key=ex_key,
-                allow_pick_for_exam=ex_key,
-                key_prefix=f"exam_{ex_key}",
-            )
     else:
         render_html(
             f'<div class="facility-cities-hint">Dla badania <strong>{html.escape(ex["short"])}</strong> nie ma jeszcze przypisanej pracowni w bazie – '
