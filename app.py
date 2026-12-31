@@ -1,6 +1,7 @@
 import base64
 import html
 import importlib
+import json
 import re
 import uuid
 from datetime import date, datetime, time, timedelta
@@ -2253,6 +2254,227 @@ def build_exam_prep_pdf(entry: dict) -> bytes:
     return buf.getvalue()
 
 
+def _prepare_text_for_speech(text: str) -> str:
+    """Czyści emoji/tagi HTML oraz rozwija polskie skróty medyczne do naturalnego odczytu przez syntezator mowy."""
+    import re as _re
+
+    if not text:
+        return ""
+    s = html.unescape(str(text))
+    s = _re.sub(r"<[^>]+>", " ", s)
+    # Usuń emoji i symbole graficzne
+    s = _re.sub(
+        r"[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f\u200d\u2022\u25aa\u25ab]",
+        " ",
+        s,
+    )
+    # Zastąp myślniki/separatory pauzą
+    s = s.replace("|", ", ").replace("•", ", ").replace("–", " - ").replace("—", ", ")
+    # Słownik skrótów medycznych i organizacyjnych (kolejność od najdłuższych)
+    abbr_map = [
+        (r"\bPET-CT\b", "pozytonowa tomografia emisyjna z tomografią komputerową"),
+        (r"\bPET/CT\b", "pozytonowa tomografia emisyjna z tomografią komputerową"),
+        (r"\bPET\b", "pozytonowa tomografia emisyjna"),
+        (r"\bMR\b", "rezonans magnetyczny"),
+        (r"\bMRI\b", "rezonans magnetyczny"),
+        (r"\bTK\b", "tomografia komputerowa"),
+        (r"\bCT\b", "tomografia komputerowa"),
+        (r"\bRTG\b", "rentgen"),
+        (r"\bUSG\b", "ultrasonografia"),
+        (r"\bCESM\b", "mammografia spektralna z kontrastem"),
+        (r"\bEEG\b", "elektroencefalografia"),
+        (r"\bEMG\b", "elektromiografia"),
+        (r"\bEKG\b", "elektrokardiogram"),
+        (r"\beGFR\b", "szacunkowy wskaźnik przesączania kłębuszkowego"),
+        (r"\bPOZ\b", "podstawowa opieka zdrowotna"),
+        (r"\bNFZ\b", "Narodowy Fundusz Zdrowia"),
+        (r"\bSOR\b", "Szpitalny Oddział Ratunkowy"),
+        (r"\bNiŚOZ\b", "Nocna i Świąteczna Opieka Zdrowotna"),
+        (r"\bIKP\b", "Internetowe Konto Pacjenta"),
+        (r"\bPESEL\b", "numer pesel"),
+        (r"\bRCO\b", "Radomskie Centrum Onkologii"),
+        (r"\bL4\b", "zwolnienie lekarskie"),
+        (r"\bCD\b", "płyta CD"),
+        (r"\bnp\.", "na przykład"),
+        (r"\btzw\.", "tak zwany"),
+        (r"\bm\.in\.", "między innymi"),
+        (r"\bok\.", "około"),
+        (r"\bgodz\.", "godzina"),
+        (r"\bmin\.", "minut"),
+        (r"\btel\.", "telefon"),
+        (r"\bul\.", "ulica"),
+        (r"\bdr\b", "doktor"),
+        (r"\bprof\.", "profesor"),
+        (r"\bRODO\b", "ochrona danych osobowych RODO"),
+        (r"\bPDF\b", "plik PDF"),
+        (r"\bGPS\b", "nawigacja GPS"),
+    ]
+    for pattern, replacement in abbr_map:
+        s = _re.sub(pattern, replacement, s, flags=_re.IGNORECASE if pattern in (r"\bnp\.", r"\btzw\.", r"\bm\.in\.", r"\bok\.", r"\bgodz\.", r"\bmin\.", r"\btel\.", r"\bul\.", r"\bdr\b", r"\bprof\.") else 0)
+    # Popraw czytelność dat YYYY-MM-DD na DD.MM.YYYY
+    s = _re.sub(r"\b(\d{4})-(\d{2})-(\d{2})\b", r"\3.\2.\1", s)
+    # Zbierz wielokrotne spacje i znaki interpunkcyjne
+    s = _re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def _build_entry_speech_text(entry: dict) -> str:
+    """Buduje pełny tekst do odczytania głosowego dla zapisanego terminu badania lub wizyty POZ."""
+    parts = [
+        f"Zalecenia dla: {entry.get('exam_name', entry.get('exam_short', ''))}.",
+    ]
+    if entry.get("variant"):
+        parts.append(f"Wariant: {entry['variant']}.")
+    if entry.get("visit_mode"):
+        parts.append(f"Tryb: {entry['visit_mode']}.")
+    if entry.get("date"):
+        t = entry.get("time", "")
+        parts.append(f"Termin: {entry['date']}" + (f", godzina {t}." if t else "."))
+    if entry.get("clinic"):
+        parts.append(f"Placówka: {entry['clinic']}.")
+    if entry.get("notes"):
+        parts.append(f"Twoja notatka: {entry['notes']}.")
+
+    checklist = entry.get("checklist", [])
+    todo = [item["text"] for item in checklist if not item.get("done")]
+    done = [item["text"] for item in checklist if item.get("done")]
+    if todo:
+        parts.append("Do zrobienia przed wizytą:")
+        parts.extend(todo)
+    elif done:
+        parts.append("Wszystkie punkty z listy zostały już odhaczone.")
+    return _prepare_text_for_speech(" ".join(parts))
+
+
+def _build_variant_speech_text(ex_name: str, variant_name: str, v_data: dict) -> str:
+    """Buduje tekst do odczytania głosowego dla wybranego wariantu przygotowania na karcie badania."""
+    parts = [f"Przygotowanie do badania: {ex_name}. Wariant: {variant_name}."]
+    for section_label, key in (
+        ("Wcześniejsze przygotowanie:", "earlier"),
+        ("Dzień przed badaniem:", "day_before"),
+        ("W dniu badania:", "exam_day"),
+        ("Co zabrać ze sobą:", "bring"),
+    ):
+        items = v_data.get(key) or []
+        if items:
+            parts.append(section_label)
+            parts.extend(items)
+    return _prepare_text_for_speech(" ".join(parts))
+
+
+def render_listen_tile(speech_text: str, tile_id: str, label: str = "🔊 ODSŁUCHAJ ZALECENIA") -> None:
+    """Renderuje kafelek odsłuchu (Web Speech API, język pl-PL) z przyciskiem Stop — bez kosztów i kluczy API."""
+    import streamlit.components.v1 as components
+
+    safe_json = json.dumps(speech_text, ensure_ascii=False)
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "_", str(tile_id))
+    safe_label = html.escape(label)
+    widget_html = f"""<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body {{
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }}
+  .tts-row {{
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 2px 0;
+  }}
+  .tts-btn {{
+    flex: 1;
+    border: 1.5px solid #0F9085;
+    background: linear-gradient(135deg, #0F9085 0%, #0D7A71 100%);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    transition: opacity 0.15s ease;
+  }}
+  .tts-btn:hover {{ opacity: 0.92; }}
+  .tts-stop {{
+    border: 1.5px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #0F2840;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }}
+  .tts-stop:hover {{ background: #F1F5F9; }}
+  .tts-status {{
+    font-size: 11.5px;
+    color: #475569;
+    margin-top: 3px;
+    min-height: 15px;
+  }}
+</style>
+</head>
+<body>
+  <div class="tts-row">
+    <button id="play_{safe_id}" class="tts-btn" type="button">{safe_label}</button>
+    <button id="stop_{safe_id}" class="tts-stop" type="button">⏹ Stop</button>
+  </div>
+  <div id="stat_{safe_id}" class="tts-status"></div>
+<script>
+(function() {{
+  const textToRead = {safe_json};
+  const playBtn = document.getElementById("play_{safe_id}");
+  const stopBtn = document.getElementById("stop_{safe_id}");
+  const statEl = document.getElementById("stat_{safe_id}");
+
+  function pickPolishVoice() {{
+    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    return (
+      voices.find(v => v.lang && v.lang.toLowerCase() === "pl-pl") ||
+      voices.find(v => v.lang && v.lang.toLowerCase().startsWith("pl")) ||
+      null
+    );
+  }}
+
+  playBtn.addEventListener("click", function() {{
+    if (!("speechSynthesis" in window)) {{
+      statEl.textContent = "Ta przeglądarka nie obsługuje odczytu głosowego.";
+      return;
+    }}
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(textToRead);
+    utter.lang = "pl-PL";
+    utter.rate = 0.96;
+    const plVoice = pickPolishVoice();
+    if (plVoice) utter.voice = plVoice;
+    utter.onstart = function() {{ statEl.textContent = "Odtwarzam zalecenia po polsku..."; }};
+    utter.onend = function() {{ statEl.textContent = ""; }};
+    utter.onerror = function() {{ statEl.textContent = "Nie udało się uruchomić lektora w tej przeglądarce."; }};
+    window.speechSynthesis.speak(utter);
+  }});
+
+  stopBtn.addEventListener("click", function() {{
+    if ("speechSynthesis" in window) {{
+      window.speechSynthesis.cancel();
+    }}
+    statEl.textContent = "";
+  }});
+}})();
+</script>
+</body>
+</html>
+"""
+    components.html(widget_html, height=64, scrolling=False)
+
+
 def render_exam_details() -> None:
     ex_key = st.session_state.selected_exam
     ex = EXAMS[ex_key]
@@ -2340,6 +2562,11 @@ def render_exam_details() -> None:
         )
 
     info = ex["variants"][selected_variant]
+    render_listen_tile(
+        _build_variant_speech_text(ex["name"], selected_variant, info),
+        tile_id=f"var_{ex_key}",
+        label="🔊 ODSŁUCHAJ ZALECENIA",
+    )
 
     def card_html(title: str, items: list[str]) -> str:
         lis = "".join(f"<li>{html.escape(txt)}</li>" for txt in items)
@@ -2928,6 +3155,12 @@ def render_my_exams() -> None:
                 mime="application/pdf",
                 use_container_width=True,
                 key=f"pdf_prep_{entry['id']}",
+            )
+
+            render_listen_tile(
+                _build_entry_speech_text(entry),
+                tile_id=f"entry_{entry['id']}",
+                label="🔊 ODSŁUCHAJ ZALECENIA",
             )
 
             col_edit, col_del = st.columns(2)
