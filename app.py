@@ -2435,16 +2435,42 @@ def render_listen_tile(speech_text: str, tile_id: str, label: str = "🔊 ODSŁU
   const stopBtn = document.getElementById("stop_{safe_id}");
   const statEl = document.getElementById("stat_{safe_id}");
 
-  function pickPolishVoice() {{
+  const femaleHints = [
+    "zosia", "paulina", "ewa", "agnieszka", "kasia", "katarzyna",
+    "maja", "anna", "aleksandra", "monika", "magda", "karolina",
+    "female", "woman", "kobieta", "google polski"
+  ];
+  const maleHints = [
+    "krzysztof", "marek", "jan", "adam", "piotr", "tomasz", "jacek",
+    "michal", "michał", "male", "man", "mezczyzna", "mężczyzna"
+  ];
+
+  function pickPolishFemaleVoice() {{
     const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-    return (
-      voices.find(v => v.lang && v.lang.toLowerCase() === "pl-pl") ||
-      voices.find(v => v.lang && v.lang.toLowerCase().startsWith("pl")) ||
-      null
+    const plVoices = voices.filter(
+      v => v.lang && v.lang.toLowerCase().startsWith("pl")
     );
+    if (!plVoices.length) return null;
+
+    // 1. Szukaj wyraźnie kobiecego głosu po polsku
+    const explicitFemale = plVoices.find(v => {{
+      const name = (v.name || "").toLowerCase();
+      return femaleHints.some(h => name.includes(h));
+    }});
+    if (explicitFemale) return explicitFemale;
+
+    // 2. Wyklucz wyraźnie męskie głosy
+    const notMale = plVoices.find(v => {{
+      const name = (v.name || "").toLowerCase();
+      return !maleHints.some(h => name.includes(h));
+    }});
+    if (notMale) return notMale;
+
+    // 3. Dowolny dostępny polski głos
+    return plVoices[0];
   }}
 
-  playBtn.addEventListener("click", function() {{
+  function speakNow() {{
     if (!("speechSynthesis" in window)) {{
       statEl.textContent = "Ta przeglądarka nie obsługuje odczytu głosowego.";
       return;
@@ -2452,13 +2478,37 @@ def render_listen_tile(speech_text: str, tile_id: str, label: str = "🔊 ODSŁU
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(textToRead);
     utter.lang = "pl-PL";
-    utter.rate = 0.96;
-    const plVoice = pickPolishVoice();
+    utter.rate = 0.92;
+    utter.pitch = 1.06;
+    const plVoice = pickPolishFemaleVoice();
     if (plVoice) utter.voice = plVoice;
-    utter.onstart = function() {{ statEl.textContent = "Odtwarzam zalecenia po polsku..."; }};
+    utter.onstart = function() {{
+      const vn = plVoice ? ` (${{plVoice.name}})` : "";
+      statEl.textContent = `Odtwarzam zalecenia po polsku${{vn}}...`;
+    }};
     utter.onend = function() {{ statEl.textContent = ""; }};
     utter.onerror = function() {{ statEl.textContent = "Nie udało się uruchomić lektora w tej przeglądarce."; }};
     window.speechSynthesis.speak(utter);
+  }}
+
+  if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {{
+    window.speechSynthesis.onvoiceschanged = function() {{
+      window.speechSynthesis.getVoices();
+    }};
+  }}
+
+  playBtn.addEventListener("click", function() {{
+    if (!("speechSynthesis" in window)) {{
+      statEl.textContent = "Ta przeglądarka nie obsługuje odczytu głosowego.";
+      return;
+    }}
+    const voices = window.speechSynthesis.getVoices();
+    if (voices && voices.length) {{
+      speakNow();
+    }} else {{
+      // Krótka pauza na asynchroniczne załadowanie głosów (iOS Safari / Chrome)
+      setTimeout(speakNow, 150);
+    }}
   }});
 
   stopBtn.addEventListener("click", function() {{
