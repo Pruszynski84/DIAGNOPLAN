@@ -950,9 +950,9 @@ else:
 
 def _register_polish_pdf_fonts() -> tuple[str, str]:
     """
-    Rejestruje uniwersalną czcionkę prostą TrueType (DejaVuSans / LiberationSans)
-    z pełnym wsparciem dla polskich znaków (ą, ć, ę, ł, ń, ó, ś, ź, ż)
-    w ReportLab oraz poprawnie wiąże rodzinę czcionek dla tagów <b>...</b>.
+    Rejestruje uniwersalną czcionkę TrueType (DejaVuSans / LiberationSans / NotoSans)
+    z pełnym zestawem polskich znaków (ą, ć, ę, ł, ń, ó, ś, ź, ż) w ReportLab,
+    aby PDF wyświetlał się poprawnie w Chrome, Firefox oraz Safari (telefon i PC).
     """
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.pdfmetrics import registerFontFamily
@@ -962,20 +962,26 @@ def _register_polish_pdf_fonts() -> tuple[str, str]:
     reg_candidates = [
         base_dir / "assets" / "fonts" / "DejaVuSans.ttf",
         base_dir / "fonts" / "DejaVuSans.ttf",
+        base_dir / "DejaVuSans.ttf",
         Path("assets/fonts/DejaVuSans.ttf"),
         Path("diagnoplan/assets/fonts/DejaVuSans.ttf"),
+        Path("DejaVuSans.ttf"),
         Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
         Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"),
+        Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"),
         Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"),
         Path("/usr/share/fonts/truetype/freefont/FreeSans.ttf"),
     ]
     bld_candidates = [
         base_dir / "assets" / "fonts" / "DejaVuSans-Bold.ttf",
         base_dir / "fonts" / "DejaVuSans-Bold.ttf",
+        base_dir / "DejaVuSans-Bold.ttf",
         Path("assets/fonts/DejaVuSans-Bold.ttf"),
         Path("diagnoplan/assets/fonts/DejaVuSans-Bold.ttf"),
+        Path("DejaVuSans-Bold.ttf"),
         Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
         Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
+        Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),
         Path("/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"),
         Path("/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"),
     ]
