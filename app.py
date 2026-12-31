@@ -2396,6 +2396,146 @@ def _build_comparisons_speech_text(items: list[dict], cat_title: str) -> str:
     return _prepare_text_for_speech(" ".join(parts))
 
 
+def _build_single_comparison_speech_text(item: dict) -> str:
+    """Buduje tekst do odczytania głosowego dla jednego porównania radiologicznego."""
+    parts = [
+        f"Porównanie radiologiczne: {item.get('name', '')}.",
+    ]
+    if item.get("modality"):
+        parts.append(f"Badanie: {item['modality']}.")
+    if item.get("analogy"):
+        parts.append(f"Skojarzenie: {item['analogy']}.")
+    if item.get("meaning"):
+        parts.append(f"Co oznacza w opisie: {item['meaning']}.")
+    return _prepare_text_for_speech(" ".join(parts))
+
+
+def render_inline_listen_icon(speech_text: str, tile_id: str) -> None:
+    """Kompaktowa ikonka odsłuchu (Web Speech API, pl-PL) dla pojedynczego wpisu."""
+    import streamlit.components.v1 as components
+
+    safe_json = json.dumps(speech_text, ensure_ascii=False)
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "_", str(tile_id))
+    widget_html = f"""<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body {{
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }}
+  .mini-tts {{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }}
+  .mini-btn {{
+    border: 1.5px solid #0F9085;
+    background: #E6F4F1;
+    color: #0F766E;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.2;
+    white-space: nowrap;
+  }}
+  .mini-btn:hover {{
+    background: #0F9085;
+    color: #FFFFFF;
+  }}
+  .mini-stop {{
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #334155;
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.2;
+  }}
+  .mini-stop:hover {{
+    background: #F1F5F9;
+  }}
+</style>
+</head>
+<body>
+  <div class="mini-tts">
+    <button id="play_{safe_id}" class="mini-btn" type="button" title="Odsłuchaj to porównanie">🔊 Odsłuchaj</button>
+    <button id="stop_{safe_id}" class="mini-stop" type="button" title="Zatrzymaj odsłuch">⏹</button>
+  </div>
+<script>
+(function() {{
+  const textToRead = {safe_json};
+  const playBtn = document.getElementById("play_{safe_id}");
+  const stopBtn = document.getElementById("stop_{safe_id}");
+  const femaleHints = [
+    "zosia", "paulina", "ewa", "agnieszka", "kasia", "katarzyna",
+    "maja", "anna", "aleksandra", "monika", "magda", "karolina",
+    "female", "woman", "kobieta", "google polski"
+  ];
+  const maleHints = [
+    "krzysztof", "marek", "jan", "adam", "piotr", "tomasz", "jacek",
+    "michal", "michał", "male", "man", "mezczyzna", "mężczyzna"
+  ];
+
+  function pickPolishFemaleVoice() {{
+    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    const plVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("pl"));
+    if (!plVoices.length) return null;
+    const explicitFemale = plVoices.find(v => {{
+      const name = (v.name || "").toLowerCase();
+      return femaleHints.some(h => name.includes(h));
+    }});
+    if (explicitFemale) return explicitFemale;
+    const notMale = plVoices.find(v => {{
+      const name = (v.name || "").toLowerCase();
+      return !maleHints.some(h => name.includes(h));
+    }});
+    return notMale || plVoices[0];
+  }}
+
+  function speakNow() {{
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(textToRead);
+    utter.lang = "pl-PL";
+    utter.rate = 0.92;
+    utter.pitch = 1.06;
+    const plVoice = pickPolishFemaleVoice();
+    if (plVoice) utter.voice = plVoice;
+    window.speechSynthesis.speak(utter);
+  }}
+
+  if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {{
+    window.speechSynthesis.onvoiceschanged = function() {{
+      window.speechSynthesis.getVoices();
+    }};
+  }}
+
+  playBtn.addEventListener("click", function() {{
+    if (!("speechSynthesis" in window)) return;
+    const voices = window.speechSynthesis.getVoices();
+    if (voices && voices.length) speakNow();
+    else setTimeout(speakNow, 150);
+  }});
+
+  stopBtn.addEventListener("click", function() {{
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }});
+}})();
+</script>
+</body>
+</html>
+"""
+    components.html(widget_html, height=34, scrolling=False)
+
+
 def render_listen_tile(speech_text: str, tile_id: str, label: str = "🔊 ODSŁUCHAJ ZALECENIA") -> None:
     """Renderuje kafelek odsłuchu (Web Speech API, język pl-PL) z przyciskiem Stop — bez kosztów i kluczy API."""
     import streamlit.components.v1 as components
@@ -2987,16 +3127,8 @@ def render_comparisons_base() -> None:
         )
         return
 
-    active_cat_title = COMPARISON_CATEGORIES.get(active_cat, {}).get("title", "Wszystkie")
-    render_listen_tile(
-        _build_comparisons_speech_text(filtered, active_cat_title),
-        tile_id=f"comp_{active_cat}_{len(filtered)}",
-        label=f"🔊 ODSŁUCHAJ PORÓWNANIA ({len(filtered)})",
-    )
-
-    cards_html = []
-    for item in filtered:
-        cards_html.append(
+    for idx, item in enumerate(filtered):
+        card_html = (
             '<div class="comp-card">'
             '<div class="comp-head">'
             f'<div><div class="comp-title">{html.escape(item["name"])}</div>'
@@ -3007,8 +3139,12 @@ def render_comparisons_base() -> None:
             f'<div class="comp-meaning"><strong>Co oznacza w opisie:</strong> {html.escape(item["meaning"])}</div>'
             '</div>'
         )
-
-    render_html(f'<div class="comp-grid">{"".join(cards_html)}</div>')
+        render_html(card_html)
+        item_slug = re.sub(r"[^a-zA-Z0-9_-]", "_", str(item.get("name", idx)))[:28]
+        render_inline_listen_icon(
+            _build_single_comparison_speech_text(item),
+            tile_id=f"comp_item_{idx}_{item_slug}",
+        )
     render_doctor_notice()
 
 
