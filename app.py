@@ -950,9 +950,8 @@ else:
 
 def _register_polish_pdf_fonts() -> tuple[str, str]:
     """
-    Rejestruje uniwersalną czcionkę TrueType (DejaVuSans / LiberationSans / NotoSans)
-    z pełnym zestawem polskich znaków (ą, ć, ę, ł, ń, ó, ś, ź, ż) w ReportLab,
-    aby PDF wyświetlał się poprawnie w Chrome, Firefox oraz Safari (telefon i PC).
+    Rejestruje czcionkę TrueType obsługującą polskie znaki (ą, ć, ę, ł, ń, ó, ś, ź, ż)
+    w ReportLab. W razie braku plików TTF w repozytorium próbuje ścieżek systemowych.
     """
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.pdfmetrics import registerFontFamily
@@ -963,9 +962,8 @@ def _register_polish_pdf_fonts() -> tuple[str, str]:
         base_dir / "assets" / "fonts" / "DejaVuSans.ttf",
         base_dir / "fonts" / "DejaVuSans.ttf",
         base_dir / "DejaVuSans.ttf",
-        Path("assets/fonts/DejaVuSans.ttf"),
-        Path("diagnoplan/assets/fonts/DejaVuSans.ttf"),
-        Path("DejaVuSans.ttf"),
+        Path("assets/fonts/DejaVuSans.ttf").resolve(),
+        Path("diagnoplan/assets/fonts/DejaVuSans.ttf").resolve(),
         Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
         Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"),
         Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"),
@@ -976,9 +974,8 @@ def _register_polish_pdf_fonts() -> tuple[str, str]:
         base_dir / "assets" / "fonts" / "DejaVuSans-Bold.ttf",
         base_dir / "fonts" / "DejaVuSans-Bold.ttf",
         base_dir / "DejaVuSans-Bold.ttf",
-        Path("assets/fonts/DejaVuSans-Bold.ttf"),
-        Path("diagnoplan/assets/fonts/DejaVuSans-Bold.ttf"),
-        Path("DejaVuSans-Bold.ttf"),
+        Path("assets/fonts/DejaVuSans-Bold.ttf").resolve(),
+        Path("diagnoplan/assets/fonts/DejaVuSans-Bold.ttf").resolve(),
         Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
         Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
         Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),
@@ -990,24 +987,24 @@ def _register_polish_pdf_fonts() -> tuple[str, str]:
     bld_name = "Helvetica-Bold"
 
     for p in reg_candidates:
-        if p.exists():
+        if p.exists() and p.stat().st_size > 10000:
             try:
                 if "DPFontReg" not in pdfmetrics.getRegisteredFontNames():
                     pdfmetrics.registerFont(TTFont("DPFontReg", str(p)))
                 reg_name = "DPFontReg"
                 break
             except Exception:
-                pass
+                continue
 
     for p in bld_candidates:
-        if p.exists():
+        if p.exists() and p.stat().st_size > 10000:
             try:
                 if "DPFontBld" not in pdfmetrics.getRegisteredFontNames():
                     pdfmetrics.registerFont(TTFont("DPFontBld", str(p)))
                 bld_name = "DPFontBld"
                 break
             except Exception:
-                pass
+                continue
 
     if reg_name == "DPFontReg":
         if bld_name == "Helvetica-Bold":
