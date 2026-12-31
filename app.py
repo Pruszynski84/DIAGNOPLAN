@@ -165,6 +165,10 @@ def init_state() -> None:
         st.session_state.show_legal_inline = False
     if "facilities_exam_filter" not in st.session_state:
         st.session_state.facilities_exam_filter = "ALL"
+    if "exams_funding_filter" not in st.session_state:
+        st.session_state.exams_funding_filter = "ALL"
+    if "editing_exam_id" not in st.session_state:
+        st.session_state.editing_exam_id = None
     if "manual_city_override" not in st.session_state:
         st.session_state.manual_city_override = ""
     if "show_loc_correction_inline" not in st.session_state:
@@ -783,12 +787,68 @@ def render_facilities_finder() -> None:
             _render_facility_card(fac, highlight_exam=exam_filter_val)
 
 
+NFZ_ELIGIBLE_EXAMS = {
+    "TK",
+    "MR",
+    "PET",
+    "SCYNTYGRAFIA",
+    "RTG",
+    "USG",
+    "MAMMOGRAFIA",
+    "BIOPSJA",
+    "KOLONOSKOPIA",
+    "GASTROSKOPIA",
+    "BADANIA_KRWI",
+    "EEG",
+    "EMG",
+    "POZ",
+}
+COMMERCIAL_FOCUS_EXAMS = {
+    "MAMMOGRAFIA_CESM",
+    "MARKERY",
+    "GENETYCZNE",
+    "MR",
+    "TK",
+    "USG",
+    "BADANIA_KRWI",
+}
+
+
 def render_exams_grid() -> None:
     st.markdown("#### Wybierz zaplanowane badanie")
 
+    funding = st.session_state.get("exams_funding_filter", "ALL")
+    with st.container():
+        render_html('<div class="funding-filter-marker"></div>')
+        if st.button("Wszystkie", key="fund_all", type="primary" if funding == "ALL" else "secondary", use_container_width=True):
+            st.session_state.exams_funding_filter = "ALL"
+            st.rerun()
+        if st.button("🏥 Badania NFZ", key="fund_nfz", type="primary" if funding == "NFZ" else "secondary", use_container_width=True):
+            st.session_state.exams_funding_filter = "NFZ"
+            st.rerun()
+        if st.button("💳 Badania komercyjne", key="fund_comm", type="primary" if funding == "COMM" else "secondary", use_container_width=True):
+            st.session_state.exams_funding_filter = "COMM"
+            st.rerun()
+
+    if funding == "NFZ":
+        visible_keys = [k for k in EXAMS if k in NFZ_ELIGIBLE_EXAMS]
+        render_html(
+            '<div class="funding-note">Pokazujemy badania i świadczenia dostępne w ramach <strong>NFZ</strong> '
+            '(wymagają skierowania lub aktywnej deklaracji POZ — z wyjątkiem programów przesiewowych spełniających kryteria).</div>'
+        )
+    elif funding == "COMM":
+        visible_keys = [k for k in EXAMS if k in COMMERCIAL_FOCUS_EXAMS]
+        render_html(
+            '<div class="funding-note">Pokazujemy badania często wykonywane <strong>komercyjnie / prywatnie</strong> '
+            '(np. wybrane panele genetyczne, markery, CESM oraz szybkie terminy badań obrazowych).</div>'
+        )
+    else:
+        visible_keys = list(EXAMS.keys())
+
     with st.container():
         render_html('<div class="exam-grid-marker"></div>')
-        for key, item in EXAMS.items():
+        for key in visible_keys:
+            item = EXAMS[key]
             if st.button(item["short"], key=f"tile_{key}", use_container_width=True):
                 st.session_state.selected_exam = key
                 st.session_state.page = "szczegoly"
@@ -1175,6 +1235,159 @@ def build_poz_declaration_pdf() -> bytes:
         return bytes(out)
 
 
+def build_exam_prep_pdf(entry: dict) -> bytes:
+    """Generuje czytelny PDF z checklistą i harmonogramem przygotowań do wydrukowania (np. dla bliskich)."""
+    try:
+        import io
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import mm
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+        font_reg = "Helvetica"
+        font_bld = "Helvetica-Bold"
+        for cand in (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+            "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        ):
+            if Path(cand).exists():
+                try:
+                    pdfmetrics.registerFont(TTFont("DPFont", cand))
+                    font_reg = "DPFont"
+                except Exception:
+                    pass
+                break
+        for cand in (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+            "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+        ):
+            if Path(cand).exists():
+                try:
+                    pdfmetrics.registerFont(TTFont("DPFontBold", cand))
+                    font_bld = "DPFontBold"
+                except Exception:
+                    pass
+                break
+
+        buf = io.BytesIO()
+        doc = SimpleDocTemplate(
+            buf,
+            pagesize=A4,
+            leftMargin=15 * mm,
+            rightMargin=15 * mm,
+            topMargin=14 * mm,
+            bottomMargin=14 * mm,
+            title=f"Przygotowanie do badania - {entry.get('exam_short', 'DIAGNOPLAN')}",
+        )
+
+        title_st = ParagraphStyle("PrepT", fontName=font_bld, fontSize=14.5, leading=18, textColor=colors.HexColor("#0F2840"), spaceAfter=2)
+        sub_st = ParagraphStyle("PrepS", fontName=font_reg, fontSize=9, leading=12, textColor=colors.HexColor("#475569"), spaceAfter=8)
+        sec_st = ParagraphStyle("PrepH", fontName=font_bld, fontSize=10.5, leading=14, textColor=colors.HexColor("#0F766E"), spaceBefore=8, spaceAfter=4)
+        body_st = ParagraphStyle("PrepB", fontName=font_reg, fontSize=9, leading=12.5, textColor=colors.HexColor("#0F172A"))
+        note_st = ParagraphStyle("PrepN", fontName=font_reg, fontSize=8, leading=11, textColor=colors.HexColor("#475569"))
+
+        exam_key = entry.get("exam_key", "")
+        variant_name = entry.get("variant", "")
+        ex_info = EXAMS.get(exam_key, {}).get("variants", {}).get(variant_name, {})
+
+        exam_date_str = entry.get("date", "")
+        try:
+            exam_dt = datetime.strptime(exam_date_str, "%Y-%m-%d").date()
+        except ValueError:
+            exam_dt = None
+
+        def _fmt_offset(days_before: int) -> str:
+            if not exam_dt:
+                return f"D-{days_before}"
+            target_d = exam_dt - timedelta(days=days_before)
+            if days_before == 0:
+                return f"W dniu badania ({target_d.strftime('%d.%m.%Y')})"
+            if days_before == 1:
+                return f"Dzień przed ({target_d.strftime('%d.%m.%Y')})"
+            return f"{days_before} dni przed ({target_d.strftime('%d.%m.%Y')})"
+
+        meta_rows = [
+            [Paragraph("<b>Badanie / wizyta:</b>", body_st), Paragraph(f"{entry.get('exam_name', entry.get('exam_short', ''))} — {variant_name}", body_st)],
+            [Paragraph("<b>Termin:</b>", body_st), Paragraph(f"{exam_date_str} o godz. {entry.get('time', '')}  |  Przypomnienie: {entry.get('reminder_time', '')}", body_st)],
+        ]
+        if entry.get("clinic"):
+            meta_rows.append([Paragraph("<b>Pracownia / POZ:</b>", body_st), Paragraph(entry["clinic"], body_st)])
+        if entry.get("notes"):
+            meta_rows.append([Paragraph("<b>Notatka:</b>", body_st), Paragraph(entry["notes"], body_st)])
+
+        story = [
+            Paragraph("PLAN PRZYGOTOWANIA DO BADANIA — DO DRUKU", title_st),
+            Paragraph("DIAGNOPLAN — prywatna notatka i checklista (nie zastępuje zapisu w rejestracji ani porady lekarza)", sub_st),
+        ]
+        meta_tbl = Table(meta_rows, colWidths=[45 * mm, 135 * mm])
+        meta_tbl.setStyle(TableStyle([
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F1F5F9")),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ("LEFTPADDING", (0, 0), (-1, -1), 7),
+        ]))
+        story.append(meta_tbl)
+
+        milestones = ex_info.get("milestones", {})
+        if milestones:
+            story.append(Paragraph("Harmonogram — kiedy co zrobić", sec_st))
+            sched_rows = [[Paragraph("<b>Kiedy</b>", body_st), Paragraph("<b>Co zrobić</b>", body_st)]]
+            for offset in sorted(milestones.keys(), reverse=True):
+                sched_rows.append([Paragraph(f"<b>{_fmt_offset(int(offset))}</b>", body_st), Paragraph(str(milestones[offset]), body_st)])
+            sched_tbl = Table(sched_rows, colWidths=[52 * mm, 128 * mm])
+            sched_tbl.setStyle(TableStyle([
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E6F4F1")),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 7),
+            ]))
+            story.append(sched_tbl)
+
+        checklist = entry.get("checklist", [])
+        if checklist:
+            story.append(Paragraph("Checklista do odhaczania", sec_st))
+            chk_rows = [[Paragraph("<b>Stan</b>", body_st), Paragraph("<b>Zadanie</b>", body_st)]]
+            for item in checklist:
+                mark = "[X]" if item.get("done") else "[  ]"
+                chk_rows.append([Paragraph(mark, body_st), Paragraph(str(item.get("text", "")), body_st)])
+            chk_tbl = Table(chk_rows, colWidths=[18 * mm, 162 * mm])
+            chk_tbl.setStyle(TableStyle([
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1F5F9")),
+                ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ]))
+            story.append(chk_tbl)
+
+        story.append(Spacer(1, 8))
+        story.append(
+            Paragraph(
+                "Ważne: o przyjmowaniu leków, ostatecznym przygotowaniu oraz interpretacji wyniku zawsze decyduje lekarz "
+                "oraz zalecenia pracowni, w której umówiono wizytę.",
+                note_st,
+            )
+        )
+        doc.build(story)
+        return buf.getvalue()
+    except Exception:
+        txt = f"DIAGNOPLAN - {entry.get('exam_short', '')} ({entry.get('date', '')} {entry.get('time', '')})".encode("latin-1", errors="replace")
+        stream = b"BT /F1 11 Tf 45 780 Td (" + txt + b") ET"
+        return (
+            b"%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n"
+            b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n"
+            b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R >> endobj\n"
+            b"4 0 obj << /Length " + str(len(stream)).encode("ascii") + b" >> stream\n" + stream + b"\nendstream endobj\n%%EOF\n"
+        )
+
+
 def render_exam_details() -> None:
     ex_key = st.session_state.selected_exam
     ex = EXAMS[ex_key]
@@ -1333,6 +1546,15 @@ def render_exam_details() -> None:
         )
 
     st.markdown("#### 📅 Ustaw termin i codzienne przypomnienia")
+    render_html(
+        """
+        <div class="disclaimer" style="margin-bottom:10px;">
+            <strong>Uwaga — to tylko Twoja notatka i przypomnienie:</strong> wpisanie daty i godziny w aplikacji
+            <strong>nie rezerwuje ani nie zapisuje wizyty</strong> w szpitalu lub pracowni. Termin musisz wcześniej
+            umówić bezpośrednio w rejestracji placówki.
+        </div>
+        """
+    )
     prefilled_clinic = st.session_state.get(f"prefill_clinic_{ex_key}", "")
     with st.form("add_exam_form"):
         col_d, col_t, col_r = st.columns(3)
@@ -1825,8 +2047,74 @@ def render_my_exams() -> None:
                 mark_device_storage_dirty()
                 st.rerun()
 
-            if st.button("🗑️ Usuń badanie", key=f"del_{entry['id']}", use_container_width=True):
-                open_delete_dialog(entry["id"])
+            st.download_button(
+                label="🖨️ Pobierz checklistę i harmonogram (PDF)",
+                data=build_exam_prep_pdf(entry),
+                file_name=f"przygotowanie_{entry['exam_short'].lower().replace(' ', '_')}_{entry['date']}.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+                key=f"pdf_prep_{entry['id']}",
+            )
+
+            col_edit, col_del = st.columns(2)
+            with col_edit:
+                is_editing = st.session_state.get("editing_exam_id") == entry["id"]
+                if st.button(
+                    "✏️ Zmień datę / termin",
+                    key=f"edit_btn_{entry['id']}",
+                    use_container_width=True,
+                ):
+                    st.session_state.editing_exam_id = None if is_editing else entry["id"]
+                    st.rerun()
+            with col_del:
+                if st.button("🗑️ Usuń badanie", key=f"del_{entry['id']}", use_container_width=True):
+                    open_delete_dialog(entry["id"])
+
+            if st.session_state.get("editing_exam_id") == entry["id"]:
+                try:
+                    cur_d = datetime.strptime(entry["date"], "%Y-%m-%d").date()
+                except ValueError:
+                    cur_d = date.today() + timedelta(days=7)
+                try:
+                    cur_t = datetime.strptime(entry["time"], "%H:%M").time()
+                except ValueError:
+                    cur_t = time(9, 0)
+                try:
+                    cur_r = datetime.strptime(entry["reminder_time"], "%H:%M").time()
+                except ValueError:
+                    cur_r = time(8, 30)
+
+                with st.form(f"edit_exam_form_{entry['id']}"):
+                    st.caption("Zmień datę lub godzinę (nie musisz usuwać wpisu ani checklisty).")
+                    ec1, ec2, ec3 = st.columns(3)
+                    with ec1:
+                        new_d = st.date_input("Nowa data", value=cur_d)
+                    with ec2:
+                        new_t = st.time_input("Nowa godzina", value=cur_t)
+                    with ec3:
+                        new_r = st.time_input("Przypomnienie", value=cur_r)
+                    new_clinic = st.text_input("Pracownia / POZ", value=entry.get("clinic", ""))
+                    new_notes = st.text_input("Notatka", value=entry.get("notes", ""))
+
+                    sc1, sc2 = st.columns(2)
+                    with sc1:
+                        save_edit = st.form_submit_button("💾 Zapisz nowy termin", type="primary", use_container_width=True)
+                    with sc2:
+                        cancel_edit = st.form_submit_button("Anuluj", use_container_width=True)
+
+                    if save_edit:
+                        entry["date"] = new_d.strftime("%Y-%m-%d")
+                        entry["time"] = new_t.strftime("%H:%M")
+                        entry["reminder_time"] = new_r.strftime("%H:%M")
+                        entry["clinic"] = new_clinic.strip()
+                        entry["notes"] = new_notes.strip()
+                        st.session_state.saved_exams = sort_exams_by_date(st.session_state.saved_exams)
+                        st.session_state.editing_exam_id = None
+                        mark_device_storage_dirty()
+                        st.rerun()
+                    if cancel_edit:
+                        st.session_state.editing_exam_id = None
+                        st.rerun()
 
             # Fallback inline tuż pod przyciskiem (gdyby środowisko nie wspierało okien dialogowych)
             if _DIALOG_DECORATOR is None and st.session_state.confirm_delete_id == entry["id"]:
