@@ -2536,6 +2536,102 @@ def render_inline_listen_icon(speech_text: str, tile_id: str) -> None:
     components.html(widget_html, height=34, scrolling=False)
 
 
+SIMPLE_EXAM_SUMMARIES = {
+    "TK": (
+        "To bardzo dokładne badanie wykorzystujące promieniowanie rentgenowskie, które powstaje dzięki prądowi elektrycznemu w specjalnej lampie i przez ułamek sekundy przenika przez ciało. "
+        "Aparat kręci się wokół Ciebie i robi serię zdjęć z różnych stron, a komputer składa je w plasterki — trochę jak krojenie bochenka chleba, żeby zajrzeć do środka bez rozcinania skórki. "
+        "Samo promieniowanie nie jest obojętne dla organizmu, dlatego badanie wykonuje się wtedy, gdy jest naprawdę potrzebne i jego korzyść zdrowotna zdecydowanie przewyższa ryzyko. "
+        "Dzisiejsze tomografy to nie sprzęt sprzed lat: same dopasowują i minimalizują dawkę do Twojej budowy ciała, dzięki czemu badanie jest szybkie i znacznie bezpieczniejsze."
+    ),
+    "MR": (
+        "To badanie bez żadnego promieniowania rentgenowskiego — wykorzystuje silny magnes i fale radiowe, podobne w działaniu do tych znanych z codziennej elektroniki. "
+        "Można je porównać do bardzo czułego aparatu fotograficznego reagującego na wodę w organizmie: ponieważ różne tkanki (np. mózg, mięśnie, ścięgna) mają różną zawartość wody, "
+        "komputer zamienia ich sygnał na bardzo wyraźny obraz. W trakcie aparat głośno stuka — to zwykła praca cewek, a badanie jest bezpieczne dla osób bez przeciwwskazań takich jak wybrane implanty czy rozruszniki serca."
+    ),
+    "PET": (
+        "To badanie pokazujące nie tylko kształt narządów, ale przede wszystkim to, jak intensywnie one pracują. "
+        "Przed badaniem dostajesz bardzo małą dawkę specjalnego znacznika (najczęściej przypominającego cukier), który chętniej pobierają komórki o szybszej przemianie materii. "
+        "Kamera wychwytuje ten ślad, jak na mapie cieplnej miasta widać najjaśniej oświetlone ulice, a jednocześnie aparat wykonuje tomografię komputerową (TK), żeby dokładnie wskazać miejsce. "
+        "Promieniowanie w badaniu ma znaczenie i dlatego nie robi się go bez powodu, ale przynosi ogromną korzyść w dokładnym planowaniu leczenia — a nowoczesne skanery i czułe detektory pozwalają mocno ograniczyć dawkę znacznika i skrócić czas badania."
+    ),
+    "SCYNTYGRAFIA": (
+        "To badanie pokazujące pracę konkretnego narządu (np. kości, tarczycy czy nerek) od środka. "
+        "Najpierw podaje się malutką ilość radiofarmaceutyku, który sam wędruje do badanego miejsca, a potem specjalna kamera (gammakamera) robi zdjęcie tego, gdzie znacznik się zatrzymał. "
+        "Przypomina to puszczenie kolorowego barwnika do rury, żeby sprawdzić, gdzie płynie swobodnie, a gdzie zwalnia. "
+        "Choć wiąże się z niewielką dawką promieniowania, wykonuje się ją tylko dla wyraźnej korzyści diagnostycznej, a współczesne aparaty są dużo czulsze niż dawniej i pozwalają uzyskać czytelny obraz przy minimalnej dawce znacznika."
+    ),
+    "RTG": (
+        "To klasyczne, szybkie prześwietlenie promieniami rentgenowskimi, które powstają w lampie zasilanej prądem elektrycznym i przez ułamek sekundy przenikają przez ciało. "
+        "Promienie łatwo przechodzą przez powietrze i miękkie tkanki, ale zatrzymują się na gęstszych strukturach, jak kości — dlatego efekt jest jak cień dłoni przy świetle latarki. "
+        "Promieniowanie jonizujące w dużych ilościach jest szkodliwe, ale w pojedynczym współczesnym zdjęciu RTG dawka jest bardzo mała (często porównywalna do naturalnego promieniowania z otoczenia w ciągu kilku dni). "
+        "Nowoczesne aparaty cyfrowe automatycznie dobierają i ograniczają dawkę, a samo badanie daje lekarzowi bardzo szybką i ważną odpowiedź."
+    ),
+    "USG": (
+        "To całkowicie bezbolesne badanie bez promieniowania, które wykorzystuje fale dźwiękowe o bardzo wysokiej częstotliwości, niesłyszalne dla człowieka. "
+        "Głowica wysyła dźwięk do wnętrza ciała i słucha echa odbijającego się od narządów — dokładnie tak jak sonar na statku czy echolokacja u nietoperza. "
+        "Komputer w ułamku sekundy zamienia to echo na ruchomy obraz na ekranie. To jedna z najbezpieczniejszych metod w medycynie, dlatego można ją wykonywać wielokrotnie, również u dzieci i kobiet w ciąży."
+    ),
+    "MAMMOGRAFIA": (
+        "To specjalne zdjęcie rentgenowskie piersi — podobnie jak w RTG, promieniowanie powstaje tu dzięki prądowi elektrycznemu w lampie i przenika przez tkanki. "
+        "Delikatne spłaszczenie piersi między dwiema płytkami jest jak rozprostowanie kartki papieru przed kserowaniem: dzięki temu tkanki się nie nakładają i lekarz może wypatrzeć nawet bardzo drobne zmiany, zanim będą wyczuwalne pod palcami. "
+        "Warto wiedzieć, że dzisiejsza mammografia to zupełnie inna technologia niż 20 lat temu — dawniej stosowano znacznie większe dawki, a nowoczesne aparaty cyfrowe same je optymalizują i minimalizują, zachowując ogromną korzyść w postaci wczesnego wykrywania zmian."
+    ),
+    "MAMMOGRAFIA_CESM": (
+        "To nowoczesna mammografia cyfrowa rozszerzona o podanie środka kontrastowego do żyły. "
+        "Wykorzystuje minimalną dawkę promieniowania rentgenowskiego powstającego w lampie i robi dwa obrazy: klasyczny oraz pokazujący miejsca, do których napłynęło więcej krwi z kontrastem — trochę jak połączenie zdjęcia ulicy w dzień i w nocy, gdzie najlepiej oświetlone punkty od razu rzucają się w oczy. "
+        "Jak każda współczesna metoda rentgenowska, aparat optymalizuje i minimalizuje dawkę, a badanie wykonuje się wtedy, gdy dokładniejsza ocena daje realną przewagę i korzyść zdrowotną."
+    ),
+    "BIOPSJA": (
+        "To pobranie malutkiej próbki tkanki lub komórek cienką albo nieco grubszą igłą, żeby dokładnie obejrzeć ją pod mikroskopem. "
+        "Aby igła trafiła precyzyjnie w wybrane miejsce, lekarz często patrzy na ekran USG, TK lub mammografii — to jak pobranie okruszka z konkretnego miejsca w cieście pod okiem kamery. "
+        "Jeśli badanie wymaga wspomagania obrazowego (np. w TK lub mammografii), aparaty na bieżąco ograniczają dawkę promieniowania do minimum. Samo pobranie bywa nieco niekomfortowe, ale wynik od lekarza patomorfologa daje najpewniejszą odpowiedź i pozwala dobrze dobrać dalsze postępowanie."
+    ),
+    "KOLONOSKOPIA": (
+        "To oglądanie jelita grubego od środka za pomocą cienkiej, elastycznej rurki z miniaturową kamerką i światełkiem — bez żadnego promieniowania. "
+        "Przypomina to zaglądanie do rury kamerą inspekcyjną na żywo: lekarz od razu widzi ściany jelita na ekranie. "
+        "Dzisiejsze endoskopy są cieńsze, bardziej giętkie i dają obraz w wysokiej rozdzielczości, a w razie potrzeby badanie można wykonać w znieczuleniu. Korzyść jest ogromna, bo pozwala nie tylko wykryć zmiany, ale często od razu usunąć drobne polipy."
+    ),
+    "GASTROSKOPIA": (
+        "To badanie przełyku, żołądka i początku dwunastnicy od środka przy użyciu cienkiej, giętkiej kamery — bez promieniowania rentgenowskiego. "
+        "Podobnie jak w kolonoskopii, wynik powstaje na żywo na ekranie monitora: lekarz ocenia stan śluzówki i w razie potrzeby od razu pobiera maleńką próbkę do badania pod mikroskopem. "
+        "Współczesne aparaty są znacznie cieńsze i wygodniejsze niż dawniej, a badanie trwa zwykle tylko kilka minut i daje lekarzowi bardzo dokładne informacje."
+    ),
+    "BADANIA_KRWI": (
+        "To sprawdzenie składu krwi pobranej z żyły w zgięciu łokcia lub z palca — bez żadnego promieniowania. "
+        "Krew trafia do laboratorium, gdzie automatyczne analizatory liczą komórki (np. krwinki czerwone i białe) oraz mierzą stężenie różnych substancji — trochę jak badanie próbki wody, żeby sprawdzić, czy niczego w niej nie brakuje ani nie ma w nadmiarze. "
+        "Dzisiejsze laboratoria używają bardzo dokładnych urządzeń wymagających znacznie mniejszych próbek niż kiedyś, a samo badanie jest szybkim i bezpiecznym źródłem wiedzy o ogólnym stanie organizmu."
+    ),
+    "MARKERY": (
+        "To badanie próbki krwi pod kątem konkretnych białek i substancji wytwarzanych przez organizm w różnych sytuacjach (także przy stanach zapalnych lub chorobach nowotworowych) — bez promieniowania. "
+        "Laboratorium mierzy ich ilość tak samo jak zwykłe badania krwi, za pomocą nowoczesnych, bardzo czułych analizatorów. "
+        "Marker sam w sobie nie jest diagnozą — to raczej lampka kontrolna na desce rozdzielczej auta, która informuje lekarza, że warto dokładniej przyjrzeć się sytuacji i zestawić wynik z resztą badań."
+    ),
+    "GENETYCZNE": (
+        "To odczytanie fragmentu naszej wewnętrznej instrukcji obsługi, czyli DNA, z próbki krwi lub śliny — całkowicie bez promieniowania. "
+        "Laboratorium szuka w niej konkretnych zmian (mutacji) — trochę jak sprawdzanie książki pod kątem jednej zmienionej litery w ważnym zdaniu. "
+        "Współczesne urządzenia potrafią odczytać te dane szybciej i dokładniej niż dawniej, a wynik pomaga lekarzowi ocenić ryzyko chorób lub dobrać najlepiej dopasowane leczenie."
+    ),
+    "EEG": (
+        "To bezbolesne badanie bez promieniowania, które zapisuje naturalną aktywność elektryczną mózgu. "
+        "Na głowie zakłada się czepek z małymi czujnikami, które same nic nie wysyłają — jedynie nasłuchują i rysują wykres fal na ekranie, podobnie jak mikrofon rejestrujący dźwięki albo sejsmograf zapisujący drgania ziemi. "
+        "To w pełni bezpieczna metoda, którą można bez obaw powtarzać u dorosłych i dzieci."
+    ),
+    "EMG": (
+        "To badanie sprawdzające, jak dobrze nerwy przewodzą sygnały do mięśni oraz jak same mięśnie reagują — bez promieniowania rentgenowskiego. "
+        "Można je porównać do sprawdzania kabla elektrycznego w domu: czy prąd płynie sprawnie od gniazdka do żarówki i czy sama żarówka świeci tak, jak powinna. "
+        "Wykorzystuje się tu delikatne, bezpieczne impulsy elektryczne, które mogą chwilowo lekko łaskotać lub szczypać, ale pomagają bardzo precyzyjnie ustalić przyczynę drętwienia czy osłabienia mięśni."
+    ),
+    "POZ": (
+        "To wizyta u Twojego lekarza pierwszego kontaktu (rodzinnego, internisty lub pediatry) albo u pielęgniarki i położnej — bez żadnego obciążenia dla organizmu. "
+        "Lekarz zbiera wywiad, bada Cię i na tej podstawie ustala plan działania — trochę jak koordynator, który od razu rozwiązuje prostsze sprawy (recepta, zwolnienie, szczepienie), a gdy potrzeba głębszej diagnostyki, dobiera odpowiednie, bezpieczne badania lub kieruje do specjalisty."
+    ),
+}
+
+def _build_simple_summary_speech_text(ex_name: str, summary: str) -> str:
+    """Buduje tekst do odsłuchu prostego streszczenia badania."""
+    return _prepare_text_for_speech(f"W skrócie o badaniu: {ex_name}. {summary}")
+
+
 def render_listen_tile(speech_text: str, tile_id: str, label: str = "🔊 ODSŁUCHAJ ZALECENIA") -> None:
     """Renderuje kafelek odsłuchu (Web Speech API, język pl-PL) z przyciskiem Stop — bez kosztów i kluczy API."""
     import streamlit.components.v1 as components
@@ -2725,6 +2821,22 @@ def render_exam_details() -> None:
     )
 
     render_referral_box(ex_key)
+
+    simple_summary = SIMPLE_EXAM_SUMMARIES.get(ex_key, "")
+    if simple_summary:
+        render_html(
+            f"""
+            <div class="oled-card" style="margin-top:8px;">
+                <h4 style="margin-bottom:6px;">💡 W skrócie: czym jest to badanie i jak powstaje wynik?</h4>
+                <p style="margin:0; line-height:1.52; color:var(--text-soft) !important;">{html.escape(simple_summary)}</p>
+            </div>
+            """
+        )
+        render_listen_tile(
+            _build_simple_summary_speech_text(ex["name"], simple_summary),
+            tile_id=f"sum_{ex_key}",
+            label="🔊 ODSŁUCHAJ W SKRÓCIE",
+        )
 
     if ex_key == "POZ":
         with st.container(border=True):
@@ -3031,10 +3143,26 @@ def render_knowledge_base_detail() -> None:
 
     render_referral_box(ex_key)
 
+    simple_summary_kb = SIMPLE_EXAM_SUMMARIES.get(ex_key, "")
+    if simple_summary_kb:
+        render_html(
+            f"""
+            <div class="oled-card" style="margin-top:8px;">
+                <h4 style="margin-bottom:6px;">💡 W skrócie: czym jest to badanie i jak powstaje wynik?</h4>
+                <p style="margin:0; line-height:1.52; color:var(--text-soft) !important;">{html.escape(simple_summary_kb)}</p>
+            </div>
+            """
+        )
+        render_listen_tile(
+            _build_simple_summary_speech_text(ex["name"], simple_summary_kb),
+            tile_id=f"kb_sum_{ex_key}",
+            label="🔊 ODSŁUCHAJ W SKRÓCIE",
+        )
+
     render_listen_tile(
         _build_kb_speech_text(ex["name"], kb),
         tile_id=f"kb_{ex_key}",
-        label="🔊 ODSŁUCHAJ OPIS BADANIA",
+        label="🔊 ODSŁUCHAJ PEŁNY OPIS BADANIA",
     )
 
     render_html(
