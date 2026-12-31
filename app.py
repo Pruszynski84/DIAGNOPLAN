@@ -1006,6 +1006,64 @@ else:
         st.rerun()
 
 
+def _register_polish_pdf_fonts() -> tuple[str, str]:
+    """
+    Rejestruje czcionkę TrueType obsługującą polskie znaki (ą, ć, ę, ł, ń, ó, ś, ź, ż)
+    w ReportLab. Szuka najpierw czcionek dołączonych obok app.py (np. assets/fonts/),
+    a następnie typowych ścieżek systemowych na Linuxie / Streamlit Cloud / macOS.
+    """
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    base_dir = Path(__file__).resolve().parent
+    reg_candidates = [
+        base_dir / "assets" / "fonts" / "DejaVuSans.ttf",
+        base_dir / "fonts" / "DejaVuSans.ttf",
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"),
+        Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"),
+        Path("/usr/share/fonts/truetype/freefont/FreeSans.ttf"),
+        Path("/System/Library/Fonts/Supplemental/Arial Unicode.ttf"),
+        Path("/Library/Fonts/Arial Unicode.ttf"),
+    ]
+    bld_candidates = [
+        base_dir / "assets" / "fonts" / "DejaVuSans-Bold.ttf",
+        base_dir / "fonts" / "DejaVuSans-Bold.ttf",
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
+        Path("/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"),
+        Path("/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"),
+        Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+    ]
+
+    reg_name = "Helvetica"
+    bld_name = "Helvetica-Bold"
+
+    for p in reg_candidates:
+        if p.exists():
+            try:
+                if "DPFontReg" not in pdfmetrics.getRegisteredFontNames():
+                    pdfmetrics.registerFont(TTFont("DPFontReg", str(p)))
+                reg_name = "DPFontReg"
+                break
+            except Exception:
+                pass
+
+    for p in bld_candidates:
+        if p.exists():
+            try:
+                if "DPFontBld" not in pdfmetrics.getRegisteredFontNames():
+                    pdfmetrics.registerFont(TTFont("DPFontBld", str(p)))
+                bld_name = "DPFontBld"
+                break
+            except Exception:
+                pass
+
+    if reg_name == "DPFontReg" and bld_name == "Helvetica-Bold":
+        bld_name = "DPFontReg"
+    return reg_name, bld_name
+
+
 def build_poz_declaration_pdf() -> bytes:
     """Generuje czytelny wzór deklaracji wyboru POZ (NFZ) w formacie PDF do pobrania i wypełnienia."""
     try:
@@ -1018,32 +1076,7 @@ def build_poz_declaration_pdf() -> bytes:
         from reportlab.pdfbase.ttfonts import TTFont
         from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-        font_reg = "Helvetica"
-        font_bld = "Helvetica-Bold"
-        for cand in (
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-            "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
-        ):
-            if Path(cand).exists():
-                try:
-                    pdfmetrics.registerFont(TTFont("DPFont", cand))
-                    font_reg = "DPFont"
-                except Exception:
-                    pass
-                break
-        for cand in (
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-            "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
-        ):
-            if Path(cand).exists():
-                try:
-                    pdfmetrics.registerFont(TTFont("DPFontBold", cand))
-                    font_bld = "DPFontBold"
-                except Exception:
-                    pass
-                break
+        font_reg, font_bld = _register_polish_pdf_fonts()
 
         buf = io.BytesIO()
         doc = SimpleDocTemplate(
@@ -1247,32 +1280,7 @@ def build_exam_prep_pdf(entry: dict) -> bytes:
         from reportlab.pdfbase.ttfonts import TTFont
         from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-        font_reg = "Helvetica"
-        font_bld = "Helvetica-Bold"
-        for cand in (
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-            "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
-        ):
-            if Path(cand).exists():
-                try:
-                    pdfmetrics.registerFont(TTFont("DPFont", cand))
-                    font_reg = "DPFont"
-                except Exception:
-                    pass
-                break
-        for cand in (
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-            "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
-        ):
-            if Path(cand).exists():
-                try:
-                    pdfmetrics.registerFont(TTFont("DPFontBold", cand))
-                    font_bld = "DPFontBold"
-                except Exception:
-                    pass
-                break
+        font_reg, font_bld = _register_polish_pdf_fonts()
 
         buf = io.BytesIO()
         doc = SimpleDocTemplate(
