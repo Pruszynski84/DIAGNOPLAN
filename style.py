@@ -156,10 +156,6 @@ LOCATION_FIX_TILE_SELECTOR = (
     ':not(:has([data-testid="stVerticalBlock"] .location-fix-tile-marker))'
 )
 
-FUNDING_FILTER_SELECTOR = (
-    '[data-testid="stVerticalBlock"]:has(.funding-filter-marker)'
-    ':not(:has([data-testid="stVerticalBlock"] .funding-filter-marker))'
-)
 
 
 def _build_exam_icon_rules() -> str:
@@ -2153,36 +2149,5 @@ def get_css(
         background: var(--accent-soft-bg);
     }}
 
-    /* Kompaktowy filtr: Wszystkie | Badania NFZ | Badania komercyjne */
-    {FUNDING_FILTER_SELECTOR} {{
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 7px !important;
-        margin: 4px 0 12px 0 !important;
-    }}
-    {FUNDING_FILTER_SELECTOR} > div:has(.funding-filter-marker) {{
-        display: none !important;
-    }}
-    {FUNDING_FILTER_SELECTOR} > div,
-    {FUNDING_FILTER_SELECTOR} [data-testid="stButton"] {{
-        width: 100% !important;
-        margin: 0 !important;
-    }}
-    {FUNDING_FILTER_SELECTOR} button {{
-        padding: 8px 8px !important;
-        border-radius: 12px !important;
-        min-height: 0 !important;
-    }}
-    {FUNDING_FILTER_SELECTOR} button p {{
-        font-size: 12.5px !important;
-        font-weight: 700 !important;
-        white-space: nowrap !important;
-    }}
-    .funding-note {{
-        font-size: 12.4px;
-        color: var(--text-muted);
-        margin: -4px 0 12px 0;
-        line-height: 1.4;
-    }}
 </style>
 """

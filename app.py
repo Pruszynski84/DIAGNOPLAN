@@ -165,8 +165,6 @@ def init_state() -> None:
         st.session_state.show_legal_inline = False
     if "facilities_exam_filter" not in st.session_state:
         st.session_state.facilities_exam_filter = "ALL"
-    if "exams_funding_filter" not in st.session_state:
-        st.session_state.exams_funding_filter = "ALL"
     if "editing_exam_id" not in st.session_state:
         st.session_state.editing_exam_id = None
     if "manual_city_override" not in st.session_state:
@@ -787,68 +785,12 @@ def render_facilities_finder() -> None:
             _render_facility_card(fac, highlight_exam=exam_filter_val)
 
 
-NFZ_ELIGIBLE_EXAMS = {
-    "TK",
-    "MR",
-    "PET",
-    "SCYNTYGRAFIA",
-    "RTG",
-    "USG",
-    "MAMMOGRAFIA",
-    "BIOPSJA",
-    "KOLONOSKOPIA",
-    "GASTROSKOPIA",
-    "BADANIA_KRWI",
-    "EEG",
-    "EMG",
-    "POZ",
-}
-COMMERCIAL_FOCUS_EXAMS = {
-    "MAMMOGRAFIA_CESM",
-    "MARKERY",
-    "GENETYCZNE",
-    "MR",
-    "TK",
-    "USG",
-    "BADANIA_KRWI",
-}
-
-
 def render_exams_grid() -> None:
     st.markdown("#### Wybierz zaplanowane badanie")
 
-    funding = st.session_state.get("exams_funding_filter", "ALL")
-    with st.container():
-        render_html('<div class="funding-filter-marker"></div>')
-        if st.button("Wszystkie", key="fund_all", type="primary" if funding == "ALL" else "secondary", use_container_width=True):
-            st.session_state.exams_funding_filter = "ALL"
-            st.rerun()
-        if st.button("🏥 Badania NFZ", key="fund_nfz", type="primary" if funding == "NFZ" else "secondary", use_container_width=True):
-            st.session_state.exams_funding_filter = "NFZ"
-            st.rerun()
-        if st.button("💳 Badania komercyjne", key="fund_comm", type="primary" if funding == "COMM" else "secondary", use_container_width=True):
-            st.session_state.exams_funding_filter = "COMM"
-            st.rerun()
-
-    if funding == "NFZ":
-        visible_keys = [k for k in EXAMS if k in NFZ_ELIGIBLE_EXAMS]
-        render_html(
-            '<div class="funding-note">Pokazujemy badania i świadczenia dostępne w ramach <strong>NFZ</strong> '
-            '(wymagają skierowania lub aktywnej deklaracji POZ — z wyjątkiem programów przesiewowych spełniających kryteria).</div>'
-        )
-    elif funding == "COMM":
-        visible_keys = [k for k in EXAMS if k in COMMERCIAL_FOCUS_EXAMS]
-        render_html(
-            '<div class="funding-note">Pokazujemy badania często wykonywane <strong>komercyjnie / prywatnie</strong> '
-            '(np. wybrane panele genetyczne, markery, CESM oraz szybkie terminy badań obrazowych).</div>'
-        )
-    else:
-        visible_keys = list(EXAMS.keys())
-
     with st.container():
         render_html('<div class="exam-grid-marker"></div>')
-        for key in visible_keys:
-            item = EXAMS[key]
+        for key, item in EXAMS.items():
             if st.button(item["short"], key=f"tile_{key}", use_container_width=True):
                 st.session_state.selected_exam = key
                 st.session_state.page = "szczegoly"
@@ -1323,6 +1265,8 @@ def build_exam_prep_pdf(entry: dict) -> bytes:
             [Paragraph("<b>Badanie / wizyta:</b>", body_st), Paragraph(f"{entry.get('exam_name', entry.get('exam_short', ''))} — {variant_name}", body_st)],
             [Paragraph("<b>Termin:</b>", body_st), Paragraph(f"{exam_date_str} o godz. {entry.get('time', '')}  |  Przypomnienie: {entry.get('reminder_time', '')}", body_st)],
         ]
+        if entry.get("visit_mode"):
+            meta_rows.append([Paragraph("<b>Tryb:</b>", body_st), Paragraph(entry["visit_mode"], body_st)])
         if entry.get("clinic"):
             meta_rows.append([Paragraph("<b>Pracownia / POZ:</b>", body_st), Paragraph(entry["clinic"], body_st)])
         if entry.get("notes"):
@@ -1589,6 +1533,13 @@ def render_exam_details() -> None:
                 notes_placeholder = "np. alergia na kontrast, klaustrofobia, leki, implanty"
             notes = st.text_input(notes_label, placeholder=notes_placeholder)
 
+        visit_mode = st.radio(
+            "Tryb wizyty / badania",
+            options=["NFZ", "Komercyjnie"],
+            horizontal=True,
+            key=f"visit_mode_{ex_key}",
+        )
+
         if st.form_submit_button("Zapisz termin i włącz przypomnienia", type="primary", use_container_width=True):
             checklist_items = info["earlier"] + info["day_before"] + info["bring"]
             new_entry = {
@@ -1598,6 +1549,7 @@ def render_exam_details() -> None:
                 "exam_short": ex["short"],
                 "icon": ex["icon"],
                 "variant": selected_variant,
+                "visit_mode": visit_mode,
                 "date": exam_date.strftime("%Y-%m-%d"),
                 "time": exam_time.strftime("%H:%M"),
                 "reminder_time": reminder_time.strftime("%H:%M"),
@@ -2011,6 +1963,7 @@ def render_my_exams() -> None:
                     </div>
                     {badge_html}
                 </div>
+                {f"<div class='card-notes'>💳 Tryb: <strong>{html.escape(entry['visit_mode'])}</strong></div>" if entry.get("visit_mode") else ""}
                 <div class="card-meta">
                     📅 {html.escape(entry['date'])} o godz. {html.escape(entry['time'])} &nbsp;|&nbsp; 🔔 Przypomnienie codziennie o {html.escape(entry['reminder_time'])}
                 </div>
@@ -2101,6 +2054,13 @@ def render_my_exams() -> None:
                         new_t = st.time_input("Nowa godzina", value=cur_t)
                     with ec3:
                         new_r = st.time_input("Przypomnienie", value=cur_r)
+                    cur_mode = entry.get("visit_mode", "NFZ")
+                    new_mode = st.radio(
+                        "Tryb wizyty / badania",
+                        options=["NFZ", "Komercyjnie"],
+                        index=0 if cur_mode != "Komercyjnie" else 1,
+                        horizontal=True,
+                    )
                     new_clinic = st.text_input("Pracownia / POZ", value=entry.get("clinic", ""))
                     new_notes = st.text_input("Notatka", value=entry.get("notes", ""))
 
@@ -2114,6 +2074,7 @@ def render_my_exams() -> None:
                         entry["date"] = new_d.strftime("%Y-%m-%d")
                         entry["time"] = new_t.strftime("%H:%M")
                         entry["reminder_time"] = new_r.strftime("%H:%M")
+                        entry["visit_mode"] = new_mode
                         entry["clinic"] = new_clinic.strip()
                         entry["notes"] = new_notes.strip()
                         st.session_state.saved_exams = sort_exams_by_date(st.session_state.saved_exams)
