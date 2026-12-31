@@ -2362,9 +2362,11 @@ def _build_variant_speech_text(ex_name: str, variant_name: str, v_data: dict) ->
     return _prepare_text_for_speech(" ".join(parts))
 
 
-def _build_kb_speech_text(ex_name: str, kb: dict) -> str:
-    """Buduje tekst do odczytania głosowego dla wybranego badania z Bazy wiedzy."""
+def _build_kb_speech_text(ex_name: str, kb: dict, simple_summary: str = "") -> str:
+    """Buduje tekst do odczytania głosowego dla wybranego badania z Bazy wiedzy (streszczenie + pełny opis)."""
     parts = [f"Baza wiedzy o badaniu: {ex_name}."]
+    if simple_summary:
+        parts.append(f"W skrócie: {simple_summary}")
     if kb.get("referral_short"):
         parts.append(f"Skierowanie: {kb['referral_short']}.")
     if kb.get("what_is_it"):
@@ -3144,34 +3146,26 @@ def render_knowledge_base_detail() -> None:
     render_referral_box(ex_key)
 
     simple_summary_kb = SIMPLE_EXAM_SUMMARIES.get(ex_key, "")
-    if simple_summary_kb:
-        render_html(
-            f"""
-            <div class="oled-card" style="margin-top:8px;">
-                <h4 style="margin-bottom:6px;">💡 W skrócie: czym jest to badanie i jak powstaje wynik?</h4>
-                <p style="margin:0; line-height:1.52; color:var(--text-soft) !important;">{html.escape(simple_summary_kb)}</p>
-            </div>
-            """
-        )
-        render_listen_tile(
-            _build_simple_summary_speech_text(ex["name"], simple_summary_kb),
-            tile_id=f"kb_sum_{ex_key}",
-            label="🔊 ODSŁUCHAJ W SKRÓCIE",
-        )
-
-    render_listen_tile(
-        _build_kb_speech_text(ex["name"], kb),
-        tile_id=f"kb_{ex_key}",
-        label="🔊 ODSŁUCHAJ PEŁNY OPIS BADANIA",
+    summary_html = (
+        f'<div style="margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">'
+        f'<div style="font-weight:700; color:var(--accent); margin-bottom:4px;">💡 W skrócie i jak powstaje wynik</div>'
+        f'<p style="margin:0; line-height:1.52; color:var(--text-soft) !important;">{html.escape(simple_summary_kb)}</p>'
+        f'</div>'
+        if simple_summary_kb else ""
     )
-
     render_html(
         f"""
-        <div class="oled-card">
-            <h4>🔬 Na czym polega badanie?</h4>
-            <p style="margin:0; line-height:1.5; color:var(--text-soft) !important;">{html.escape(kb['what_is_it'])}</p>
+        <div class="oled-card" style="margin-top:8px;">
+            <h4>🔬 Czym jest badanie i na czym polega?</h4>
+            {summary_html}
+            <p style="margin:0; line-height:1.52; color:var(--text-soft) !important;">{html.escape(kb['what_is_it'])}</p>
         </div>
         """
+    )
+    render_listen_tile(
+        _build_kb_speech_text(ex["name"], kb, simple_summary=simple_summary_kb),
+        tile_id=f"kb_{ex_key}",
+        label="🔊 ODSŁUCHAJ OPIS BADANIA",
     )
 
     why_lis = "".join(f"<li>{html.escape(item)}</li>" for item in kb["why_done"])
