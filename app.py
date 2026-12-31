@@ -2362,6 +2362,40 @@ def _build_variant_speech_text(ex_name: str, variant_name: str, v_data: dict) ->
     return _prepare_text_for_speech(" ".join(parts))
 
 
+def _build_kb_speech_text(ex_name: str, kb: dict) -> str:
+    """Buduje tekst do odczytania głosowego dla wybranego badania z Bazy wiedzy."""
+    parts = [f"Baza wiedzy o badaniu: {ex_name}."]
+    if kb.get("referral_short"):
+        parts.append(f"Skierowanie: {kb['referral_short']}.")
+    if kb.get("what_is_it"):
+        parts.append(f"Na czym polega badanie: {kb['what_is_it']}")
+    if kb.get("why_done"):
+        parts.append("Po co się je robi:")
+        parts.extend(kb["why_done"])
+    if kb.get("contraindications"):
+        parts.append("Przeciwwskazania i środki ostrożności:")
+        parts.extend(kb["contraindications"])
+    if kb.get("glossary"):
+        parts.append("Najczęstsze pojęcia w wyniku tego badania:")
+        for term, desc in kb["glossary"]:
+            parts.append(f"{term}: {desc}")
+    return _prepare_text_for_speech(" ".join(parts))
+
+
+def _build_comparisons_speech_text(items: list[dict], cat_title: str) -> str:
+    """Buduje tekst do odczytania głosowego dla aktualnie wyświetlanej listy porównań radiologicznych."""
+    if not items:
+        return ""
+    parts = [f"Baza porównań radiologicznych. Kategoria: {cat_title}. Liczba pozycji: {len(items)}."]
+    for item in items:
+        parts.append(
+            f"{item['name']} ({item.get('modality', '')}). "
+            f"Skojarzenie: {item.get('analogy', '')}. "
+            f"Co oznacza w opisie: {item.get('meaning', '')}."
+        )
+    return _prepare_text_for_speech(" ".join(parts))
+
+
 def render_listen_tile(speech_text: str, tile_id: str, label: str = "🔊 ODSŁUCHAJ ZALECENIA") -> None:
     """Renderuje kafelek odsłuchu (Web Speech API, język pl-PL) z przyciskiem Stop — bez kosztów i kluczy API."""
     import streamlit.components.v1 as components
@@ -2857,6 +2891,12 @@ def render_knowledge_base_detail() -> None:
 
     render_referral_box(ex_key)
 
+    render_listen_tile(
+        _build_kb_speech_text(ex["name"], kb),
+        tile_id=f"kb_{ex_key}",
+        label="🔊 ODSŁUCHAJ OPIS BADANIA",
+    )
+
     render_html(
         f"""
         <div class="oled-card">
@@ -2946,6 +2986,13 @@ def render_comparisons_base() -> None:
             '<div class="oled-card">Nie znaleziono porównania dla wpisanej frazy. Wyczyść wyszukiwarkę lub wybierz kategorię <strong>Wszystkie</strong>.</div>'
         )
         return
+
+    active_cat_title = COMPARISON_CATEGORIES.get(active_cat, {}).get("title", "Wszystkie")
+    render_listen_tile(
+        _build_comparisons_speech_text(filtered, active_cat_title),
+        tile_id=f"comp_{active_cat}_{len(filtered)}",
+        label=f"🔊 ODSŁUCHAJ PORÓWNANIA ({len(filtered)})",
+    )
 
     cards_html = []
     for item in filtered:
