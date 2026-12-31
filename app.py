@@ -948,419 +948,368 @@ else:
         st.rerun()
 
 
-def _register_polish_pdf_fonts() -> tuple[str, str]:
-    """
-    Rejestruje czcionkę TrueType obsługującą polskie znaki (ą, ć, ę, ł, ń, ó, ś, ź, ż)
-    w ReportLab. W razie braku plików TTF w repozytorium próbuje ścieżek systemowych.
-    """
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.pdfmetrics import registerFontFamily
-    from reportlab.pdfbase.ttfonts import TTFont
+def _load_pil_polish_font(size: int, bold: bool = False):
+    """Ładuje czcionkę TrueType z polskimi znakami dla biblioteki Pillow."""
+    from PIL import ImageFont
 
     base_dir = Path(__file__).resolve().parent
-    reg_candidates = [
-        base_dir / "assets" / "fonts" / "DejaVuSans.ttf",
-        base_dir / "fonts" / "DejaVuSans.ttf",
-        base_dir / "DejaVuSans.ttf",
-        Path("assets/fonts/DejaVuSans.ttf").resolve(),
-        Path("diagnoplan/assets/fonts/DejaVuSans.ttf").resolve(),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-        Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"),
-        Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"),
-        Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"),
-        Path("/usr/share/fonts/truetype/freefont/FreeSans.ttf"),
-    ]
-    bld_candidates = [
-        base_dir / "assets" / "fonts" / "DejaVuSans-Bold.ttf",
-        base_dir / "fonts" / "DejaVuSans-Bold.ttf",
-        base_dir / "DejaVuSans-Bold.ttf",
-        Path("assets/fonts/DejaVuSans-Bold.ttf").resolve(),
-        Path("diagnoplan/assets/fonts/DejaVuSans-Bold.ttf").resolve(),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-        Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
-        Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),
-        Path("/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"),
-        Path("/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"),
-    ]
+    if bold:
+        candidates = [
+            base_dir / "assets" / "fonts" / "DejaVuSans-Bold.ttf",
+            base_dir / "fonts" / "DejaVuSans-Bold.ttf",
+            base_dir / "DejaVuSans-Bold.ttf",
+            Path("assets/fonts/DejaVuSans-Bold.ttf").resolve(),
+            Path("diagnoplan/assets/fonts/DejaVuSans-Bold.ttf").resolve(),
+            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+            Path("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"),
+            Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),
+            Path("/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"),
+            Path("/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"),
+        ]
+    else:
+        candidates = [
+            base_dir / "assets" / "fonts" / "DejaVuSans.ttf",
+            base_dir / "fonts" / "DejaVuSans.ttf",
+            base_dir / "DejaVuSans.ttf",
+            Path("assets/fonts/DejaVuSans.ttf").resolve(),
+            Path("diagnoplan/assets/fonts/DejaVuSans.ttf").resolve(),
+            Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+            Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"),
+            Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"),
+            Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"),
+            Path("/usr/share/fonts/truetype/freefont/FreeSans.ttf"),
+        ]
 
-    reg_name = "Helvetica"
-    bld_name = "Helvetica-Bold"
-
-    for p in reg_candidates:
+    for p in candidates:
         if p.exists() and p.stat().st_size > 10000:
             try:
-                if "DPFontReg" not in pdfmetrics.getRegisteredFontNames():
-                    pdfmetrics.registerFont(TTFont("DPFontReg", str(p)))
-                reg_name = "DPFontReg"
-                break
+                return ImageFont.truetype(str(p), size=size)
             except Exception:
                 continue
+    return ImageFont.load_default()
 
-    for p in bld_candidates:
-        if p.exists() and p.stat().st_size > 10000:
-            try:
-                if "DPFontBld" not in pdfmetrics.getRegisteredFontNames():
-                    pdfmetrics.registerFont(TTFont("DPFontBld", str(p)))
-                bld_name = "DPFontBld"
-                break
-            except Exception:
-                continue
 
-    if reg_name == "DPFontReg":
-        if bld_name == "Helvetica-Bold":
-            bld_name = "DPFontReg"
-        try:
-            registerFontFamily(
-                "DPFontReg",
-                normal="DPFontReg",
-                bold=bld_name,
-                italic="DPFontReg",
-                boldItalic=bld_name,
-            )
-            registerFontFamily(
-                bld_name,
-                normal=bld_name,
-                bold=bld_name,
-                italic=bld_name,
-                boldItalic=bld_name,
-            )
-        except Exception:
-            pass
-    return reg_name, bld_name
+def _wrap_text_pil(draw, text: str, font, max_width: int) -> list[str]:
+    """Łamie tekst na wiersze dopasowane do szerokości w pikselach."""
+    words = str(text or "").split()
+    if not words:
+        return [""]
+    lines: list[str] = []
+    cur = words[0]
+    for w in words[1:]:
+        test = f"{cur} {w}"
+        bbox = draw.textbbox((0, 0), test, font=font)
+        if (bbox[2] - bbox[0]) <= max_width:
+            cur = test
+        else:
+            lines.append(cur)
+            cur = w
+    lines.append(cur)
+    return lines
+
+
+def _pil_images_to_pdf(images: list) -> bytes:
+    """Zapisuje listę obrazów PIL (RGB, A4 150 DPI) jako wielostronicowy lub jednostronicowy plik PDF."""
+    import io
+
+    if not images:
+        return b""
+    buf = io.BytesIO()
+    rgb_imgs = [im.convert("RGB") for im in images]
+    if len(rgb_imgs) == 1:
+        rgb_imgs[0].save(buf, format="PDF", resolution=150.0)
+    else:
+        rgb_imgs[0].save(buf, format="PDF", resolution=150.0, save_all=True, append_images=rgb_imgs[1:])
+    return buf.getvalue()
 
 
 def build_poz_declaration_pdf() -> bytes:
-    """Generuje czytelny wzór deklaracji wyboru POZ (NFZ) w formacie PDF do pobrania i wypełnienia."""
-    try:
-        import io
-        from reportlab.lib import colors
-        from reportlab.lib.pagesizes import A4
-        from reportlab.lib.styles import ParagraphStyle
-        from reportlab.lib.units import mm
-        from reportlab.pdfbase import pdfmetrics
-        from reportlab.pdfbase.ttfonts import TTFont
-        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    """
+    Generuje wzór deklaracji wyboru POZ (NFZ) jako grafikę A4 (150 DPI) zapisaną w PDF.
+    Dzięki temu polskie znaki wyświetlają się identycznie w Chrome, Firefox i Safari (PC i telefon).
+    """
+    from PIL import Image, ImageDraw
 
-        font_reg, font_bld = _register_polish_pdf_fonts()
+    W, H = 1240, 1754  # A4 przy 150 DPI
+    margin = 72
+    content_w = W - 2 * margin
 
-        buf = io.BytesIO()
-        doc = SimpleDocTemplate(
-            buf,
-            pagesize=A4,
-            leftMargin=16 * mm,
-            rightMargin=16 * mm,
-            topMargin=15 * mm,
-            bottomMargin=15 * mm,
-            title="Wzór deklaracji wyboru POZ - DIAGNOPLAN",
-        )
+    img = Image.new("RGB", (W, H), "#FFFFFF")
+    d = ImageDraw.Draw(img)
 
-        title_style = ParagraphStyle(
-            "TitlePOZ",
-            fontName=font_bld,
-            fontSize=15,
-            leading=19,
-            textColor=colors.HexColor("#0F2840"),
-            spaceAfter=3,
-        )
-        sub_style = ParagraphStyle(
-            "SubPOZ",
-            fontName=font_reg,
-            fontSize=9,
-            leading=12,
-            textColor=colors.HexColor("#475569"),
-            spaceAfter=10,
-        )
-        sec_style = ParagraphStyle(
-            "SecPOZ",
-            fontName=font_bld,
-            fontSize=10.5,
-            leading=14,
-            textColor=colors.HexColor("#0F766E"),
-            spaceBefore=8,
-            spaceAfter=4,
-        )
-        cell_lbl = ParagraphStyle(
-            "LblPOZ",
-            fontName=font_bld,
-            fontSize=8.5,
-            leading=11,
-            textColor=colors.HexColor("#334155"),
-        )
-        cell_val = ParagraphStyle(
-            "ValPOZ",
-            fontName=font_reg,
-            fontSize=9,
-            leading=13,
-            textColor=colors.HexColor("#0F172A"),
-        )
-        note_style = ParagraphStyle(
-            "NotePOZ",
-            fontName=font_reg,
-            fontSize=8,
-            leading=11,
-            textColor=colors.HexColor("#475569"),
-        )
+    f_title = _load_pil_polish_font(34, bold=True)
+    f_sub = _load_pil_polish_font(20, bold=False)
+    f_sec = _load_pil_polish_font(24, bold=True)
+    f_lbl = _load_pil_polish_font(19, bold=True)
+    f_val = _load_pil_polish_font(20, bold=False)
+    f_note = _load_pil_polish_font(17, bold=False)
 
-        story = [
-            Paragraph("WZÓR DEKLARACJI WYBORU POZ (PODSTAWOWA OPIEKA ZDROWOTNA)", title_style),
-            Paragraph(
-                "Dokument pomocniczy do wypełnienia i złożenia w wybranej placówce POZ (NFZ) — DIAGNOPLAN",
-                sub_style,
-            ),
-            Paragraph("1. Rodzaj deklaracji (zaznacz X)", sec_style),
-        ]
+    y = 70
+    # Nagłówek z akcentem kolorystycznym
+    d.rounded_rectangle([margin, y, margin + content_w, y + 108], radius=14, fill="#0F2840")
+    d.text((margin + 28, y + 18), "WZÓR DEKLARACJI WYBORU POZ (NFZ)", font=f_title, fill="#FFFFFF")
+    d.text(
+        (margin + 28, y + 66),
+        "Podstawowa Opieka Zdrowotna — dokument pomocniczy do wypełnienia (DIAGNOPLAN)",
+        font=f_sub,
+        fill="#CCFBF1",
+    )
+    y += 140
 
-        kind_data = [
-            [
-                Paragraph("[  ]  Lekarz POZ", cell_val),
-                Paragraph("[  ]  Pielęgniarka POZ", cell_val),
-                Paragraph("[  ]  Położna POZ", cell_val),
-            ],
-            [
-                Paragraph("[  ]  Wybór pierwszy", cell_val),
-                Paragraph("[  ]  Zmiana wyboru", cell_val),
-                Paragraph("Data: ____.____.202__ r.", cell_val),
-            ],
-        ]
-        kind_tbl = Table(kind_data, colWidths=[60 * mm, 60 * mm, 58 * mm])
-        kind_tbl.setStyle(TableStyle([
-            ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#CBD5E1")),
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
-            ("TOPPADDING", (0, 0), (-1, -1), 6),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ("LEFTPADDING", (0, 0), (-1, -1), 8),
-        ]))
-        story.append(kind_tbl)
+    # 1. Rodzaj deklaracji
+    d.text((margin, y), "1. Rodzaj deklaracji (zaznacz X)", font=f_sec, fill="#0F766E")
+    y += 38
+    row_h = 56
+    cols = [content_w // 3, content_w // 3, content_w - 2 * (content_w // 3)]
+    kind_rows = [
+        ["[   ]  Lekarz POZ", "[   ]  Pielęgniarka POZ", "[   ]  Położna POZ"],
+        ["[   ]  Wybór pierwszy", "[   ]  Zmiana wyboru", "Data: ____.____.202__ r."],
+    ]
+    for r_vals in kind_rows:
+        x = margin
+        for c_w, txt in zip(cols, r_vals):
+            d.rectangle([x, y, x + c_w, y + row_h], fill="#F8FAFC", outline="#CBD5E1", width=2)
+            d.text((x + 18, y + 16), txt, font=f_val, fill="#0F172A")
+            x += c_w
+        y += row_h
+    y += 32
 
-        story.append(Paragraph("2. Dane świadczeniobiorcy (pacjenta)", sec_style))
-        patient_data = [
-            [Paragraph("Nazwisko i imię (imiona)", cell_lbl), Paragraph("", cell_val)],
-            [Paragraph("Numer PESEL (lub data urodzenia i seria/nr dokumentu)", cell_lbl), Paragraph("", cell_val)],
-            [Paragraph("Adres zamieszkania (ulica, nr domu/lokalu, kod, miejscowość)", cell_lbl), Paragraph("", cell_val)],
-            [Paragraph("Telefon kontaktowy / e-mail (opcjonalnie)", cell_lbl), Paragraph("", cell_val)],
-            [Paragraph("Przedstawiciel ustawowy / opiekun (jeśli dotyczy)", cell_lbl), Paragraph("", cell_val)],
-        ]
-        pt_tbl = Table(patient_data, colWidths=[68 * mm, 110 * mm])
-        pt_tbl.setStyle(TableStyle([
-            ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#CBD5E1")),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F1F5F9")),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("LEFTPADDING", (0, 0), (-1, -1), 8),
-        ]))
-        story.append(pt_tbl)
+    def _draw_kv_section(title: str, rows: list[tuple[str, str]], r_height: int = 86) -> None:
+        nonlocal y
+        d.text((margin, y), title, font=f_sec, fill="#0F766E")
+        y += 38
+        left_w = 430
+        for lbl, val in rows:
+            d.rectangle([margin, y, margin + left_w, y + r_height], fill="#F1F5F9", outline="#CBD5E1", width=2)
+            d.rectangle([margin + left_w, y, margin + content_w, y + r_height], fill="#FFFFFF", outline="#CBD5E1", width=2)
+            lbl_lines = _wrap_text_pil(d, lbl, f_lbl, left_w - 30)
+            ly = y + max(14, (r_height - len(lbl_lines) * 24) // 2)
+            for ln in lbl_lines:
+                d.text((margin + 16, ly), ln, font=f_lbl, fill="#334155")
+                ly += 24
+            if val:
+                val_lines = _wrap_text_pil(d, val, f_val, content_w - left_w - 30)
+                vy = y + max(14, (r_height - len(val_lines) * 26) // 2)
+                for ln in val_lines:
+                    d.text((margin + left_w + 18, vy), ln, font=f_val, fill="#475569")
+                    vy += 26
+            y += r_height
+        y += 28
 
-        story.append(Paragraph("3. Wybór świadczeniodawcy i osoby udzielającej świadczeń", sec_style))
-        provider_data = [
-            [Paragraph("Nazwa placówki POZ", cell_lbl), Paragraph("np. Radomskie Centrum Rodziny / Centrum Medyczne POLMED", cell_val)],
-            [Paragraph("Adres placówki POZ", cell_lbl), Paragraph("", cell_val)],
-            [Paragraph("Imię i nazwisko lekarza / pielęgniarki / położnej POZ", cell_lbl), Paragraph("", cell_val)],
-        ]
-        pr_tbl = Table(provider_data, colWidths=[68 * mm, 110 * mm])
-        pr_tbl.setStyle(TableStyle([
-            ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#CBD5E1")),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F1F5F9")),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("LEFTPADDING", (0, 0), (-1, -1), 8),
-        ]))
-        story.append(pr_tbl)
+    # 2. Dane pacjenta
+    _draw_kv_section(
+        "2. Dane świadczeniobiorcy (pacjenta)",
+        [
+            ("Nazwisko i imię (imiona)", ""),
+            ("Numer PESEL (lub data urodzenia i nr dokumentu)", ""),
+            ("Adres zamieszkania (ulica, nr, kod, miejscowość)", ""),
+            ("Telefon kontaktowy / e-mail (opcjonalnie)", ""),
+            ("Przedstawiciel ustawowy / opiekun (jeśli dotyczy)", ""),
+        ],
+        r_height=88,
+    )
 
-        story.append(Spacer(1, 6))
-        story.append(
-            Paragraph(
-                "Oświadczam, że powyższe dane są zgodne ze stanem faktycznym oraz że zapoznałem(-am) się z informacją "
-                "o przetwarzaniu danych osobowych (RODO) udostępnioną przez świadczeniodawcę.",
-                note_style,
-            )
-        )
-        story.append(Spacer(1, 14))
+    # 3. Wybór placówki
+    _draw_kv_section(
+        "3. Wybór świadczeniodawcy i osoby udzielającej świadczeń",
+        [
+            ("Nazwa placówki POZ", "np. Radomskie Centrum Rodziny / Centrum Medyczne POLMED"),
+            ("Adres placówki POZ", ""),
+            ("Imię i nazwisko lekarza / pielęgniarki / położnej POZ", ""),
+        ],
+        r_height=88,
+    )
 
-        sig_data = [
-            [Paragraph(".................................................................", cell_val), Paragraph(".................................................................", cell_val)],
-            [Paragraph("Miejscowość i data", cell_lbl), Paragraph("Czytelny podpis pacjenta lub opiekuna", cell_lbl)],
-        ]
-        sig_tbl = Table(sig_data, colWidths=[89 * mm, 89 * mm])
-        sig_tbl.setStyle(TableStyle([
-            ("ALIGN", (0, 0), (-1, 0), "CENTER"),
-            ("ALIGN", (0, 1), (-1, 1), "CENTER"),
-            ("TOPPADDING", (0, 0), (-1, -1), 2),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-        ]))
-        story.append(sig_tbl)
+    # Oświadczenie RODO
+    stmt = (
+        "Oświadczam, że powyższe dane są zgodne ze stanem faktycznym oraz że zapoznałem(-am) się "
+        "z informacją o przetwarzaniu danych osobowych (RODO) udostępnioną przez świadczeniodawcę."
+    )
+    for ln in _wrap_text_pil(d, stmt, f_note, content_w):
+        d.text((margin, y), ln, font=f_note, fill="#334155")
+        y += 24
+    y += 72
 
-        story.append(Spacer(1, 10))
-        story.append(
-            Paragraph(
-                "Wskazówka: deklarację POZ w ramach NFZ możesz też złożyć elektronicznie przez Internetowe Konto Pacjenta (IKP / pacjent.gov.pl). "
-                "Wzór ma charakter pomocniczy; ostateczny formularz przyjmuje rejestracja wybranej placówki.",
-                note_style,
-            )
-        )
+    # Podpisy
+    sig_line = "..................................................."
+    d.text((margin + 55, y), sig_line, font=f_val, fill="#334155")
+    d.text((margin + content_w // 2 + 55, y), sig_line, font=f_val, fill="#334155")
+    y += 32
+    d.text((margin + 150, y), "Miejscowość i data", font=f_lbl, fill="#475569")
+    d.text((margin + content_w // 2 + 85, y), "Czytelny podpis pacjenta lub opiekuna", font=f_lbl, fill="#475569")
+    y += 70
 
-        doc.build(story)
-        return buf.getvalue()
-    except Exception:
-        lines = [
-            "WZOR DEKLARACJI WYBORU POZ (NFZ) - DIAGNOPLAN",
-            "Rodzaj: [ ] Lekarz POZ   [ ] Pielegniarka POZ   [ ] Polozna POZ",
-            "Imie i nazwisko: ________________________________________",
-            "PESEL: __________________________________________________",
-            "Adres: __________________________________________________",
-            "Placowka POZ: ___________________________________________",
-            "Lekarz / pielegniarka / polozna: ________________________",
-            "Data i podpis: __________________________________________",
-        ]
-        esc = "\n".join(f"({ln}) Tj T*" for ln in lines)
-        stream = f"BT /F1 11 Tf 45 780 Td 18 TL {esc} ET".encode("latin-1", errors="replace")
-        objs = [
-            b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
-            b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
-            b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n",
-            f"4 0 obj << /Length {len(stream)} >> stream\n".encode("ascii") + stream + b"\nendstream endobj\n",
-            b"5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
-        ]
-        out = bytearray(b"%PDF-1.4\n")
-        offsets = [0]
-        for obj in objs:
-            offsets.append(len(out))
-            out.extend(obj)
-        xref_pos = len(out)
-        out.extend(f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode("ascii"))
-        for off in offsets[1:]:
-            out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
-        out.extend(f"trailer << /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("ascii"))
-        return bytes(out)
+    # Stopka
+    foot = (
+        "Wskazówka: deklarację POZ w ramach NFZ możesz też złożyć elektronicznie przez Internetowe Konto Pacjenta "
+        "(IKP / pacjent.gov.pl). Wzór ma charakter pomocniczy; ostateczny formularz przyjmuje rejestracja placówki."
+    )
+    d.line([(margin, y), (margin + content_w, y)], fill="#CBD5E1", width=2)
+    y += 18
+    for ln in _wrap_text_pil(d, foot, f_note, content_w):
+        d.text((margin, y), ln, font=f_note, fill="#64748B")
+        y += 23
+
+    return _pil_images_to_pdf([img])
 
 
 def build_exam_prep_pdf(entry: dict) -> bytes:
-    """Generuje czytelny PDF z checklistą i harmonogramem przygotowań do wydrukowania (np. dla bliskich)."""
-    try:
-        import io
-        from reportlab.lib import colors
-        from reportlab.lib.pagesizes import A4
-        from reportlab.lib.styles import ParagraphStyle
-        from reportlab.lib.units import mm
-        from reportlab.pdfbase import pdfmetrics
-        from reportlab.pdfbase.ttfonts import TTFont
-        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    """
+    Generuje plan przygotowania do badania i checklistę jako grafikę A4 (150 DPI) zapisaną w PDF.
+    Dzięki temu polskie znaki wyświetlają się identycznie w Chrome, Firefox i Safari (PC i telefon).
+    """
+    from PIL import Image, ImageDraw
 
-        font_reg, font_bld = _register_polish_pdf_fonts()
+    W, H = 1240, 1754  # A4 przy 150 DPI
+    margin = 68
+    content_w = W - 2 * margin
+    max_y = H - 86
 
-        buf = io.BytesIO()
-        doc = SimpleDocTemplate(
-            buf,
-            pagesize=A4,
-            leftMargin=15 * mm,
-            rightMargin=15 * mm,
-            topMargin=14 * mm,
-            bottomMargin=14 * mm,
-            title=f"Przygotowanie do badania - {entry.get('exam_short', 'DIAGNOPLAN')}",
-        )
+    f_title = _load_pil_polish_font(33, bold=True)
+    f_sub = _load_pil_polish_font(19, bold=False)
+    f_sec = _load_pil_polish_font(24, bold=True)
+    f_lbl = _load_pil_polish_font(19, bold=True)
+    f_val = _load_pil_polish_font(19, bold=False)
+    f_note = _load_pil_polish_font(17, bold=False)
 
-        title_st = ParagraphStyle("PrepT", fontName=font_bld, fontSize=14.5, leading=18, textColor=colors.HexColor("#0F2840"), spaceAfter=2)
-        sub_st = ParagraphStyle("PrepS", fontName=font_reg, fontSize=9, leading=12, textColor=colors.HexColor("#475569"), spaceAfter=8)
-        sec_st = ParagraphStyle("PrepH", fontName=font_bld, fontSize=10.5, leading=14, textColor=colors.HexColor("#0F766E"), spaceBefore=8, spaceAfter=4)
-        body_st = ParagraphStyle("PrepB", fontName=font_reg, fontSize=9, leading=12.5, textColor=colors.HexColor("#0F172A"))
-        note_st = ParagraphStyle("PrepN", fontName=font_reg, fontSize=8, leading=11, textColor=colors.HexColor("#475569"))
+    pages: list = []
 
-        exam_key = entry.get("exam_key", "")
-        variant_name = entry.get("variant", "")
-        ex_info = EXAMS.get(exam_key, {}).get("variants", {}).get(variant_name, {})
-
-        exam_date_str = entry.get("date", "")
-        try:
-            exam_dt = datetime.strptime(exam_date_str, "%Y-%m-%d").date()
-        except ValueError:
-            exam_dt = None
-
-        def _fmt_offset(days_before: int) -> str:
-            if not exam_dt:
-                return f"D-{days_before}"
-            target_d = exam_dt - timedelta(days=days_before)
-            if days_before == 0:
-                return f"W dniu badania ({target_d.strftime('%d.%m.%Y')})"
-            if days_before == 1:
-                return f"Dzień przed ({target_d.strftime('%d.%m.%Y')})"
-            return f"{days_before} dni przed ({target_d.strftime('%d.%m.%Y')})"
-
-        meta_rows = [
-            [Paragraph("<b>Badanie / wizyta:</b>", body_st), Paragraph(f"{entry.get('exam_name', entry.get('exam_short', ''))} — {variant_name}", body_st)],
-            [Paragraph("<b>Termin:</b>", body_st), Paragraph(f"{exam_date_str} o godz. {entry.get('time', '')}  |  Przypomnienie: {entry.get('reminder_time', '')}", body_st)],
-        ]
-        if entry.get("visit_mode"):
-            meta_rows.append([Paragraph("<b>Tryb:</b>", body_st), Paragraph(entry["visit_mode"], body_st)])
-        if entry.get("clinic"):
-            meta_rows.append([Paragraph("<b>Pracownia / POZ:</b>", body_st), Paragraph(entry["clinic"], body_st)])
-        if entry.get("notes"):
-            meta_rows.append([Paragraph("<b>Notatka:</b>", body_st), Paragraph(entry["notes"], body_st)])
-
-        story = [
-            Paragraph("PLAN PRZYGOTOWANIA DO BADANIA — DO DRUKU", title_st),
-            Paragraph("DIAGNOPLAN — prywatna notatka i checklista (nie zastępuje zapisu w rejestracji ani porady lekarza)", sub_st),
-        ]
-        meta_tbl = Table(meta_rows, colWidths=[45 * mm, 135 * mm])
-        meta_tbl.setStyle(TableStyle([
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F1F5F9")),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("LEFTPADDING", (0, 0), (-1, -1), 7),
-        ]))
-        story.append(meta_tbl)
-
-        milestones = ex_info.get("milestones", {})
-        if milestones:
-            story.append(Paragraph("Harmonogram — kiedy co zrobić", sec_st))
-            sched_rows = [[Paragraph("<b>Kiedy</b>", body_st), Paragraph("<b>Co zrobić</b>", body_st)]]
-            for offset in sorted(milestones.keys(), reverse=True):
-                sched_rows.append([Paragraph(f"<b>{_fmt_offset(int(offset))}</b>", body_st), Paragraph(str(milestones[offset]), body_st)])
-            sched_tbl = Table(sched_rows, colWidths=[52 * mm, 128 * mm])
-            sched_tbl.setStyle(TableStyle([
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E6F4F1")),
-                ("TOPPADDING", (0, 0), (-1, -1), 5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-                ("LEFTPADDING", (0, 0), (-1, -1), 7),
-            ]))
-            story.append(sched_tbl)
-
-        checklist = entry.get("checklist", [])
-        if checklist:
-            story.append(Paragraph("Checklista do odhaczania", sec_st))
-            chk_rows = [[Paragraph("<b>Stan</b>", body_st), Paragraph("<b>Zadanie</b>", body_st)]]
-            for item in checklist:
-                mark = "[X]" if item.get("done") else "[  ]"
-                chk_rows.append([Paragraph(mark, body_st), Paragraph(str(item.get("text", "")), body_st)])
-            chk_tbl = Table(chk_rows, colWidths=[18 * mm, 162 * mm])
-            chk_tbl.setStyle(TableStyle([
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1F5F9")),
-                ("TOPPADDING", (0, 0), (-1, -1), 4.5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
-                ("LEFTPADDING", (0, 0), (-1, -1), 6),
-            ]))
-            story.append(chk_tbl)
-
-        story.append(Spacer(1, 8))
-        story.append(
-            Paragraph(
-                "Ważne: o przyjmowaniu leków, ostatecznym przygotowaniu oraz interpretacji wyniku zawsze decyduje lekarz "
-                "oraz zalecenia pracowni, w której umówiono wizytę.",
-                note_st,
+    def _new_page(is_first: bool = False):
+        im = Image.new("RGB", (W, H), "#FFFFFF")
+        dr = ImageDraw.Draw(im)
+        if is_first:
+            dr.rounded_rectangle([margin, 62, margin + content_w, 166], radius=14, fill="#0F2840")
+            dr.text((margin + 26, 78), "PLAN PRZYGOTOWANIA DO BADANIA — DO DRUKU", font=f_title, fill="#FFFFFF")
+            dr.text(
+                (margin + 26, 124),
+                "DIAGNOPLAN — prywatna notatka i checklista (nie zastępuje zapisu w rejestracji ani porady lekarza)",
+                font=f_sub,
+                fill="#CCFBF1",
             )
-        )
-        doc.build(story)
-        return buf.getvalue()
-    except Exception:
-        txt = f"DIAGNOPLAN - {entry.get('exam_short', '')} ({entry.get('date', '')} {entry.get('time', '')})".encode("latin-1", errors="replace")
-        stream = b"BT /F1 11 Tf 45 780 Td (" + txt + b") ET"
-        return (
-            b"%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n"
-            b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n"
-            b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R >> endobj\n"
-            b"4 0 obj << /Length " + str(len(stream)).encode("ascii") + b" >> stream\n" + stream + b"\nendstream endobj\n%%EOF\n"
-        )
+            cur_y = 194
+        else:
+            dr.text((margin, 56), "PLAN PRZYGOTOWANIA DO BADANIA — ciąg dalszy", font=f_lbl, fill="#64748B")
+            cur_y = 98
+        pages.append(im)
+        return im, dr, cur_y
+
+    img, d, y = _new_page(is_first=True)
+
+    exam_key = entry.get("exam_key", "")
+    variant_name = entry.get("variant", "")
+    ex_info = EXAMS.get(exam_key, {}).get("variants", {}).get(variant_name, {})
+
+    exam_date_str = entry.get("date", "")
+    try:
+        exam_dt = datetime.strptime(exam_date_str, "%Y-%m-%d").date()
+    except ValueError:
+        exam_dt = None
+
+    def _fmt_offset(days_before: int) -> str:
+        if not exam_dt:
+            return f"D-{days_before}"
+        target_d = exam_dt - timedelta(days=days_before)
+        if days_before == 0:
+            return f"W dniu badania ({target_d.strftime('%d.%m.%Y')})"
+        if days_before == 1:
+            return f"Dzień przed ({target_d.strftime('%d.%m.%Y')})"
+        return f"{days_before} dni przed ({target_d.strftime('%d.%m.%Y')})"
+
+    # Tabela danych podstawowych
+    meta_rows = [
+        ("Badanie / wizyta:", f"{entry.get('exam_name', entry.get('exam_short', ''))} — {variant_name}"),
+        ("Termin:", f"{exam_date_str} o godz. {entry.get('time', '')}   |   Przypomnienie: {entry.get('reminder_time', '')}"),
+    ]
+    if entry.get("visit_mode"):
+        meta_rows.append(("Tryb:", str(entry["visit_mode"])))
+    if entry.get("clinic"):
+        meta_rows.append(("Pracownia / POZ:", str(entry["clinic"])))
+    if entry.get("notes"):
+        meta_rows.append(("Notatka:", str(entry["notes"])))
+
+    left_w = 270
+    for lbl, val in meta_rows:
+        v_lines = _wrap_text_pil(d, val, f_val, content_w - left_w - 28)
+        rh = max(50, len(v_lines) * 26 + 20)
+        d.rectangle([margin, y, margin + left_w, y + rh], fill="#F1F5F9", outline="#CBD5E1", width=2)
+        d.rectangle([margin + left_w, y, margin + content_w, y + rh], fill="#FFFFFF", outline="#CBD5E1", width=2)
+        d.text((margin + 14, y + 14), lbl, font=f_lbl, fill="#0F172A")
+        vy = y + 14
+        for ln in v_lines:
+            d.text((margin + left_w + 14, vy), ln, font=f_val, fill="#0F172A")
+            vy += 26
+        y += rh
+    y += 28
+
+    # Harmonogram
+    milestones = ex_info.get("milestones", {})
+    if milestones:
+        d.text((margin, y), "Harmonogram — kiedy co zrobić", font=f_sec, fill="#0F766E")
+        y += 38
+        col1_w = 340
+        d.rectangle([margin, y, margin + col1_w, y + 46], fill="#E6F4F1", outline="#CBD5E1", width=2)
+        d.rectangle([margin + col1_w, y, margin + content_w, y + 46], fill="#E6F4F1", outline="#CBD5E1", width=2)
+        d.text((margin + 14, y + 12), "Kiedy", font=f_lbl, fill="#0F172A")
+        d.text((margin + col1_w + 14, y + 12), "Co zrobić", font=f_lbl, fill="#0F172A")
+        y += 46
+
+        for offset in sorted(milestones.keys(), reverse=True):
+            when_txt = _fmt_offset(int(offset))
+            what_lines = _wrap_text_pil(d, str(milestones[offset]), f_val, content_w - col1_w - 28)
+            rh = max(50, len(what_lines) * 26 + 20)
+            if y + rh > max_y:
+                img, d, y = _new_page(is_first=False)
+            d.rectangle([margin, y, margin + col1_w, y + rh], fill="#FFFFFF", outline="#CBD5E1", width=2)
+            d.rectangle([margin + col1_w, y, margin + content_w, y + rh], fill="#FFFFFF", outline="#CBD5E1", width=2)
+            d.text((margin + 14, y + 14), when_txt, font=f_lbl, fill="#0F172A")
+            wy = y + 14
+            for ln in what_lines:
+                d.text((margin + col1_w + 14, wy), ln, font=f_val, fill="#0F172A")
+                wy += 26
+            y += rh
+        y += 28
+
+    # Checklista
+    checklist = entry.get("checklist", [])
+    if checklist:
+        if y + 120 > max_y:
+            img, d, y = _new_page(is_first=False)
+        d.text((margin, y), "Checklista do odhaczania", font=f_sec, fill="#0F766E")
+        y += 38
+        st_w = 104
+        d.rectangle([margin, y, margin + st_w, y + 46], fill="#F1F5F9", outline="#CBD5E1", width=2)
+        d.rectangle([margin + st_w, y, margin + content_w, y + 46], fill="#F1F5F9", outline="#CBD5E1", width=2)
+        d.text((margin + 16, y + 12), "Stan", font=f_lbl, fill="#0F172A")
+        d.text((margin + st_w + 14, y + 12), "Zadanie", font=f_lbl, fill="#0F172A")
+        y += 46
+
+        for item in checklist:
+            t_lines = _wrap_text_pil(d, str(item.get("text", "")), f_val, content_w - st_w - 28)
+            rh = max(48, len(t_lines) * 26 + 18)
+            if y + rh > max_y:
+                img, d, y = _new_page(is_first=False)
+            d.rectangle([margin, y, margin + st_w, y + rh], fill="#FFFFFF", outline="#CBD5E1", width=2)
+            d.rectangle([margin + st_w, y, margin + content_w, y + rh], fill="#FFFFFF", outline="#CBD5E1", width=2)
+            mark = "[X]" if item.get("done") else "[   ]"
+            d.text((margin + 24, y + 13), mark, font=f_lbl, fill="#0F766E" if item.get("done") else "#475569")
+            ty = y + 13
+            for ln in t_lines:
+                d.text((margin + st_w + 14, ty), ln, font=f_val, fill="#0F172A")
+                ty += 26
+            y += rh
+        y += 24
+
+    if y + 70 > max_y:
+        img, d, y = _new_page(is_first=False)
+    note_txt = (
+        "Ważne: o przyjmowaniu leków, ostatecznym przygotowaniu oraz interpretacji wyniku zawsze decyduje lekarz "
+        "oraz zalecenia pracowni, w której umówiono wizytę."
+    )
+    for ln in _wrap_text_pil(d, note_txt, f_note, content_w):
+        d.text((margin, y), ln, font=f_note, fill="#475569")
+        y += 24
+
+    return _pil_images_to_pdf(pages)
 
 
 def render_exam_details() -> None:
