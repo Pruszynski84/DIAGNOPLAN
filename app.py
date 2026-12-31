@@ -951,10 +951,10 @@ else:
 def _register_polish_pdf_fonts() -> tuple[str, str]:
     """
     Rejestruje czcionkę TrueType obsługującą polskie znaki (ą, ć, ę, ł, ń, ó, ś, ź, ż)
-    w ReportLab. Szuka najpierw czcionek dołączonych obok app.py (np. assets/fonts/),
-    a następnie typowych ścieżek systemowych na Linuxie / Streamlit Cloud / macOS.
+    w ReportLab wraz z rodziną czcionek (dla tagów <b>...</b> w Paragraph).
     """
     from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.pdfmetrics import registerFontFamily
     from reportlab.pdfbase.ttfonts import TTFont
 
     base_dir = Path(__file__).resolve().parent
@@ -1001,8 +1001,19 @@ def _register_polish_pdf_fonts() -> tuple[str, str]:
             except Exception:
                 pass
 
-    if reg_name == "DPFontReg" and bld_name == "Helvetica-Bold":
-        bld_name = "DPFontReg"
+    if reg_name == "DPFontReg":
+        if bld_name == "Helvetica-Bold":
+            bld_name = "DPFontReg"
+        try:
+            registerFontFamily(
+                "DPFontFamily",
+                normal="DPFontReg",
+                bold=bld_name,
+                italic="DPFontReg",
+                boldItalic=bld_name,
+            )
+        except Exception:
+            pass
     return reg_name, bld_name
 
 
